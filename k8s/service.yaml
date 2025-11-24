@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: immersion-app-service
+spec:
+  selector:
+    app: immersion-app
+  ports:
+    - protocol: TCP
+      port: 80
+      targetPort: 80
+  type: LoadBalancer

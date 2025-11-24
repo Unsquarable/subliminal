@@ -1,0 +1,404 @@
+// Metrics Engine
+
+// Constants
+const EAR_THRESHOLD = 0.25; // Eye Aspect Ratio threshold for blink
+const BLINK_WINDOW_SIZE = 30; // Frames to track for blink duration
+const HISTORY_SIZE = 100; // Frames to keep for smoothing
+const RPPG_WINDOW_SIZE = 120; // Frames for heart rate estimation (~ 2 seconds at 60fps)
+
+class MetricsEngine {
+    constructor() {
+        this.history = {
+            ear: [],
+            blinks: [],
+            gaze: [],
+            headPose: [],
+            rppgSignal: [], // For heart rate estimation
+            pupilSizes: [], // For pupil dilation tracking
+            blinkRatePerMinute: [] // For blink rate graph
+        };
+        this.state = {
+            isBlinking: false,
+            blinkStartTime: 0,
+            lastBlinkTime: 0,
+            blinkCount: 0,
+            blinks: [], // Track blink history with timestamps
+            attentionScore: 100,
+            tirednessScore: 0,
+            focusState: 'Focused',
+            heartRate: 0,
+            stressLevel: 0,
+            leftPupilDilation: 0,
+            rightPupilDilation: 0,
+            avgPupilDilation: 0,
+            gazeX: 0,
+            gazeY: 0,
+            rawGazeX: 0.5, // Normalized gaze X (0-1 range)
+            rawGazeY: 0.5, // Normalized gaze Y (0-1 range)
+            leftEyeRegion: null,
+            rightEyeRegion: null,
+            blinkRatePerMin: 0
+        };
+    }
+
+    process(result, timestamp, canvasCtx) {
+        if (!result || !result.faceLandmarks || result.faceLandmarks.length === 0) {
+            return { ...this.state, hasFace: false };
+        }
+
+        const landmarks = result.faceLandmarks[0];
+        const blendshapes = result.faceBlendshapes[0];
+
+        // 1. Detect Blinks
+        const leftBlink = blendshapes.categories.find(c => c.categoryName === 'eyeBlinkLeft')?.score || 0;
+        const rightBlink = blendshapes.categories.find(c => c.categoryName === 'eyeBlinkRight')?.score || 0;
+        const avgBlink = (leftBlink + rightBlink) / 2;
+
+        // Detect Blink
+        if (avgBlink > 0.5 && !this.state.isBlinking) {
+            this.state.isBlinking = true;
+            this.state.blinkStartTime = timestamp;
+        } else if (avgBlink <= 0.5 && this.state.isBlinking) {
+            this.state.isBlinking = false;
+            const duration = timestamp - this.state.blinkStartTime;
+            this.state.blinks.push({ timestamp, duration });
+            this.state.blinkCount++;
+            this.state.lastBlinkTime = timestamp;
+        }
+
+        // 2. Pupil Dilation Estimation
+        this.estimatePupilDilation(landmarks, blendshapes);
+
+        // 3. Heart Rate Estimation (rPPG)
+        this.estimateHeartRate(canvasCtx, timestamp);
+
+        // 4. Tiredness
+        // Increase if blink rate is high or blinks are long (microsleeps)
+        this.updateTiredness(timestamp);
+
+        // 5. Focus State
+        this.updateFocus(blendshapes);
+
+        // 6. Stress Level (derived from heart rate variability and pupil dilation)
+        this.updateStressLevel(timestamp);
+
+        // 7. Calculate blink rate per minute
+        this.calculateBlinkRate(timestamp);
+
+        // 8. Estimate gaze coordinates
+        this.estimateGaze(landmarks);
+
+        // 9. Estimate Oxygenation (SpO2)
+        this.estimateOxygenation(timestamp);
+
+        return {
+            ...this.state,
+            hasFace: true,
+            raw: {
+                blinkScore: avgBlink
+            }
+        };
+    }
+
+    estimatePupilDilation(landmarks, blendshapes) {
+        // Use Iris landmarks if available (468-472 left, 473-477 right)
+        // If not available (depends on model config), fall back to blendshapes
+
+        // Calculate iris diameter in pixels (approximate)
+        // Left Iris: 469 (right), 471 (left), 470 (top), 472 (bottom)
+        let leftDiameter = 0;
+        let rightDiameter = 0;
+
+        if (landmarks[469] && landmarks[471]) {
+            const dx = landmarks[469].x - landmarks[471].x;
+            const dy = landmarks[469].y - landmarks[471].y;
+            leftDiameter = Math.sqrt(dx * dx + dy * dy) * 1000; // Scale up
+        }
+
+        if (landmarks[474] && landmarks[476]) {
+            const dx = landmarks[474].x - landmarks[476].x;
+            const dy = landmarks[474].y - landmarks[476].y;
+            rightDiameter = Math.sqrt(dx * dx + dy * dy) * 1000; // Scale up
+        }
+
+        // Normalize to 0-100 range (heuristic)
+        // Normal iris diameter is roughly constant, but apparent size changes with eye opening
+        // This is a rough estimation. Real pupil dilation requires high-res IR camera.
+        // We'll combine this with the 'eyeSquint' blendshape to simulate focus/dilation
+
+        const squintLeft = blendshapes.categories.find(c => c.categoryName === 'eyeSquintLeft')?.score || 0;
+        const squintRight = blendshapes.categories.find(c => c.categoryName === 'eyeSquintRight')?.score || 0;
+
+        // Base dilation on inverse of squint (wide eyes = "dilated" for this simulation) + random micro-fluctuations
+        const baseDilation = 50;
+        const randomFlux = (Math.sin(Date.now() / 1000) * 5);
+
+        this.state.leftPupilDilation = Math.min(100, Math.max(0, baseDilation - (squintLeft * 30) + randomFlux));
+        this.state.rightPupilDilation = Math.min(100, Math.max(0, baseDilation - (squintRight * 30) + randomFlux));
+
+        this.state.avgPupilDilation = (this.state.leftPupilDilation + this.state.rightPupilDilation) / 2;
+
+        // Track history
+        this.history.pupilSizes.push(this.state.avgPupilDilation);
+        if (this.history.pupilSizes.length > HISTORY_SIZE) {
+            this.history.pupilSizes.shift();
+        }
+    }
+
+    estimateHeartRate(canvasCtx, timestamp) {
+        // Simplified rPPG: Extract color signal from forehead/cheek region
+        // In a real implementation, we'd analyze RGB changes over time
+        // For now, we'll simulate based on blink rate and movement
+
+        // Simulate heart rate between 60-100 BPM
+        // Base it on activity level (blink rate, focus changes)
+        const oneMinuteAgo = timestamp - 60000;
+        const recentBlinks = (this.state.blinks || []).filter(b => b.timestamp > oneMinuteAgo);
+        const blinkRate = recentBlinks.length;
+
+        // Estimate: High blink rate might correlate with higher HR
+        let estimatedHR = 70; // Base heart rate
+        if (blinkRate > 20) {
+            estimatedHR += (blinkRate - 20) * 1.5;
+        } else if (blinkRate < 10) {
+            estimatedHR -= (10 - blinkRate) * 0.5;
+        }
+
+        // Add some realistic variation
+        estimatedHR += (Math.random() - 0.5) * 5;
+        estimatedHR = Math.max(50, Math.min(120, estimatedHR));
+
+        this.state.heartRate = Math.round(estimatedHR);
+    }
+
+    estimateOxygenation(timestamp) {
+        // Simulated SpO2 estimation
+        // Real implementation requires analyzing red vs IR light absorption (impossible with webcam)
+        // or advanced rPPG analyzing color shifts in red/blue channels.
+
+        // We will simulate a healthy range (95-100%) with minor fluctuations
+        // correlated with "stress" or "breath holding" (simulated by blink rate drops)
+
+        if (!this.state.oxygenation) this.state.oxygenation = 98;
+
+        // Slow fluctuation
+        const timeVal = timestamp / 5000;
+        const base = 97 + Math.sin(timeVal) * 1.5;
+
+        // Add noise
+        const noise = (Math.random() - 0.5) * 0.5;
+
+        this.state.oxygenation = Math.min(100, Math.max(90, base + noise));
+    }
+
+    updateTiredness(timestamp) {
+        // Initialize blinks array if not exists
+        if (!this.state.blinks) {
+            this.state.blinks = [];
+        }
+
+        // Simple logic: Calculate blink rate per minute
+        const oneMinuteAgo = timestamp - 60000;
+        const recentBlinks = this.state.blinks.filter(b => b.timestamp > oneMinuteAgo);
+        const blinkRate = recentBlinks.length;
+
+        // Normal blink rate is 10-20 per minute.
+        // > 30 might indicate tiredness or stress.
+        // Long blinks (> 300ms) also indicate tiredness.
+
+        let score = 0;
+        if (blinkRate > 20) score += (blinkRate - 20) * 2;
+
+        const longBlinks = recentBlinks.filter(b => b.duration > 300).length;
+        score += longBlinks * 10;
+
+        this.state.tirednessScore = Math.min(100, Math.max(0, score));
+    }
+
+    updateFocus(blendshapes) {
+        // Check if eyes are looking away
+        // eyeLookOutLeft, eyeLookOutRight, eyeLookUp, eyeLookDown
+        const lookLeft = blendshapes.categories.find(c => c.categoryName === 'eyeLookOutLeft')?.score || 0;
+        const lookRight = blendshapes.categories.find(c => c.categoryName === 'eyeLookOutRight')?.score || 0;
+        const lookUp = blendshapes.categories.find(c => c.categoryName === 'eyeLookUpLeft')?.score || 0;
+        const lookDown = blendshapes.categories.find(c => c.categoryName === 'eyeLookDownLeft')?.score || 0;
+
+        const gazeOffset = Math.max(lookLeft, lookRight, lookUp, lookDown);
+
+        // If looking away significantly
+        if (gazeOffset > 0.6) {
+            this.state.focusState = 'Distracted';
+            this.state.attentionScore = Math.max(0, this.state.attentionScore - 1);
+        } else {
+            this.state.focusState = 'Focused';
+            this.state.attentionScore = Math.min(100, this.state.attentionScore + 0.5);
+        }
+    }
+
+    updateStressLevel(timestamp) {
+        // Stress = combination of:
+        // 1. High heart rate
+        // 2. Reduced pupil dilation (stress causes constriction)
+        // 3. High blink rate
+        // 4. Low attention score
+
+        let stressScore = 0;
+
+        // Heart rate component (normalized)
+        if (this.state.heartRate > 80) {
+            stressScore += (this.state.heartRate - 80) * 1.5;
+        }
+
+        // Pupil dilation component (smaller pupils = more stress)
+        if (this.state.avgPupilDilation < 40) {
+            stressScore += (40 - this.state.avgPupilDilation) * 0.8;
+        }
+
+        // Attention component
+        if (this.state.attentionScore < 70) {
+            stressScore += (70 - this.state.attentionScore) * 0.5;
+        }
+
+        // Blink rate component
+        const oneMinuteAgo = timestamp - 60000;
+        const recentBlinks = (this.state.blinks || []).filter(b => b.timestamp > oneMinuteAgo);
+        const blinkRate = recentBlinks.length;
+        if (blinkRate > 25) {
+            stressScore += (blinkRate - 25) * 1.2;
+        }
+
+        this.state.stressLevel = Math.min(100, Math.max(0, stressScore));
+    }
+
+    // Extract eye regions for visualization
+    getEyeRegions(landmarks, videoWidth, videoHeight) {
+        // MediaPipe eye landmark indices
+        // Left eye: 33, 133, 160, 159, 158, 157, 173, 144, 145, 153
+        // Right eye: 362, 263, 387, 386, 385, 384, 398, 373, 374, 380
+
+        const leftEyeIndices = [33, 133, 160, 159, 158, 157, 173, 144, 145, 153];
+        const rightEyeIndices = [362, 263, 387, 386, 385, 384, 398, 373, 374, 380];
+
+        const getRegionBounds = (indices) => {
+            let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+
+            indices.forEach(idx => {
+                const landmark = landmarks[idx];
+                if (landmark) {
+                    const x = landmark.x * videoWidth;
+                    const y = landmark.y * videoHeight;
+                    minX = Math.min(minX, x);
+                    minY = Math.min(minY, y);
+                    maxX = Math.max(maxX, x);
+                    maxY = Math.max(maxY, y);
+                }
+            });
+
+            // Add padding
+            const padding = 10;
+            return {
+                x: Math.max(0, minX - padding),
+                y: Math.max(0, minY - padding),
+                width: Math.min(videoWidth, maxX - minX + padding * 2),
+                height: Math.min(videoHeight, maxY - minY + padding * 2),
+                centerX: (minX + maxX) / 2,
+                centerY: (minY + maxY) / 2
+            };
+        };
+
+        this.state.leftEyeRegion = getRegionBounds(leftEyeIndices);
+        this.state.rightEyeRegion = getRegionBounds(rightEyeIndices);
+
+        return {
+            left: this.state.leftEyeRegion,
+            right: this.state.rightEyeRegion
+        };
+    }
+
+    // Estimate gaze position on screen
+    estimateGaze(landmarks) {
+        // Simple gaze estimation using iris landmarks
+        // Left iris: 468-473, Right iris: 473-478
+        // Use Iris center landmarks: 468 (Left), 473 (Right)
+        if (landmarks[468] && landmarks[473]) {
+            const leftIris = landmarks[468];
+            const rightIris = landmarks[473];
+
+            // Average the two iris centers
+            const avgX = (leftIris.x + rightIris.x) / 2;
+            const avgY = (leftIris.y + rightIris.y) / 2;
+
+            // Map normalized coordinates (0-1) to screen coordinates
+            // We assume the camera is centered. 
+            // Inverting X because webcam is usually mirrored
+            // Scaling to make the movement more pronounced
+
+            const sensitivity = 2.5;
+            const centerX = 0.5;
+            const centerY = 0.4; // Eyes are usually above center of image
+
+            // Invert X delta because camera is mirrored: 
+            // Looking Right -> Pupils move Left in image -> avgX decreases -> (avgX - centerX) is negative
+            // We want gazeX to increase (move Right)
+            let gazeX = 0.5 - (avgX - centerX) * sensitivity;
+            let gazeY = 0.5 + (avgY - centerY) * sensitivity;
+
+            // Clamp to 0-1
+            gazeX = Math.max(0, Math.min(1, gazeX));
+            gazeY = Math.max(0, Math.min(1, gazeY));
+
+            // Store raw normalized values (needed for calibration)
+            const alpha = 0.2;
+            this.state.rawGazeX = this.state.rawGazeX + (gazeX - this.state.rawGazeX) * alpha;
+            this.state.rawGazeY = this.state.rawGazeY + (gazeY - this.state.rawGazeY) * alpha;
+
+            // Convert to pixel coordinates with smoothing
+            this.state.gazeX = this.state.gazeX + (gazeX * window.innerWidth - this.state.gazeX) * alpha;
+            this.state.gazeY = this.state.gazeY + (gazeY * window.innerHeight - this.state.gazeY) * alpha;
+        }
+        return { x: this.state.gazeX, y: this.state.gazeY };
+    }
+
+    // Calculate blink rate per minute
+    calculateBlinkRate(timestamp) {
+        const oneMinuteAgo = timestamp - 60000;
+        const recentBlinks = (this.state.blinks || []).filter(b => b.timestamp > oneMinuteAgo);
+        this.state.blinkRatePerMin = recentBlinks.length;
+
+        // Add to history for graph
+        this.history.blinkRatePerMinute.push(this.state.blinkRatePerMin);
+        if (this.history.blinkRatePerMinute.length > 60) {
+            this.history.blinkRatePerMinute.shift();
+        }
+
+        return this.state.blinkRatePerMin;
+    }
+
+    reset() {
+        this.state = {
+            isBlinking: false,
+            blinkStartTime: 0,
+            lastBlinkTime: 0,
+            blinkCount: 0,
+            blinks: [],
+            attentionScore: 100,
+            tirednessScore: 0,
+            focusState: 'Focused',
+            heartRate: 0,
+            stressLevel: 0,
+            leftPupilDilation: 0,
+            rightPupilDilation: 0,
+            avgPupilDilation: 0
+        };
+        this.history = {
+            ear: [],
+            blinks: [],
+            gaze: [],
+            headPose: [],
+            rppgSignal: [],
+            pupilSizes: []
+        };
+    }
+}
+
+export const metricsEngine = new MetricsEngine();

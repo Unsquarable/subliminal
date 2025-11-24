@@ -1,0 +1,29 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: immersion-app
+  labels:
+    app: immersion-app
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: immersion-app
+  template:
+    metadata:
+      labels:
+        app: immersion-app
+    spec:
+      containers:
+      - name: immersion-app
+        image: immersion-app:latest
+        imagePullPolicy: IfNotPresent
+        ports:
+        - containerPort: 80
+        resources:
+          requests:
+            memory: "128Mi"
+            cpu: "100m"
+          limits:
+            memory: "256Mi"
+            cpu: "500m"
