@@ -31,8 +31,8 @@ class MetricsEngine {
             leftPupilDilation: 0,
             rightPupilDilation: 0,
             avgPupilDilation: 0,
-            gazeX: 0,
-            gazeY: 0,
+            gazeX: window.innerWidth / 2,
+            gazeY: window.innerHeight / 2,
             rawGazeX: 0.5, // Normalized gaze X (0-1 range)
             rawGazeY: 0.5, // Normalized gaze Y (0-1 range)
             leftEyeRegion: null,
@@ -42,17 +42,36 @@ class MetricsEngine {
     }
 
     process(result, timestamp, canvasCtx) {
+        if (!this.lastProcessLog || Date.now() - this.lastProcessLog > 1000) {
+            this.lastProcessLog = Date.now();
+            console.log('[GazeDebug] process() called');
+        }
+
         if (!result || !result.faceLandmarks || result.faceLandmarks.length === 0) {
+            if (this.lastProcessLog === Date.now()) {
+                console.warn('[GazeDebug] No face landmarks detected');
+            }
             return { ...this.state, hasFace: false };
         }
 
         const landmarks = result.faceLandmarks[0];
-        const blendshapes = result.faceBlendshapes[0];
+        const blendshapes = result.faceBlendshapes ? result.faceBlendshapes[0] : null;
+
+        if (!blendshapes) {
+            if (this.lastProcessLog === Date.now()) {
+                console.warn('[GazeDebug] No blendshapes detected');
+            }
+            return { ...this.state, hasFace: true };
+        }
 
         // 1. Detect Blinks
         const leftBlink = blendshapes.categories.find(c => c.categoryName === 'eyeBlinkLeft')?.score || 0;
         const rightBlink = blendshapes.categories.find(c => c.categoryName === 'eyeBlinkRight')?.score || 0;
         const avgBlink = (leftBlink + rightBlink) / 2;
+
+        if (this.lastProcessLog === Date.now()) {
+            console.log(`[GazeDebug] Blink score: ${avgBlink.toFixed(2)}, isBlinking: ${this.state.isBlinking}`);
+        }
 
         // Detect Blink
         if (avgBlink > 0.5 && !this.state.isBlinking) {
@@ -317,6 +336,16 @@ class MetricsEngine {
 
     // Estimate gaze position on screen
     estimateGaze(landmarks) {
+        const now = Date.now();
+        if (!this.lastLogTime || now - this.lastLogTime > 1000) { // Log every second
+            this.lastLogTime = now;
+            console.log(`[GazeDebug] Landmarks detected: ${landmarks.length}`);
+
+            if (landmarks.length < 478) {
+                console.warn('[GazeDebug] Iris landmarks missing! refineLandmarks might be off.');
+            }
+        }
+
         // Simple gaze estimation using iris landmarks
         // Left iris: 468-473, Right iris: 473-478
         // Use Iris center landmarks: 468 (Left), 473 (Right)
@@ -328,12 +357,16 @@ class MetricsEngine {
             const avgX = (leftIris.x + rightIris.x) / 2;
             const avgY = (leftIris.y + rightIris.y) / 2;
 
+            if (now === this.lastLogTime) {
+                console.log(`[GazeDebug] Iris Centers - X: ${avgX.toFixed(3)}, Y: ${avgY.toFixed(3)}`);
+            }
+
             // Map normalized coordinates (0-1) to screen coordinates
             // We assume the camera is centered. 
             // Inverting X because webcam is usually mirrored
             // Scaling to make the movement more pronounced
 
-            const sensitivity = 2.5;
+            const sensitivity = 4.0;
             const centerX = 0.5;
             const centerY = 0.4; // Eyes are usually above center of image
 
@@ -341,11 +374,15 @@ class MetricsEngine {
             // Looking Right -> Pupils move Left in image -> avgX decreases -> (avgX - centerX) is negative
             // We want gazeX to increase (move Right)
             let gazeX = 0.5 - (avgX - centerX) * sensitivity;
-            let gazeY = 0.5 + (avgY - centerY) * sensitivity;
+            let gazeY = 0.5 + (avgY - centerY) * sensitivity * 0.8; // Y sensitivity slightly lower
 
             // Clamp to 0-1
             gazeX = Math.max(0, Math.min(1, gazeX));
             gazeY = Math.max(0, Math.min(1, gazeY));
+
+            if (now === this.lastLogTime) {
+                console.log(`[GazeDebug] Normalized Gaze - X: ${gazeX.toFixed(3)}, Y: ${gazeY.toFixed(3)}`);
+            }
 
             // Store raw normalized values (needed for calibration)
             const alpha = 0.2;
@@ -355,6 +392,14 @@ class MetricsEngine {
             // Convert to pixel coordinates with smoothing
             this.state.gazeX = this.state.gazeX + (gazeX * window.innerWidth - this.state.gazeX) * alpha;
             this.state.gazeY = this.state.gazeY + (gazeY * window.innerHeight - this.state.gazeY) * alpha;
+
+            if (now === this.lastLogTime) {
+                console.log(`[GazeDebug] Final Pixel Gaze - X: ${Math.round(this.state.gazeX)}, Y: ${Math.round(this.state.gazeY)}`);
+            }
+        } else {
+            if (now === this.lastLogTime) {
+                console.warn('[GazeDebug] Iris landmarks (468, 473) not detected.');
+            }
         }
         return { x: this.state.gazeX, y: this.state.gazeY };
     }

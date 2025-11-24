@@ -1,0 +1,363 @@
+import React, { useEffect, useState, useRef } from 'react';
+import { useOutletContext } from 'react-router-dom';
+import { createFaceLandmarker, detectFace } from '../services/vision/faceLandmarker';
+import { metricsEngine } from '../services/metrics/engine';
+import { DynamicEyeLogo } from '../components/DynamicEyeLogo';
+
+const Subliminal = () => {
+    const [metrics, setMetrics] = useState({
+        attentionScore: 0,
+        tirednessScore: 0,
+        focusState: 'Initializing...',
+        blinkRate: 0,
+        heartRate: 0,
+        stressLevel: 0,
+        leftPupilDilation: 0,
+        rightPupilDilation: 0,
+        avgPupilDilation: 0,
+        gazeX: 0.5,
+        gazeY: 0.5,
+        currentEmotion: 'Neutral',
+        emotionConfidence: 0
+    });
+
+    const [isCalibrating, setIsCalibrating] = useState(false);
+    const [calibrationStep, setCalibrationStep] = useState(0);
+    const [calibrationPoints, setCalibrationPoints] = useState([]);
+    const [calibrationMapping, setCalibrationMapping] = useState(null);
+
+    // 9-Point Grid for Calibration (Percentages)
+    const CALIBRATION_DOTS = [
+        { x: 10, y: 10 }, { x: 50, y: 10 }, { x: 90, y: 10 },
+        { x: 10, y: 50 }, { x: 50, y: 50 }, { x: 90, y: 50 },
+        { x: 10, y: 90 }, { x: 50, y: 90 }, { x: 90, y: 90 }
+    ];
+
+    const requestRef = useRef(null);
+    const videoRef = useRef(null);
+    const lastFrameTimeRef = useRef(0);
+    const { isCameraOn, toggleCamera } = useOutletContext();
+
+    // Load calibration on mount
+    useEffect(() => {
+        const saved = localStorage.getItem('gaze_calibration');
+        if (saved) {
+            try {
+                const data = JSON.parse(saved);
+                const savedWindowSize = data.windowSize;
+                const currentWindowSize = { width: window.innerWidth, height: window.innerHeight };
+
+                // Check if window size has changed significantly (more than 10%)
+                const widthDiff = Math.abs(currentWindowSize.width - savedWindowSize.width) / savedWindowSize.width;
+                const heightDiff = Math.abs(currentWindowSize.height - savedWindowSize.height) / savedWindowSize.height;
+
+                if (widthDiff > 0.1 || heightDiff > 0.1) {
+                    console.warn('[GazeDebug] Window size changed, invalidating calibration');
+                    localStorage.removeItem('gaze_calibration');
+                } else {
+                    if (data.mapping) {
+                        setCalibrationMapping(data.mapping);
+                        console.log('[GazeDebug] Loaded calibration:', data.mapping);
+                    } else {
+                        setCalibrationMapping(data);
+                        console.log('[GazeDebug] Loaded calibration:', data);
+                    }
+                }
+            } catch (e) {
+                console.error('Failed to load calibration', e);
+            }
+        }
+
+        // Listen for window resize to invalidate calibration
+        const handleResize = () => {
+            if (calibrationMapping) {
+                console.warn('[GazeDebug] Window resized, clearing calibration');
+                setCalibrationMapping(null);
+                localStorage.removeItem('gaze_calibration');
+            }
+        };
+
+        window.addEventListener('resize', handleResize);
+        return () => window.removeEventListener('resize', handleResize);
+    }, []);
+
+    // Webcam and Vision Setup
+    useEffect(() => {
+        let stream = null;
+
+        const startVision = async () => {
+            if (!isCameraOn) return;
+
+            try {
+                await createFaceLandmarker();
+                stream = await navigator.mediaDevices.getUserMedia({ video: true });
+                if (videoRef.current) {
+                    videoRef.current.srcObject = stream;
+                    videoRef.current.onloadeddata = () => {
+                        console.log('[GazeDebug] Video loaded, starting prediction loop');
+                        predictWebcam();
+                    };
+                }
+            } catch (err) {
+                console.error('Error starting vision:', err);
+            }
+        };
+
+        if (isCameraOn) {
+            startVision();
+        } else {
+            if (videoRef.current && videoRef.current.srcObject) {
+                const tracks = videoRef.current.srcObject.getTracks();
+                tracks.forEach(track => track.stop());
+                videoRef.current.srcObject = null;
+            }
+            if (requestRef.current) {
+                cancelAnimationFrame(requestRef.current);
+                requestRef.current = null;
+            }
+        }
+
+        return () => {
+            if (stream) {
+                stream.getTracks().forEach(track => track.stop());
+            }
+            if (requestRef.current) {
+                cancelAnimationFrame(requestRef.current);
+            }
+        };
+    }, [isCameraOn]);
+
+    const predictWebcam = async () => {
+        if (!videoRef.current || !isCameraOn) return;
+
+        if (videoRef.current.readyState < 2) {
+            requestRef.current = requestAnimationFrame(predictWebcam);
+            return;
+        }
+
+        const startTimeMs = performance.now();
+
+        // Throttle to 30fps
+        if (startTimeMs - lastFrameTimeRef.current < 33) {
+            requestRef.current = requestAnimationFrame(predictWebcam);
+            return;
+        }
+        lastFrameTimeRef.current = startTimeMs;
+
+        const result = detectFace(videoRef.current, startTimeMs);
+
+        if (result) {
+            const newMetrics = metricsEngine.process(result, startTimeMs, null);
+
+            // Apply Calibration if available
+            let calibratedGazeX = newMetrics.gazeX;
+            let calibratedGazeY = newMetrics.gazeY;
+
+            if (calibrationMapping) {
+                // Use raw normalized gaze (0-1) for calibration mapping
+                const rawX = newMetrics.rawGazeX !== undefined ? newMetrics.rawGazeX : 0.5;
+                const rawY = newMetrics.rawGazeY !== undefined ? newMetrics.rawGazeY : 0.5;
+
+                const normX = (rawX - calibrationMapping.minX) / (calibrationMapping.maxX - calibrationMapping.minX);
+                const normY = (rawY - calibrationMapping.minY) / (calibrationMapping.maxY - calibrationMapping.minY);
+                calibratedGazeX = normX * window.innerWidth;
+                calibratedGazeY = normY * window.innerHeight;
+
+                // Log calibration occasionally
+                if (Math.random() < 0.02) {
+                    console.log('[GazeDebug] Calibration applied:', {
+                        raw: { x: rawX.toFixed(3), y: rawY.toFixed(3) },
+                        normalized: { x: normX.toFixed(3), y: normY.toFixed(3) },
+                        calibrated: { x: Math.round(calibratedGazeX), y: Math.round(calibratedGazeY) }
+                    });
+                }
+            }
+
+            // Normalize gaze for Dynamic Eye (0-1)
+            const normalizedGazeX = Math.max(0, Math.min(1, (calibratedGazeX || window.innerWidth / 2) / window.innerWidth));
+            const normalizedGazeY = Math.max(0, Math.min(1, (calibratedGazeY || window.innerHeight / 2) / window.innerHeight));
+
+            setMetrics(prev => ({
+                ...prev,
+                ...newMetrics,
+                gazeX: normalizedGazeX,
+                gazeY: normalizedGazeY,
+                isBlinking: newMetrics.raw?.blinkScore > 0.5
+            }));
+        } else {
+            // No result from detectFace
+            if (Math.random() < 0.05) console.log('[GazeDebug] No result from detectFace');
+        }
+
+        requestRef.current = requestAnimationFrame(predictWebcam);
+    };
+
+    // Handle Calibration Click
+    const handleCalibrationClick = (targetX, targetY) => {
+        const rawX = metrics.rawGazeX || 0.5; // Fallback if undefined
+        const rawY = metrics.rawGazeY || 0.5;
+
+        const newPoints = [...calibrationPoints, { targetX, targetY, rawX, rawY }];
+        setCalibrationPoints(newPoints);
+
+        if (calibrationStep < 8) {
+            setCalibrationStep(prev => prev + 1);
+        } else {
+            finishCalibration(newPoints);
+        }
+    };
+
+    const finishCalibration = (points) => {
+        let minRawX = Infinity, maxRawX = -Infinity;
+        let minRawY = Infinity, maxRawY = -Infinity;
+
+        points.forEach(p => {
+            if (p.rawX < minRawX) minRawX = p.rawX;
+            if (p.rawX > maxRawX) maxRawX = p.rawX;
+            if (p.rawY < minRawY) minRawY = p.rawY;
+            if (p.rawY > maxRawY) maxRawY = p.rawY;
+        });
+
+        const rangeX = maxRawX - minRawX;
+        const rangeY = maxRawY - minRawY;
+
+        const extrapolatedMinX = minRawX - (rangeX * 0.125);
+        const extrapolatedMaxX = maxRawX + (rangeX * 0.125);
+        const extrapolatedMinY = minRawY - (rangeY * 0.125);
+        const extrapolatedMaxY = maxRawY + (rangeY * 0.125);
+
+        const mapping = {
+            minX: extrapolatedMinX,
+            maxX: extrapolatedMaxX,
+            minY: extrapolatedMinY,
+            maxY: extrapolatedMaxY
+        };
+
+        setCalibrationMapping(mapping);
+        setIsCalibrating(false);
+        setCalibrationStep(0);
+        setCalibrationPoints([]);
+
+        localStorage.setItem('gaze_calibration', JSON.stringify({
+            mapping,
+            windowSize: { width: window.innerWidth, height: window.innerHeight }
+        }));
+    };
+
+    return (
+        <div className="flex flex-col items-center justify-center h-screen bg-[var(--bg-primary)] overflow-hidden relative">
+            {/* Video for Processing - Must be visible for browser to render frames */}
+            <video
+                ref={videoRef}
+                className="fixed top-0 left-0 w-px h-px opacity-0 pointer-events-none"
+                autoPlay
+                playsInline
+                muted
+            />
+
+            {/* Central Dynamic Eye */}
+            <div className="relative z-10 transform scale-150 md:scale-200 lg:scale-[3]">
+                <DynamicEyeLogo
+                    isFocused={true}
+                    isBlinking={metrics.isBlinking}
+                    gazeX={metrics.gazeX}
+                    gazeY={metrics.gazeY}
+                    size={200}
+                    isOpen={isCameraOn}
+                />
+            </div>
+
+
+
+            {/* Controls Group - Bottom Right Menu Box */}
+            {!isCalibrating && (
+                <div
+                    id="control-menu-box"
+                    className="fixed bottom-6 right-6 flex flex-col gap-3 z-50 bg-[var(--bg-secondary)] p-3 rounded-2xl shadow-xl border border-[var(--border)] backdrop-blur-sm bg-opacity-90"
+                >
+                    {/* Camera Toggle */}
+                    <button
+                        onClick={toggleCamera}
+                        className="p-3 rounded-xl hover:bg-[var(--bg-tertiary)] text-[var(--text-primary)] transition-all active:scale-95 flex items-center justify-center"
+                        title={isCameraOn ? "Turn Camera Off" : "Turn Camera On"}
+                    >
+                        {isCameraOn ? (
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z" /><circle cx="12" cy="13" r="3" /></svg>
+                        ) : (
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="1" y1="1" x2="23" y2="23" /><path d="M21 21l-9.1-9.1" /><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1" /><path d="M16 5h2a2 2 0 0 1 2 2v4" /><path d="M11 5h1l2.5-3h5" /></svg>
+                        )}
+                    </button>
+
+                    {/* Calibration Button */}
+                    <button
+                        onClick={() => setIsCalibrating(true)}
+                        className="p-3 rounded-xl hover:bg-[var(--bg-tertiary)] text-[var(--text-primary)] transition-all active:scale-95 flex items-center justify-center"
+                        title="Calibrate Gaze"
+                    >
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10" /><line x1="12" y1="8" x2="12" y2="16" /><line x1="8" y1="12" x2="16" y2="12" /></svg>
+                    </button>
+
+                    {/* Reset Calibration Button */}
+                    <button
+                        onClick={() => {
+                            localStorage.removeItem('gaze_calibration');
+                            setCalibrationMapping(null);
+                            window.location.reload();
+                        }}
+                        className="p-3 rounded-xl hover:bg-[var(--bg-tertiary)] text-[var(--danger)] transition-all active:scale-95 flex items-center justify-center"
+                        title="Reset Calibration"
+                    >
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /><path d="M3 3v5h5" /></svg>
+                    </button>
+                </div>
+            )}
+
+            {/* Debug Gaze Pointer */}
+            {isCameraOn && (
+                <div
+                    className="fixed w-6 h-6 bg-red-500 rounded-full z-[100] pointer-events-none transform -translate-x-1/2 -translate-y-1/2 shadow-[0_0_10px_rgba(255,0,0,0.8)] border-2 border-white opacity-80"
+                    style={{
+                        left: `${metrics.gazeX * 100}%`,
+                        top: `${metrics.gazeY * 100}%`,
+                        transition: 'left 0.1s ease-out, top 0.1s ease-out'
+                    }}
+                />
+            )}
+
+            {/* Calibration Overlay */}
+            {isCalibrating && (
+                <div className="fixed top-0 left-0 w-screen h-screen z-[9999] bg-black flex flex-col items-center justify-center">
+                    {CALIBRATION_DOTS.map((dot, index) => (
+                        index === calibrationStep && (
+                            <div
+                                key={index}
+                                className="absolute w-12 h-12 bg-red-500 rounded-full cursor-pointer animate-pulse border-4 border-white/20 hover:scale-110 transition-transform"
+                                style={{ left: `${dot.x}%`, top: `${dot.y}%`, transform: 'translate(-50%, -50%)' }}
+                                onClick={() => handleCalibrationClick(dot.x, dot.y)}
+                            />
+                        )
+                    ))}
+
+                    {/* Instructions and Controls - Positioned in the bottom half to avoid center overlap */}
+                    <div className="absolute top-[65%] flex flex-col items-center gap-6 w-full pointer-events-none">
+                        <div className="text-white text-3xl font-bold tracking-wider drop-shadow-lg text-center px-4">
+                            Look at the Red Dot <span className="text-red-500">●</span>
+                            <div className="text-lg font-normal text-white/70 mt-2">
+                                Step {calibrationStep + 1} of 9
+                            </div>
+                        </div>
+
+                        <button
+                            onClick={() => setIsCalibrating(false)}
+                            className="pointer-events-auto px-8 py-3 rounded-full bg-white/10 hover:bg-white/20 text-white border border-white/20 transition-all hover:scale-105 active:scale-95 backdrop-blur-md"
+                        >
+                            Cancel Calibration
+                        </button>
+                    </div>
+                </div>
+            )}
+        </div>
+    );
+};
+
+export default Subliminal;

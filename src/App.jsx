@@ -1,14 +1,14 @@
 import React from 'react';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import Layout from './components/Layout';
-import Reader from './pages/Reader';
+import Subliminal from './pages/subliminal';
 
 function App() {
   return (
     <BrowserRouter>
       <Routes>
         <Route path="/" element={<Layout />}>
-          <Route index element={<Reader />} />
+          <Route index element={<Subliminal />} />
         </Route>
       </Routes>
     </BrowserRouter>

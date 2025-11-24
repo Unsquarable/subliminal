@@ -7,11 +7,11 @@ export const DynamicEyeLogo = ({ isFocused, isBlinking = false, gazeX = 0.5, gaz
     // Calculate pupil position based on gaze
     // gazeX and gazeY are normalized (0-1) coordinates
     // Invert X for proper mirroring (when you look right, eye looks right)
-    const pupilOffsetX = (gazeX - 0.5) * 20; // Corrected direction
-    const pupilOffsetY = (gazeY - 0.5) * 20;
+    const pupilOffsetX = (gazeX - 0.5) * 30; // Increased range
+    const pupilOffsetY = (gazeY - 0.5) * 30;
 
     // Constrain pupil to iris bounds
-    const maxOffset = 8;
+    const maxOffset = 12; // Increased constraint
     const constrainedX = Math.max(-maxOffset, Math.min(maxOffset, pupilOffsetX));
     const constrainedY = Math.max(-maxOffset, Math.min(maxOffset, pupilOffsetY));
 
@@ -118,8 +118,8 @@ export const DynamicEyeLogo = ({ isFocused, isBlinking = false, gazeX = 0.5, gaz
                 />
             )}
 
-            {/* Closed Eye Line - shows when blinking or unfocused */}
-            {(!isFocused || isBlinking) && (
+            {/* Closed Eye Line - shows when blinking, unfocused, or closed */}
+            {(!isFocused || isBlinking || !isOpen) && (
                 <line
                     x1="10"
                     y1="50"
