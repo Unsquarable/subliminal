@@ -359,7 +359,7 @@ const Subliminal = () => {
                         className="p-3 rounded-xl text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)] transition-all active:scale-95 flex items-center justify-center font-mono text-sm"
                         title="Thinking - enlarged pupils (cognitive load)"
                     >
-                        ●_●
+                        ^_^'
                     </button>
 
                     {/* Focused - Shrunken Pupils */}
@@ -368,7 +368,7 @@ const Subliminal = () => {
                         className="p-3 rounded-xl text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)] transition-all active:scale-95 flex items-center justify-center font-mono text-sm"
                         title="Focused - shrunken pupils (intense concentration)"
                     >
-                        •_•
+                        *_*
                     </button>
                 </div>
             )}
