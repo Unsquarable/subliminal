@@ -85,6 +85,24 @@ class MetricsEngine {
             this.state.lastBlinkTime = timestamp;
         }
 
+        // 1.5 Extract Eyelid Openness (for natural eyelid movement)
+        const eyeWideLeft = blendshapes.categories.find(c => c.categoryName === 'eyeWideLeft')?.score || 0;
+        const eyeWideRight = blendshapes.categories.find(c => c.categoryName === 'eyeWideRight')?.score || 0;
+        const eyeSquintLeft = blendshapes.categories.find(c => c.categoryName === 'eyeSquintLeft')?.score || 0;
+        const eyeSquintRight = blendshapes.categories.find(c => c.categoryName === 'eyeSquintRight')?.score || 0;
+
+        // Calculate average eyelid openness (0 = squinted/closed, 1 = wide open)
+        // Base is 0.8 (normal relaxed state), reduced by squinting, increased by wide eyes
+        const avgEyeWide = (eyeWideLeft + eyeWideRight) / 2;
+        const avgEyeSquint = (eyeSquintLeft + eyeSquintRight) / 2;
+        const eyelidOpenness = 0.8 - (avgEyeSquint * 0.6) + (avgEyeWide * 0.3);
+
+        this.state.eyelidOpenness = Math.max(0.2, Math.min(1, eyelidOpenness));
+
+        if (this.lastProcessLog === Date.now()) {
+            console.log(`[GazeDebug] Eyelid - wide: ${avgEyeWide.toFixed(2)}, squint: ${avgEyeSquint.toFixed(2)}, openness: ${this.state.eyelidOpenness.toFixed(2)}`);
+        }
+
         // 2. Pupil Dilation Estimation
         this.estimatePupilDilation(landmarks, blendshapes);
 

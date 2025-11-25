@@ -262,6 +262,7 @@ const Subliminal = () => {
                     isBlinking={metrics.isBlinking}
                     gazeX={metrics.gazeX}
                     gazeY={metrics.gazeY}
+                    eyelidOpenness={metrics.eyelidOpenness || 0.8}
                     size={200}
                     isOpen={isCameraOn}
                 />

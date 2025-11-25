@@ -1,8 +1,24 @@
 import React from 'react';
 
-export const DynamicEyeLogo = ({ isFocused, isBlinking = false, gazeX = 0.5, gazeY = 0.5, size = 64, isOpen = true }) => {
+export const DynamicEyeLogo = ({ isFocused, isBlinking = false, gazeX = 0.5, gazeY = 0.5, eyelidOpenness = 0.8, size = 64, isOpen = true }) => {
     // Eye state: 0 = closed, 1 = open
     const eyeOpenAmount = (isOpen && isFocused && !isBlinking) ? 1 : 0;
+
+    // Calculate eye height based on eyelid openness
+    // Scale from previous default (35) based on eyelidOpenness
+    // Default eyelidOpenness of 0.8 should give us the previous size
+    const defaultClosedHeight = 5;
+    const defaultOpenHeight = 35; // Previous default size
+
+    // Map eyelidOpenness (0.2-1.0) to eye height
+    // At 0.8 (normal), we want defaultOpenHeight (35)
+    // At 1.0 (wide), we want slightly larger (40)
+    // At 0.2 (squinting), we want smaller (15)
+    const normalizedOpenness = (eyelidOpenness - 0.2) / 0.8; // Map 0.2-1.0 to 0-1
+    const maxHeight = defaultOpenHeight + 5; // 40 for wide eyes
+    const minHeight = 15; // For squinting
+    const eyelidHeight = minHeight + normalizedOpenness * (maxHeight - minHeight);
+    const finalEyeHeight = eyeOpenAmount > 0 ? eyelidHeight : defaultClosedHeight;
 
     // Calculate pupil position based on gaze
     // gazeX and gazeY are normalized (0-1) coordinates
@@ -14,6 +30,9 @@ export const DynamicEyeLogo = ({ isFocused, isBlinking = false, gazeX = 0.5, gaz
     const maxOffset = 12; // Increased constraint
     const constrainedX = Math.max(-maxOffset, Math.min(maxOffset, pupilOffsetX));
     const constrainedY = Math.max(-maxOffset, Math.min(maxOffset, pupilOffsetY));
+
+    // Scale white of eye proportionally to eyelid to prevent overflow
+    const whiteEyeHeight = Math.min(25, finalEyeHeight * 0.7); // Cap at 25, or 70% of outer eye
 
     return (
         <svg
@@ -38,12 +57,12 @@ export const DynamicEyeLogo = ({ isFocused, isBlinking = false, gazeX = 0.5, gaz
                 </filter>
             </defs>
 
-            {/* Outer Eye Shape - animates height when blinking */}
+            {/* Outer Eye Shape - animates height when blinking AND mirrors eyelid position */}
             <ellipse
                 cx="50"
                 cy="50"
                 rx="45"
-                ry={eyeOpenAmount * 30 + 5}
+                ry={finalEyeHeight}
                 fill="url(#eyeGradient)"
                 style={{
                     transition: 'ry 0.15s ease-in-out'
@@ -51,17 +70,17 @@ export const DynamicEyeLogo = ({ isFocused, isBlinking = false, gazeX = 0.5, gaz
                 filter="url(#glow)"
             />
 
-            {/* White of Eye - fades out when blinking */}
+            {/* White of Eye - fades out when blinking, scales with eyelid */}
             {isFocused && (
                 <ellipse
                     cx="50"
                     cy="50"
                     rx="35"
-                    ry="25"
+                    ry={whiteEyeHeight}
                     fill="white"
                     opacity={eyeOpenAmount}
                     style={{
-                        transition: 'opacity 0.15s ease-in-out'
+                        transition: 'opacity 0.15s ease-in-out, ry 0.15s ease-in-out'
                     }}
                 />
             )}
