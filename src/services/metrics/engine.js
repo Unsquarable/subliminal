@@ -5,6 +5,8 @@ const EAR_THRESHOLD = 0.25; // Eye Aspect Ratio threshold for blink
 const BLINK_WINDOW_SIZE = 30; // Frames to track for blink duration
 const HISTORY_SIZE = 100; // Frames to keep for smoothing
 const RPPG_WINDOW_SIZE = 120; // Frames for heart rate estimation (~ 2 seconds at 60fps)
+const EMOTION_CONFIDENCE_THRESHOLD = 0.6; // Minimum confidence to activate emotion
+const EMOTION_DURATION_THRESHOLD = 500; // Minimum duration in ms (0.5 seconds)
 
 class MetricsEngine {
     constructor() {
@@ -37,7 +39,12 @@ class MetricsEngine {
             rawGazeY: 0.5, // Normalized gaze Y (0-1 range)
             leftEyeRegion: null,
             rightEyeRegion: null,
-            blinkRatePerMin: 0
+            blinkRatePerMin: 0,
+            // Emotion detection
+            currentEmotion: 'neutral',
+            emotionConfidence: 0,
+            emotionStartTime: 0,
+            emotionHistory: []
         };
     }
 
@@ -127,6 +134,9 @@ class MetricsEngine {
 
         // 9. Estimate Oxygenation (SpO2)
         this.estimateOxygenation(timestamp);
+
+        // 10. Detect Emotion
+        this.detectEmotion(blendshapes, timestamp);
 
         return {
             ...this.state,
@@ -435,6 +445,102 @@ class MetricsEngine {
         }
 
         return this.state.blinkRatePerMin;
+    }
+
+    // Detect emotion from blendshapes
+    detectEmotion(blendshapes, timestamp) {
+        if (!blendshapes || !blendshapes.categories) {
+            return;
+        }
+
+        const getScore = (name) => blendshapes.categories.find(c => c.categoryName === name)?.score || 0;
+
+        // Happy: Smile + cheek raise
+        const smileLeft = getScore('mouthSmileLeft');
+        const smileRight = getScore('mouthSmileRight');
+        const cheekSquintLeft = getScore('cheekSquintLeft');
+        const cheekSquintRight = getScore('cheekSquintRight');
+        const happyScore = ((smileLeft + smileRight) / 2) * 0.7 + ((cheekSquintLeft + cheekSquintRight) / 2) * 0.3;
+
+        // Sad: Inner brow raise + mouth frown + drooping eyes
+        const browInnerUp = getScore('browInnerUp');
+        const mouthFrownLeft = getScore('mouthFrownLeft');
+        const mouthFrownRight = getScore('mouthFrownRight');
+        const eyeLookDownLeft = getScore('eyeLookDownLeft');
+        const eyeLookDownRight = getScore('eyeLookDownRight');
+        const sadScore = browInnerUp * 0.4 + ((mouthFrownLeft + mouthFrownRight) / 2) * 0.3 + ((eyeLookDownLeft + eyeLookDownRight) / 2) * 0.3;
+
+        // Angry: Brow down + eye squint + mouth tightening
+        const browDownLeft = getScore('browDownLeft');
+        const browDownRight = getScore('browDownRight');
+        const eyeSquintLeft = getScore('eyeSquintLeft');
+        const eyeSquintRight = getScore('eyeSquintRight');
+        const mouthPucker = getScore('mouthPucker');
+        const angryScore = ((browDownLeft + browDownRight) / 2) * 0.5 + ((eyeSquintLeft + eyeSquintRight) / 2) * 0.3 + mouthPucker * 0.2;
+
+        // Surprised: Eye wide + brow outer up + jaw open
+        const eyeWideLeft = getScore('eyeWideLeft');
+        const eyeWideRight = getScore('eyeWideRight');
+        const browOuterUpLeft = getScore('browOuterUpLeft');
+        const browOuterUpRight = getScore('browOuterUpRight');
+        const jawOpen = getScore('jawOpen');
+        const surprisedScore = ((eyeWideLeft + eyeWideRight) / 2) * 0.4 + ((browOuterUpLeft + browOuterUpRight) / 2) * 0.3 + jawOpen * 0.3;
+
+        // Find the dominant emotion
+        const emotions = [
+            { name: 'happy', score: happyScore },
+            { name: 'sad', score: sadScore },
+            { name: 'angry', score: angryScore },
+            { name: 'surprised', score: surprisedScore }
+        ];
+
+        const dominant = emotions.reduce((max, emotion) => emotion.score > max.score ? emotion : max);
+
+        // Only update if score is above neutral threshold (0.3)
+        if (dominant.score > 0.3) {
+            // Check if emotion changed
+            if (this.state.currentEmotion !== dominant.name) {
+                // New emotion detected
+                this.state.currentEmotion = dominant.name;
+                this.state.emotionConfidence = dominant.score;
+                this.state.emotionStartTime = timestamp;
+            } else {
+                // Same emotion, update confidence with smoothing
+                this.state.emotionConfidence = this.state.emotionConfidence * 0.7 + dominant.score * 0.3;
+            }
+        } else {
+            // Return to neutral
+            this.state.currentEmotion = 'neutral';
+            this.state.emotionConfidence = 0;
+            this.state.emotionStartTime = 0;
+        }
+
+        // Track emotion history
+        this.state.emotionHistory.push({
+            timestamp,
+            emotion: this.state.currentEmotion,
+            confidence: this.state.emotionConfidence
+        });
+
+        // Keep only last 100 emotion records
+        if (this.state.emotionHistory.length > 100) {
+            this.state.emotionHistory.shift();
+        }
+
+        // Debug logging (occasional)
+        if (Math.random() < 0.02) {
+            console.log('[EmotionDebug]', {
+                emotion: this.state.currentEmotion,
+                confidence: this.state.emotionConfidence.toFixed(2),
+                duration: timestamp - this.state.emotionStartTime,
+                scores: {
+                    happy: happyScore.toFixed(2),
+                    sad: sadScore.toFixed(2),
+                    angry: angryScore.toFixed(2),
+                    surprised: surprisedScore.toFixed(2)
+                }
+            });
+        }
     }
 
     reset() {

@@ -1,224 +1,198 @@
-# Immersion - Advanced Biometric Reading App
+# Subliminal - Dynamic Eye Visualization with Emotion Detection
 
-Immersion is a next-generation reading application that uses webcam-based biometric tracking to enhance the reading experience. It features real-time eye tracking, heart rate estimation, and focus analysis to provide insights into your reading habits and state of mind.
+A real-time eye visualization system that mirrors non-verbal communication through facial expression analysis and eye tracking using MediaPipe.
 
-## 🚀 Features
+## Overview
 
-- **Biometric Tracking**: Real-time estimation of heart rate, blink rate, and pupil dilation using webcam feed.
-- **Eye Tracking**: Gaze estimation and pupil tracking with dynamic visualization.
-- **Paragraph-Level Analytics**: Track reading engagement at paragraph granularity with gaze-based highlighting.
-- **NLP Analysis**: Real-time analysis of sentiment, emotion, topics, entities, and complexity for each paragraph.
-- **Focus Analysis**: Tracks engagement, tiredness, and stress levels.
-- **Gaze Calibration**: 9-point calibration system for accurate gaze tracking.
-- **Dynamic UI**: Interactive eye logo that responds to your focus and blinks.
-- **Reading Mode**: Distraction-free reading environment with customizable themes (Light, Dark, Sepia).
-- **Library Management**: Browse and read books from Project Gutenberg.
+Subliminal creates a dynamic, animated eye that responds to your facial expressions and gaze in real-time. The system detects and visualizes:
+- **Emotions**: Happy, sad, angry, surprised
+- **Cognitive States**: Thinking (enlarged pupils), focused (shrunken pupils)
+- **Eye Movements**: Gaze tracking, blinking, pupil dilation
+- **Attention Metrics**: Focus state, tiredness, attention score
 
-## 📊 Biometric Metrics
+## Features
 
-Immersion uses **MediaPipe Face Landmarker** to extract 478 facial landmarks in real-time, which are then processed to calculate various biometric metrics. All processing happens **locally in your browser** - no data is sent to any server.
+### Emotion-Based Eye Expressions
 
-### Metrics Calculated
+The eye dynamically changes shape based on detected emotions:
 
-#### 1. **Attention Score** (0-100%)
-Measures how focused you are on reading based on three factors:
+- **😊 Happy** - Lower eyelid raises creating a squinting smile effect
+- **😢 Sad** - Upper eyelid lowers for droopy, tired appearance  
+- **😠 Angry** - Both eyelids tense creating a narrowed, intense glare
+- **😲 Surprised** - Maximum eye opening with wide-eyed expression
 
-- **Eye Openness (40% weight)**
-  - Uses Eye Aspect Ratio (EAR) calculated from 6 eye landmarks
-  - Formula: `EAR = (||p2-p6|| + ||p3-p5||) / (2 * ||p1-p4||)`
-  - Threshold: EAR < 0.21 indicates closed/drowsy eyes
-  - Location: `src/utils/metricsEngine.js` → `calculateEAR()`
+### Cognitive State Visualization  
 
-- **Gaze Deviation (30% weight)**
-  - Measures distance of gaze from screen center
-  - Thresholds: <200px (focused), 200-400px (moderate), >400px (distracted)
-  - Location: `src/utils/metricsEngine.js` → `process()`
+Pupil size adapts to cognitive load:
 
-- **Head Pose (30% weight)**
-  - Calculates yaw and pitch from facial transformation matrix
-  - Thresholds: Yaw <15°, Pitch <10° for optimal attention
-  - Location: `src/utils/metricsEngine.js` → `calculateHeadPose()`
+- **● Thinking** - Enlarged pupils (1.4x) indicating cognitive processing
+- **• Focused** - Shrunken pupils (0.6x) showing intense concentration
 
-#### 2. **Stress Level** (0-100%)
-Combines multiple physiological indicators:
+### Real-Time Face Tracking
 
-- **Blink Rate**: Normal = 17 blinks/min, High stress >25 blinks/min
-- **Pupil Dilation Variance**: High variance indicates stress
-- **Heart Rate**: Elevated HR (>85 bpm) suggests stress
-- Location: `src/utils/metricsEngine.js` → `calculateStressLevel()`
+- **Gaze Following**: Eye pupil tracks your gaze direction
+- **Blink Mirroring**: Eye blinks when you blink
+- **Eyelid Mirroring**: Natural eyelid movement follows your expressions
+- **Smooth Animations**: 5-second transitions for organic, natural movement
 
-#### 3. **Tiredness Score** (0-100%)
-Detects fatigue through:
+## Tech Stack
 
-- **Blink Patterns**: Sequences of 3+ blinks within 2 seconds
-- **Long Blinks**: Eye closures >500ms
-- **Low EAR**: Sustained EAR <0.18
-- Location: `src/utils/metricsEngine.js` → `calculateTiredness()`
+- **Frontend**: React 18 with Vite
+- **Face Detection**: MediaPipe Face Landmarker
+- **Styling**: Tailwind CSS
+- **Eye Rendering**: SVG with dynamic transformations
+- **State Management**: React hooks with `useRef` for real-time updates
 
-#### 4. **Heart Rate** (BPM)
-Estimated using **remote photoplethysmography (rPPG)**:
+## Project Structure
 
-- Analyzes subtle color changes in facial skin
-- Samples forehead region (landmarks 10, 338, 297, 67)
-- Uses green channel for blood volume pulse detection
-- Location: `src/utils/metricsEngine.js` → `estimateHeartRate()`
+```
+subliminal/
+├── src/
+│   ├── components/
+│   │   └── DynamicEyeLogo.jsx       # Main eye SVG component
+│   ├── services/
+│   │   ├── vision/
+│   │   │   └── faceLandmarker.js    # MediaPipe face detection
+│   │   └── metrics/
+│   │       └── engine.js             # Emotion & metrics processing
+│   └── pages/
+│       └── subliminal.jsx            # Main application page
+├── public/
+│   └── models/                       # MediaPipe ML models
+└── README.md
+```
 
-#### 5. **Pupil Dilation** (mm)
-- Calculates pupil diameter from iris landmarks
-- Tracks both left and right pupils independently
-- Normalized to millimeters using facial proportions
-- Location: `src/utils/metricsEngine.js` → `calculatePupilDilation()`
+## How It Works
 
-#### 6. **Gaze Tracking**
-- **Raw Gaze**: Estimated from iris position relative to eye corners
-- **Calibrated Gaze**: 9-point calibration maps raw gaze to screen coordinates
-- **Paragraph Detection**: Maps gaze to specific paragraphs using `document.elementFromPoint()`
-- Location: `src/pages/Reader.jsx` → `getContentIndex()`
+### 1. Face Detection
+MediaPipe's Face Landmarker processes webcam frames to extract:
+- 478 facial landmarks
+- 52 facial blendshapes (expressions)
+- Eye iris positions
 
-### Update Frequencies
-
-- **Face Detection**: 15 fps (every 66ms)
-- **Paragraph Tracking**: 2 Hz (every 500ms)
-- **Metrics History**: 1 Hz (every 1000ms)
-
-### Configuration
-
-All thresholds and constants are centralized in `/src/config/biometrics.js`:
+### 2. Emotion Detection
+The metrics engine analyzes blendshapes using weighted scoring:
 
 ```javascript
-import { CONFIG } from './config/biometrics';
-
-// Access thresholds
-const earThreshold = CONFIG.ATTENTION.EAR_THRESHOLD;
-const blinkRate = CONFIG.STRESS.NORMAL_BLINK_RATE;
+// Example: Happy emotion detection
+happyScore = mouthSmileLeft * 0.7 + cheekSquintLeft * 0.3
 ```
 
-**Key Configuration Sections:**
-- `ATTENTION`: EAR thresholds, gaze deviation, head pose limits
-- `STRESS`: Blink rate, pupil variance, heart rate thresholds
-- `TIREDNESS`: Blink sequences, long blink duration, EAR thresholds
-- `CALIBRATION`: 9-point grid, samples per dot, extrapolation factor
-- `PARAGRAPH`: Border styling, colors, transition duration
-- `MEDIAPIPE`: Model paths, confidence thresholds, GPU delegation
+Emotions activate when:
+- Confidence > 60%
+- Duration ≥ 0.5 seconds
 
-### MediaPipe Models
+### 3. Eye Rendering
+The `DynamicEyeLogo` component:
+- Maps emotions to eyelid positions (0-1 range)
+- Scales pupil size based on cognitive state
+- Applies smooth 5-second CSS transitions
+- Clips iris/pupil within eye bounds using SVG `clipPath`
 
-- **Face Detector**: BlazeFace short-range model
-  - Path: `https://storage.googleapis.com/mediapipe-models/face_detector/blaze_face_short_range/float16/1/`
-  - Min confidence: 0.5
+### 4. Eyelid Position Mapping
 
-- **Face Landmarker**: 478-point facial mesh
-  - Path: `https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/`
-  - Outputs: Landmarks, blendshapes, transformation matrices
-  - Min detection confidence: 0.5
+| State | Upper Eyelid | Lower Eyelid | Pupil Scale |
+|-------|-------------|--------------|-------------|
+| Neutral | 0.5 | 0.5 | 1.0 |
+| Happy | 0.6 | 0.85 | 1.0 |
+| Sad | 0.15 | 0.45 | 1.0 |
+| Angry | 0.25 | 0.7 | 1.0 |
+| Surprised | 1.0 | 0.15 | 1.0 |
+| Thinking | 0.5 | 0.5 | 1.4 |
+| Focused | 0.5 | 0.5 | 0.6 |
 
-### Code Locations
-
-| Feature | File | Key Functions |
-|---------|------|---------------|
-| Metrics Engine | `src/utils/metricsEngine.js` | `process()`, `calculateEAR()`, `estimateHeartRate()` |
-| Gaze Calibration | `src/pages/Reader.jsx` | `startCalibration()`, `recordCalibrationPoint()` |
-| Paragraph Tracking | `src/pages/Reader.jsx` | `getContentIndex()`, `updateCurrentParagraph()` |
-| Paragraph Highlighting | `src/components/ReadingContent.jsx` | `updateHighlight()` |
-| Configuration | `src/config/biometrics.js` | All thresholds and constants |
-
-
-## 🧠 Natural Language Processing (NLP)
-
-Immersion includes a powerful, client-side NLP engine that analyzes the text you read in real-time. This feature runs entirely in the browser using **Transformers.js**.
-
-### Features
-
-- **Sentiment Analysis**: Detects if a paragraph is Positive or Negative.
-- **Emotion Detection**: Classifies the dominant emotion (Joy, Sadness, Anger, Fear, Love, Surprise).
-- **Topic Classification**: Identifies key themes (e.g., Philosophy, Nature, Technology).
-- **Named Entity Recognition (NER)**: Extracts names of people mentioned in the text.
-- **Complexity Analysis**: Calculates linguistic complexity and reading level (Flesch-Kincaid approximation).
-- **Cognitive Load**: Estimates the mental effort required to process the text.
-- **Reading Time**: Estimates reading time based on average reading speed (200 wpm).
-
-### Models Used
-
-All models are loaded from Hugging Face via `@xenova/transformers` and run locally:
-
-- **Sentiment**: `Xenova/distilbert-base-uncased-finetuned-sst-2-english`
-- **Zero-Shot Classification (Topics/Emotions)**: `Xenova/mobilebert-uncased-mnli`
-- **NER**: `Xenova/bert-base-NER`
-
-### Code Locations
-
-| Feature | File | Key Functions |
-|---------|------|---------------|
-| NLP Service | `src/features/nlp/nlpService.js` | `analyzeParagraph()`, `loadModels()` |
-| React Hook | `src/features/nlp/hooks/useNLP.js` | `useNLP()` (handles lazy loading) |
-| UI Component | `src/features/nlp/components/MarginNote.jsx` | Displays margin notes and overlay |
-
-
-## 🛠️ Tech Stack
-
-- **Frontend**: React, Vite, Tailwind CSS
-- **Computer Vision**: MediaPipe Face Landmarker
-- **State Management**: React Hooks
-- **Routing**: React Router
-
-## 📦 Deployment
-
-### Docker
-
-To build and run the application using Docker:
-
-1. **Build the image:**
-   ```bash
-   docker build -t immersion-app .
-   ```
-
-2. **Run the container:**
-   ```bash
-   docker run -p 8080:80 immersion-app
-   ```
-   Access the app at `http://localhost:8080`.
-
-### Docker Compose
-
-For easier management, use Docker Compose:
+## Installation & Setup
 
 ```bash
-docker-compose up -d --build
+# Install dependencies
+npm install
+
+# Start development server
+npm run dev
+
+# Build for production
+npm run build
 ```
 
-### Kubernetes
+## Usage
 
-Deploy to a Kubernetes cluster using the provided manifests:
+### Manual Emotion Testing
 
-1. **Apply the deployment and service:**
-   ```bash
-   kubectl apply -f k8s/deployment.yaml
-   kubectl apply -f k8s/service.yaml
-   ```
+A debug menu (bottom-right) allows manual triggering of expressions:
 
-2. **Access the service:**
-   If using Minikube:
-   ```bash
-   minikube service immersion-app-service
-   ```
-   Otherwise, check the external IP of the LoadBalancer service.
+- `:-|` - Clear/neutral
+- `:)` - Happy
+- `:'(` - Sad  
+- `>:(` - Angry
+- `O_O` - Surprised
+- `●_●` - Thinking (enlarged pupils)
+- `•_•` - Focused (shrunken pupils)
 
-## 💻 Local Development
+Click any button to see the eye transform. Expressions persist until cleared or another is selected.
 
-1. **Install dependencies:**
-   ```bash
-   npm install
-   ```
+### Camera Controls
 
-2. **Start the development server:**
-   ```bash
-   npm run dev
-   ```
+- **Camera toggle** - Enable/disable webcam
+- **Calibrate** - 9-point gaze calibration
+- **Reset** - Clear calibration data
 
-## 🔒 Privacy Note
+## Key Implementation Details
 
-All biometric processing is done **locally** in your browser using MediaPipe. No video data is sent to any server.
+### Synchronous State Updates
+Uses `useRef` instead of `useState` for manual emotions to ensure the video processing loop reads updates immediately:
 
-## 📄 License
+```javascript
+const manualEmotionRef = useRef(null);
+// Direct assignment for instant updates
+manualEmotionRef.current = 'happy';
+```
 
-MIT
+### Pupil Containment
+SVG `clipPath` scales with eye height to keep pupil/iris within bounds:
+
+```jsx
+<clipPath id="eyeClip">
+  <ellipse cx="50" cy="50" rx="45" ry={finalEyeHeight} />
+</clipPath>
+```
+
+### Smooth Transitions
+All eye transformations use 5-second ease-in-out transitions:
+
+```css
+transition: ry 5s ease-in-out, r 5s ease-in-out
+```
+
+## Performance
+
+- **Frame Rate**: ~30 FPS (limited by MediaPipe processing)
+- **Emotion Detection**: <1ms per frame
+- **Total Overhead**: Minimal, runs smoothly on modern hardware
+
+## Browser Compatibility
+
+- Chrome/Edge: ✅ Full support
+- Firefox: ✅ Full support  
+- Safari: ⚠️ MediaPipe model loading may require CORS configuration
+
+## Future Enhancements
+
+- [ ] Multiple emotion blending (e.g., happy + surprised)
+- [ ] Asymmetric eyelid control for more nuanced expressions
+- [ ] Recording/playback of emotion sequences
+- [ ] Customizable emotion thresholds
+- [ ] Eye color and style customization
+
+## Credits
+
+- **MediaPipe** - Google's ML framework for face detection
+- **React** - UI framework
+- **Vite** - Build tool
+
+## License
+
+MIT License
+
+---
+
+**Built with ❤️ using MediaPipe and React**

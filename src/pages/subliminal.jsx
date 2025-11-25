@@ -26,6 +26,9 @@ const Subliminal = () => {
     const [calibrationPoints, setCalibrationPoints] = useState([]);
     const [calibrationMapping, setCalibrationMapping] = useState(null);
 
+    // Manual emotion override for debugging - using ref for immediate updates
+    const manualEmotionRef = useRef(null); // null = auto-detect, or 'happy', 'sad', 'angry', 'surprised'
+
     // 9-Point Grid for Calibration (Percentages)
     const CALIBRATION_DOTS = [
         { x: 10, y: 10 }, { x: 50, y: 10 }, { x: 90, y: 10 },
@@ -177,16 +180,43 @@ const Subliminal = () => {
             const normalizedGazeX = Math.max(0, Math.min(1, (calibratedGazeX || window.innerWidth / 2) / window.innerWidth));
             const normalizedGazeY = Math.max(0, Math.min(1, (calibratedGazeY || window.innerHeight / 2) / window.innerHeight));
 
-            setMetrics(prev => ({
-                ...prev,
+            // Calculate if emotion should be active (high confidence + sustained duration)
+            const emotionDuration = newMetrics.emotionStartTime > 0 ? (startTimeMs - newMetrics.emotionStartTime) : 0;
+            const emotionActive = newMetrics.emotionConfidence > 0.6 && emotionDuration >= 500;
+
+            // Prepare metrics update
+            const metricsUpdate = {
                 ...newMetrics,
                 gazeX: normalizedGazeX,
                 gazeY: normalizedGazeY,
-                isBlinking: newMetrics.raw?.blinkScore > 0.5
-            }));
+                isBlinking: newMetrics.raw?.blinkScore > 0.5,
+                emotionActive
+            };
+
+            // Apply manual emotion override if set
+            console.log('[EmotionDebug] manualEmotion state:', manualEmotionRef.current, 'emotionActive:', metricsUpdate.emotionActive);
+            if (manualEmotionRef.current !== null) {
+                console.log('[EmotionManual] Overriding with manual emotion:', manualEmotionRef.current);
+                metricsUpdate.currentEmotion = manualEmotionRef.current;
+                metricsUpdate.emotionConfidence = 1.0;
+                metricsUpdate.emotionActive = true;
+            }
+
+            setMetrics(prev => ({ ...prev, ...metricsUpdate }));
         } else {
             // No result from detectFace
             if (Math.random() < 0.05) console.log('[GazeDebug] No result from detectFace');
+
+            // Still apply manual emotion if set, even without face detection
+            if (manualEmotionRef.current !== null) {
+                console.log('[EmotionManual] Setting manual emotion (no face):', manualEmotionRef.current);
+                setMetrics(prev => ({
+                    ...prev,
+                    currentEmotion: manualEmotionRef.current,
+                    emotionConfidence: 1.0,
+                    emotionActive: true
+                }));
+            }
         }
 
         requestRef.current = requestAnimationFrame(predictWebcam);
@@ -265,9 +295,83 @@ const Subliminal = () => {
                     eyelidOpenness={metrics.eyelidOpenness || 0.8}
                     size={200}
                     isOpen={isCameraOn}
+                    currentEmotion={metrics.currentEmotion || 'neutral'}
+                    emotionConfidence={metrics.emotionConfidence || 0}
+                    emotionActive={metrics.emotionActive || false}
                 />
             </div>
 
+
+            {/* Emotion Debug Menu - Above Controls */}
+            {!isCalibrating && (
+                <div
+                    id="emotion-debug-menu"
+                    className="fixed bottom-[240px] right-6 flex flex-col gap-3 z-50 bg-[var(--bg-secondary)] p-3 rounded-2xl shadow-xl border border-[var(--border)] backdrop-blur-sm bg-opacity-90"
+                >
+                    {/* Clear/Neutral */}
+                    <button
+                        onClick={() => manualEmotionRef.current = null}
+                        className="p-3 rounded-xl text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)] transition-all active:scale-95 flex items-center justify-center font-mono text-sm"
+                        title="Clear emotion override"
+                    >
+                        :-|
+                    </button>
+
+                    {/* Happy */}
+                    <button
+                        onClick={() => manualEmotionRef.current = 'happy'}
+                        className="p-3 rounded-xl text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)] transition-all active:scale-95 flex items-center justify-center font-mono text-sm"
+                        title="Happy emotion"
+                    >
+                        :)
+                    </button>
+
+                    {/* Sad */}
+                    <button
+                        onClick={() => manualEmotionRef.current = 'sad'}
+                        className="p-3 rounded-xl text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)] transition-all active:scale-95 flex items-center justify-center font-mono text-sm"
+                        title="Sad emotion"
+                    >
+                        :'(
+                    </button>
+
+                    {/* Angry */}
+                    <button
+                        onClick={() => manualEmotionRef.current = 'angry'}
+                        className="p-3 rounded-xl text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)] transition-all active:scale-95 flex items-center justify-center font-mono text-sm"
+                        title="Angry emotion"
+                    >
+                        &gt;:(
+                    </button>
+
+                    {/* Surprised */}
+                    <button
+                        onClick={() => manualEmotionRef.current = 'surprised'}
+                        className="p-3 rounded-xl text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)] transition-all active:scale-95 flex items-center justify-center font-mono text-sm"
+                        title="Surprised emotion"
+                    >
+                        O_O
+                    </button>
+
+                    {/* Thinking - Enlarged Pupils */}
+                    <button
+                        onClick={() => manualEmotionRef.current = 'thinking'}
+                        className="p-3 rounded-xl text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)] transition-all active:scale-95 flex items-center justify-center font-mono text-sm"
+                        title="Thinking - enlarged pupils (cognitive load)"
+                    >
+                        ●_●
+                    </button>
+
+                    {/* Focused - Shrunken Pupils */}
+                    <button
+                        onClick={() => manualEmotionRef.current = 'focused'}
+                        className="p-3 rounded-xl text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)] transition-all active:scale-95 flex items-center justify-center font-mono text-sm"
+                        title="Focused - shrunken pupils (intense concentration)"
+                    >
+                        •_•
+                    </button>
+                </div>
+            )}
 
 
             {/* Controls Group - Bottom Right Menu Box */}
