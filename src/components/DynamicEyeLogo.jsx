@@ -18,7 +18,7 @@ export const DynamicEyeLogo = ({
     // Emotion-to-eyelid mapping (upper and lower positions: 0-1 range)
     // Enhanced ranges for more dramatic expressions
     const emotionMap = {
-        neutral: { upper: 0.5, lower: 0.5, pupilScale: 1.0 },
+        neutral: { upper: 0.65, lower: 0.65, pupilScale: 1.0 },
         happy: { upper: 0.6, lower: 0.85 },     // Much more squinted (joyful eyes)
         sad: { upper: 0.15, lower: 0.45 },      // Very droopy (heavy, tired)
         angry: { upper: 0.25, lower: 0.7 },     // Very narrow (intense glare)
@@ -110,7 +110,7 @@ export const DynamicEyeLogo = ({
 
     const defaultClosedHeight = 5;
     const minHeight = 15;
-    const maxHeight = 40;
+    const maxHeight = 45;
 
     const eyelidHeight = minHeight + avgPosition * (maxHeight - minHeight);
     const targetHeight = eyeOpenAmount > 0 ? eyelidHeight : defaultClosedHeight;
