@@ -299,7 +299,6 @@ const Subliminal = () => {
                     currentEmotion={metrics.currentEmotion || 'neutral'}
                     emotionConfidence={metrics.emotionConfidence || 0}
                     emotionActive={metrics.emotionActive || false}
-                    heartRate={metrics.heartRate || 60}
                 />
             </div>
 
