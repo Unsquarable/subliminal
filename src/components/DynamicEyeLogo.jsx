@@ -33,19 +33,20 @@ export const DynamicEyeLogo = ({
     let lowerEyelidPos = 0.5;
     let pupilScale = 1.0;
 
+    // Calculate pupil scale FIRST - for thinking/focused, always apply regardless of emotionActive
+    // This prevents flickering when emotionActive toggles
+    const emotionData = emotionMap[currentEmotion] || emotionMap.neutral;
+    if (emotionData.pupilScale !== undefined) {
+        pupilScale = emotionData.pupilScale;
+    }
+
     if (emotionActive) {
-        // Use emotion-based positions, blended with confidence
-        const emotionData = emotionMap[currentEmotion] || emotionMap.neutral;
+        // Use emotion-based eyelid positions, blended with confidence
         const neutralData = emotionMap.neutral;
 
         // Blend between neutral and emotion based on confidence
         upperEyelidPos = neutralData.upper + (emotionData.upper - neutralData.upper) * emotionConfidence;
         lowerEyelidPos = neutralData.lower + (emotionData.lower - neutralData.lower) * emotionConfidence;
-
-        // Apply pupil scaling for cognitive states (ALWAYS, even if blinking)
-        if (emotionData.pupilScale !== undefined) {
-            pupilScale = neutralData.pupilScale + (emotionData.pupilScale - neutralData.pupilScale) * emotionConfidence;
-        }
     } else if (eyeOpenAmount > 0) {
         // Use natural eyelid openness (from mirroring)
         // Map eyelidOpenness (0.2-1.0) to positions
