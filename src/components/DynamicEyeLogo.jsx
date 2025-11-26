@@ -188,10 +188,12 @@ export const DynamicEyeLogo = ({
     let organicMargin;
 
     if (breathingPhase !== null && breathingPhase !== undefined) {
-        // Synchronized to actual breathing phase
-        // Phase: 0 = peak (inhale/expand), 0.5 = trough (exhale/contract)
-        const phaseAngle = breathingPhase * 2 * Math.PI;
-        organicMargin = 8 + Math.sin(phaseAngle) * 0.5;
+        // Synchronized to actual breathing signal (0=exhale/min, 1=inhale/max)
+        // Map 0-1 to sine-like curve for smooth organic movement
+        // Convert to -1 to 1 range centered at 0
+        const normalizedSignal = (breathingPhase - 0.5) * 2;
+        // Use the signal directly (already smooth from moving average)
+        organicMargin = 8 + normalizedSignal * 0.5;
     } else {
         // Fall back to free-running sine at detected/default rate
         const pulseFreq = (breathingRate / 60) * 2 * Math.PI;

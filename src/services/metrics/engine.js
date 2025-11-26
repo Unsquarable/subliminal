@@ -319,11 +319,25 @@ class MetricsEngine {
             this.state.lastBreathPeak = this.state.breathingHistory[lastPeakIndex].timestamp;
         }
 
-        // Calculate current breathing phase (0-1)
-        if (this.state.lastBreathPeak > 0 && this.state.breathingPeriod > 0) {
-            const timeSinceLastPeak = timestamp - this.state.lastBreathPeak;
-            // Phase: 0 = peak (inhale), 0.5 = trough (exhale), wraps at 1
-            this.state.breathingPhase = (timeSinceLastPeak / this.state.breathingPeriod) % 1;
+        // Use current breathing signal (normalized) for true synchronization
+        // This stops when breathing stops, unlike extrapolated phase
+        if (smoothed && smoothed.length > 0) {
+            // Get current smoothed value (most recent)
+            const currentValue = smoothed[smoothed.length - 1];
+
+            // Normalize to 0-1 range using min/max from recent history
+            const recentValues = smoothed.slice(-60); // Last 1 second
+            const min = Math.min(...recentValues);
+            const max = Math.max(...recentValues);
+            const range = max - min;
+
+            if (range > 0.0001) { // Avoid division by zero
+                // Normalized signal: 0 = min (exhale), 1 = max (inhale)
+                this.state.breathingPhase = (currentValue - min) / range;
+            } else {
+                // No movement detected, use middle value
+                this.state.breathingPhase = 0.5;
+            }
         }
     }
 
