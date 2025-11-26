@@ -113,7 +113,17 @@ export const DynamicEyeLogo = ({
     const maxHeight = 40;
 
     const eyelidHeight = minHeight + avgPosition * (maxHeight - minHeight);
-    const finalEyeHeight = eyeOpenAmount > 0 ? eyelidHeight : defaultClosedHeight;
+    const targetHeight = eyeOpenAmount > 0 ? eyelidHeight : defaultClosedHeight;
+
+    // Smooth height logic for organic movement and physics
+    const currentHeightRef = React.useRef(defaultClosedHeight);
+
+    // Adaptive lerp: fast for blinks, slow for emotions
+    const isBlinkingMotion = targetHeight < 12 || currentHeightRef.current < 12;
+    const lerpFactor = isBlinkingMotion ? 0.3 : 0.01;
+
+    currentHeightRef.current += (targetHeight - currentHeightRef.current) * lerpFactor;
+    const finalEyeHeight = currentHeightRef.current;
 
     // Wandering gaze for bored state
     const [wanderTarget, setWanderTarget] = React.useState({ x: 0.5, y: 0.5 });
@@ -169,7 +179,12 @@ export const DynamicEyeLogo = ({
     const constrainedY = Math.max(-maxOffsetY, Math.min(maxOffsetY, pupilOffsetY));
 
     // Scale white of eye proportionally to eyelid to prevent overflow
-    const whiteEyeHeight = Math.min(25, finalEyeHeight * 0.7); // Cap at 25, or 70% of outer eye
+    // Organic breathing margin
+    const time = Date.now() / 1000;
+    const organicMargin = 8 + Math.sin(time * 3) * 1.5;
+
+    // White eye height (locked to outer, contained)
+    const whiteEyeHeight = Math.max(0, finalEyeHeight - organicMargin);
 
     return (
         <svg
@@ -197,8 +212,8 @@ export const DynamicEyeLogo = ({
                     <ellipse
                         cx="50"
                         cy="50"
-                        rx="45"
-                        ry={finalEyeHeight}
+                        rx="35"
+                        ry={whiteEyeHeight}
                     />
                 </clipPath>
             </defs>
@@ -211,7 +226,7 @@ export const DynamicEyeLogo = ({
                 ry={finalEyeHeight}
                 fill="url(#eyeGradient)"
                 style={{
-                    transition: 'ry 0.3s ease-in-out'
+                    // transition removed for JS smoothing
                 }}
                 filter="url(#glow)"
             />
@@ -226,7 +241,7 @@ export const DynamicEyeLogo = ({
                     fill="white"
                     opacity={eyeOpenAmount}
                     style={{
-                        transition: 'opacity 0.15s ease-in-out, ry 5s ease-in-out'
+                        transition: 'opacity 0.15s ease-in-out'
                     }}
                 />
             )}
