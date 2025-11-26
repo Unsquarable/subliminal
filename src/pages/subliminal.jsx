@@ -319,7 +319,10 @@ const Subliminal = () => {
 
                     {/* Happy */}
                     <button
-                        onClick={() => manualEmotionRef.current = 'happy'}
+                        onClick={() => {
+                            manualEmotionRef.current = 'happy';
+                            setTimeout(() => manualEmotionRef.current = null, 5000);
+                        }}
                         className="p-3 rounded-xl text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)] transition-all active:scale-95 flex items-center justify-center font-mono text-sm"
                         title="Happy emotion"
                     >
@@ -328,7 +331,10 @@ const Subliminal = () => {
 
                     {/* Sad */}
                     <button
-                        onClick={() => manualEmotionRef.current = 'sad'}
+                        onClick={() => {
+                            manualEmotionRef.current = 'sad';
+                            setTimeout(() => manualEmotionRef.current = null, 5000);
+                        }}
                         className="p-3 rounded-xl text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)] transition-all active:scale-95 flex items-center justify-center font-mono text-sm"
                         title="Sad emotion"
                     >
@@ -337,7 +343,10 @@ const Subliminal = () => {
 
                     {/* Angry */}
                     <button
-                        onClick={() => manualEmotionRef.current = 'angry'}
+                        onClick={() => {
+                            manualEmotionRef.current = 'angry';
+                            setTimeout(() => manualEmotionRef.current = null, 5000);
+                        }}
                         className="p-3 rounded-xl text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)] transition-all active:scale-95 flex items-center justify-center font-mono text-sm"
                         title="Angry emotion"
                     >
@@ -346,7 +355,10 @@ const Subliminal = () => {
 
                     {/* Surprised */}
                     <button
-                        onClick={() => manualEmotionRef.current = 'surprised'}
+                        onClick={() => {
+                            manualEmotionRef.current = 'surprised';
+                            setTimeout(() => manualEmotionRef.current = null, 5000);
+                        }}
                         className="p-3 rounded-xl text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)] transition-all active:scale-95 flex items-center justify-center font-mono text-sm"
                         title="Surprised emotion"
                     >
@@ -355,7 +367,10 @@ const Subliminal = () => {
 
                     {/* Thinking - Enlarged Pupils */}
                     <button
-                        onClick={() => manualEmotionRef.current = 'thinking'}
+                        onClick={() => {
+                            manualEmotionRef.current = 'thinking';
+                            setTimeout(() => manualEmotionRef.current = null, 5000);
+                        }}
                         className="p-3 rounded-xl text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)] transition-all active:scale-95 flex items-center justify-center font-mono text-sm"
                         title="Thinking - enlarged pupils (cognitive load)"
                     >
@@ -364,7 +379,10 @@ const Subliminal = () => {
 
                     {/* Focused - Shrunken Pupils */}
                     <button
-                        onClick={() => manualEmotionRef.current = 'focused'}
+                        onClick={() => {
+                            manualEmotionRef.current = 'focused';
+                            setTimeout(() => manualEmotionRef.current = null, 5000);
+                        }}
                         className="p-3 rounded-xl text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)] transition-all active:scale-95 flex items-center justify-center font-mono text-sm"
                         title="Focused - shrunken pupils (intense concentration)"
                     >
