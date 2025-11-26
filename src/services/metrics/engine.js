@@ -31,6 +31,9 @@ class MetricsEngine {
             heartRate: 0,
             breathingRate: 15,
             breathingHistory: [],
+            breathingPhase: 0, // 0-1, where 0=start of inhale, 0.5=start of exhale
+            lastBreathPeak: 0, // timestamp of last detected inhale peak
+            breathingPeriod: 4000, // ms per breath cycle (default for 15 BPM)
             stressLevel: 0,
             leftPupilDilation: 0,
             rightPupilDilation: 0,
@@ -307,6 +310,20 @@ class MetricsEngine {
             this.state.breathingRate = Math.round(
                 this.state.breathingRate + (newRate - this.state.breathingRate) * 0.1
             );
+
+            // Track period for phase calculation
+            this.state.breathingPeriod = avgInterval;
+
+            // Track last peak timestamp for phase calculation
+            const lastPeakIndex = peaks[peaks.length - 1];
+            this.state.lastBreathPeak = this.state.breathingHistory[lastPeakIndex].timestamp;
+        }
+
+        // Calculate current breathing phase (0-1)
+        if (this.state.lastBreathPeak > 0 && this.state.breathingPeriod > 0) {
+            const timeSinceLastPeak = timestamp - this.state.lastBreathPeak;
+            // Phase: 0 = peak (inhale), 0.5 = trough (exhale), wraps at 1
+            this.state.breathingPhase = (timeSinceLastPeak / this.state.breathingPeriod) % 1;
         }
     }
 
