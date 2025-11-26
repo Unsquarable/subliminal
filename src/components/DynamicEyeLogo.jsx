@@ -194,6 +194,17 @@ export const DynamicEyeLogo = ({
         const normalizedSignal = (breathingPhase - 0.5) * 2;
         // Use the signal directly (already smooth from moving average)
         organicMargin = 8 + normalizedSignal * 0.5;
+
+        // Debug logging (every 30 frames = ~0.5s)
+        if (!window._eyePulseLogCounter) window._eyePulseLogCounter = 0;
+        window._eyePulseLogCounter++;
+        if (window._eyePulseLogCounter % 30 === 0) {
+            console.log('[Eye Pulse]', {
+                breathingPhase: breathingPhase.toFixed(3),
+                normalizedSignal: normalizedSignal.toFixed(3),
+                organicMargin: organicMargin.toFixed(3)
+            });
+        }
     } else {
         // Fall back to free-running sine at detected/default rate
         const pulseFreq = (breathingRate / 60) * 2 * Math.PI;

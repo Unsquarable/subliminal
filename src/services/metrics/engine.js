@@ -338,6 +338,22 @@ class MetricsEngine {
                 // No movement detected, use middle value
                 this.state.breathingPhase = 0.5;
             }
+
+            // Debug logging (every 30 frames = ~500ms)
+            if (!this._breathingLogCounter) this._breathingLogCounter = 0;
+            this._breathingLogCounter++;
+
+            if (this._breathingLogCounter % 30 === 0) {
+                console.log('[Breathing Debug]', {
+                    rawNoseY: noseTipY.toFixed(4),
+                    smoothedValue: currentValue.toFixed(4),
+                    signal_0to1: this.state.breathingPhase.toFixed(3),
+                    breathingRate_BPM: this.state.breathingRate,
+                    range: range.toFixed(4),
+                    peakCount: peaks.length,
+                    historySize: this.state.breathingHistory.length
+                });
+            }
         }
     }
 
