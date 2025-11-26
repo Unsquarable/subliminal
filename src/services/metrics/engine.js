@@ -29,6 +29,8 @@ class MetricsEngine {
             tirednessScore: 0,
             focusState: 'Focused',
             heartRate: 0,
+            breathingRate: 15,
+            breathingHistory: [],
             stressLevel: 0,
             leftPupilDilation: 0,
             rightPupilDilation: 0,
@@ -115,6 +117,9 @@ class MetricsEngine {
 
         // 3. Heart Rate Estimation (rPPG)
         this.estimateHeartRate(canvasCtx, timestamp);
+
+        // 4. Breathing Rate Estimation (head movement analysis)
+        this.estimateBreathingRate(landmarks, timestamp);
 
         // 4. Tiredness
         // Increase if blink rate is high or blinks are long (microsleeps)
@@ -217,6 +222,94 @@ class MetricsEngine {
 
         this.state.heartRate = Math.round(estimatedHR);
     }
+
+    smoothSignal(signal, windowSize) {
+        // Apply moving average smoothing to reduce noise
+        const smoothed = [];
+        for (let i = 0; i < signal.length; i++) {
+            const start = Math.max(0, i - Math.floor(windowSize / 2));
+            const end = Math.min(signal.length, i + Math.ceil(windowSize / 2));
+            const window = signal.slice(start, end);
+            smoothed.push(window.reduce((a, b) => a + b) / window.length);
+        }
+        return smoothed;
+    }
+
+    detectPeaks(signal, threshold) {
+        // Detect local maxima (peaks) in the signal
+        const peaks = [];
+        for (let i = 1; i < signal.length - 1; i++) {
+            if (signal[i] > signal[i - 1] &&
+                signal[i] > signal[i + 1] &&
+                signal[i] - Math.min(signal[i - 1], signal[i + 1]) > threshold) {
+                peaks.push(i);
+            }
+        }
+        return peaks;
+    }
+
+    estimateBreathingRate(faceLandmarks, timestamp) {
+        // Estimate breathing rate by tracking nose tip vertical position
+        // Breathing causes subtle head movements (inhale=up, exhale=down)
+
+        if (!faceLandmarks || faceLandmarks.length < 2) {
+            return; // Not enough landmarks
+        }
+
+        // Use nose tip (landmark index 1) vertical position
+        const noseTipY = faceLandmarks[1].y;
+
+        // Store in history with timestamp
+        this.state.breathingHistory.push({
+            y: noseTipY,
+            timestamp: timestamp
+        });
+
+        // Keep 5 seconds of data (for better accuracy)
+        const fiveSecondsAgo = timestamp - 5000;
+        this.state.breathingHistory = this.state.breathingHistory.filter(
+            h => h.timestamp > fiveSecondsAgo
+        );
+
+        // Need at least 3 seconds of data before calculating
+        if (this.state.breathingHistory.length < 180) {
+            return;
+        }
+
+        // Extract Y positions
+        const yPositions = this.state.breathingHistory.map(h => h.y);
+
+        // Apply smoothing (moving average with window of 10 frames)
+        const smoothed = this.smoothSignal(yPositions, 10);
+
+        // Detect peaks (local maxima = inhales)
+        // Threshold: 0.001 (adjust if needed based on testing)
+        const peaks = this.detectPeaks(smoothed, 0.001);
+
+        // Calculate breathing rate from peak intervals
+        if (peaks.length >= 2) {
+            const intervals = [];
+            for (let i = 1; i < peaks.length; i++) {
+                const timeDiff = this.state.breathingHistory[peaks[i]].timestamp -
+                    this.state.breathingHistory[peaks[i - 1]].timestamp;
+                intervals.push(timeDiff);
+            }
+
+            // Average interval in ms -> breaths per minute
+            const avgInterval = intervals.reduce((a, b) => a + b) / intervals.length;
+            const breathsPerMinute = 60000 / avgInterval;
+
+            // Clamp to reasonable range (8-30 BPM)
+            // Apply smoothing to avoid sudden jumps
+            const newRate = Math.round(Math.max(8, Math.min(30, breathsPerMinute)));
+
+            // Smooth the breathing rate change (lerp with factor 0.1)
+            this.state.breathingRate = Math.round(
+                this.state.breathingRate + (newRate - this.state.breathingRate) * 0.1
+            );
+        }
+    }
+
 
     estimateOxygenation(timestamp) {
         // Simulated SpO2 estimation

@@ -10,7 +10,8 @@ export const DynamicEyeLogo = ({
     isOpen = true,
     currentEmotion = 'neutral',
     emotionConfidence = 0,
-    emotionActive = false
+    emotionActive = false,
+    breathingRate = 15 // Default breathing rate (BPM)
 }) => {
     // Eye state: 0 = closed, 1 = open
     const eyeOpenAmount = (isOpen && isFocused && !isBlinking) ? 1 : 0;
@@ -181,8 +182,7 @@ export const DynamicEyeLogo = ({
     // Scale white of eye proportionally to eyelid to prevent overflow
     // Organic breathing margin
     const time = Date.now() / 1000;
-    // Pulse frequency based on breathing rate (~15 breaths/min for natural resting rate)
-    const breathingRate = 15; // Breaths per minute
+    // Pulse frequency based on detected/default breathing rate
     const pulseFreq = (breathingRate / 60) * 2 * Math.PI;
     // Reduced amplitude (0.5) for subtler effect
     const organicMargin = 8 + Math.sin(time * pulseFreq) * 0.5;
