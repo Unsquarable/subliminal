@@ -22,7 +22,7 @@ const Subliminal = () => {
     });
 
     const [isCalibrating, setIsCalibrating] = useState(false);
-    const [gazeTrackingEnabled, setGazeTrackingEnabled] = useState(true);
+    const [showGazePointer, setShowGazePointer] = useState(true);
     const [calibrationStep, setCalibrationStep] = useState(0);
     const [calibrationPoints, setCalibrationPoints] = useState([]);
     const [calibrationMapping, setCalibrationMapping] = useState(null);
@@ -291,8 +291,8 @@ const Subliminal = () => {
                 <DynamicEyeLogo
                     isFocused={true}
                     isBlinking={metrics.isBlinking}
-                    gazeX={gazeTrackingEnabled ? metrics.gazeX : 0.5}
-                    gazeY={gazeTrackingEnabled ? metrics.gazeY : 0.5}
+                    gazeX={metrics.gazeX}
+                    gazeY={metrics.gazeY}
                     eyelidOpenness={metrics.eyelidOpenness || 0.8}
                     size={200}
                     isOpen={isCameraOn}
@@ -426,13 +426,13 @@ const Subliminal = () => {
                         )}
                     </button>
 
-                    {/* Gaze Tracking Toggle */}
+                    {/* Gaze Pointer Toggle */}
                     <button
-                        onClick={() => setGazeTrackingEnabled(!gazeTrackingEnabled)}
+                        onClick={() => setShowGazePointer(!showGazePointer)}
                         className="p-3 rounded-xl hover:bg-[var(--bg-tertiary)] text-[var(--text-primary)] transition-all active:scale-95 flex items-center justify-center"
-                        title={gazeTrackingEnabled ? "Disable Gaze Tracking" : "Enable Gaze Tracking"}
+                        title={showGazePointer ? "Hide Gaze Pointer" : "Show Gaze Pointer"}
                     >
-                        {gazeTrackingEnabled ? (
+                        {showGazePointer ? (
                             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z" /><circle cx="12" cy="12" r="3" /></svg>
                         ) : (
                             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24" /><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68" /><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61" /><line x1="2" y1="2" x2="22" y2="22" /></svg>
@@ -464,7 +464,7 @@ const Subliminal = () => {
             )}
 
             {/* Debug Gaze Pointer */}
-            {isCameraOn && (
+            {isCameraOn && showGazePointer && (
                 <div
                     className="fixed w-6 h-6 bg-red-500 rounded-full z-[100] pointer-events-none transform -translate-x-1/2 -translate-y-1/2 shadow-[0_0_10px_rgba(255,0,0,0.8)] border-2 border-white opacity-80"
                     style={{
