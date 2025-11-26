@@ -667,12 +667,12 @@ class MetricsEngine {
             this.state.emotionHistory.shift();
         }
 
-        // Debug logging (occasional)
-        if (Math.random() < 0.02) {
-            console.log('[EmotionDebug]', {
-                emotion: this.state.currentEmotion,
+        // Debug logging (only on emotion changes)
+        if (!this._lastLoggedEmotion || this._lastLoggedEmotion !== this.state.currentEmotion) {
+            this._lastLoggedEmotion = this.state.currentEmotion;
+            console.log('[EmotionDebug] Emotion Changed:', {
+                newEmotion: this.state.currentEmotion,
                 confidence: this.state.emotionConfidence.toFixed(2),
-                duration: timestamp - this.state.emotionStartTime,
                 scores: {
                     happy: happyScore.toFixed(2),
                     sad: sadScore.toFixed(2),
