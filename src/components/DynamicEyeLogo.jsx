@@ -40,6 +40,51 @@ export const DynamicEyeLogo = ({
         pupilScale = emotionData.pupilScale;
     }
 
+    // Use Web Animations API for smooth pupil scaling (not interrupted by re-renders)
+    const pupilRef = React.useRef(null);
+    const currentAnimationRef = React.useRef(null);
+    const [animatedPupilScale, setAnimatedPupilScale] = React.useState(1.0);
+
+    React.useEffect(() => {
+        if (!pupilRef.current) return;
+
+        const targetScale = emotionData.pupilScale !== undefined ? emotionData.pupilScale : 1.0;
+
+        // Only animate if scale actually changed
+        if (Math.abs(targetScale - animatedPupilScale) < 0.01) return;
+
+        // Cancel any existing animation
+        if (currentAnimationRef.current) {
+            currentAnimationRef.current.cancel();
+        }
+
+        // Create Web Animation for smooth pupil scaling
+        const animation = pupilRef.current.animate(
+            [
+                { r: `${8 * animatedPupilScale}px` },
+                { r: `${8 * targetScale}px` }
+            ],
+            {
+                duration: 5000,
+                easing: 'ease-in-out',
+                fill: 'forwards'
+            }
+        );
+
+        currentAnimationRef.current = animation;
+
+        // Update state when animation completes
+        animation.onfinish = () => {
+            setAnimatedPupilScale(targetScale);
+        };
+
+        return () => {
+            if (currentAnimationRef.current) {
+                currentAnimationRef.current.cancel();
+            }
+        };
+    }, [pupilScale, emotionData.pupilScale, animatedPupilScale]);
+
     if (emotionActive) {
         // Use emotion-based eyelid positions, blended with confidence
         const neutralData = emotionMap.neutral;
@@ -204,6 +249,7 @@ export const DynamicEyeLogo = ({
             {/* Pupil - Black, follows gaze */}
             {isFocused && eyeOpenAmount > 0 && (
                 <circle
+                    ref={pupilRef}
                     cx={50 + constrainedX}
                     cy={50 + constrainedY}
                     r={8 * pupilScale}
@@ -211,7 +257,7 @@ export const DynamicEyeLogo = ({
                     opacity={eyeOpenAmount}
                     clipPath="url(#eyeClip)"
                     style={{
-                        transition: 'cx 0.3s ease-out, cy 0.3s ease-out, opacity 0.15s ease-in-out, r 5s ease-in-out'
+                        transition: 'cx 0.3s ease-out, cy 0.3s ease-out, opacity 0.15s ease-in-out'
                     }}
                 >
                     {/* Subtle breathing animation when not blinking */}
