@@ -24,7 +24,8 @@ export const DynamicEyeLogo = ({
         angry: { upper: 0.25, lower: 0.7 },     // Very narrow (intense glare)
         surprised: { upper: 1.0, lower: 0.15 }, // Maximum wide (shocked)
         thinking: { upper: 0.5, lower: 0.5, pupilScale: 1.4 },  // Enlarged pupils (cognitive load)
-        focused: { upper: 0.5, lower: 0.5, pupilScale: 0.6 }    // Shrunken pupils (intense focus)
+        focused: { upper: 0.5, lower: 0.5, pupilScale: 0.6 },   // Shrunken pupils (intense focus)
+        bored: { upper: 0.35, lower: 0.5, pupilScale: 1.0 }     // Half-closed, disengaged
     };
 
     // Calculate effective eyelid positions and pupil scale
@@ -68,11 +69,47 @@ export const DynamicEyeLogo = ({
     const eyelidHeight = minHeight + avgPosition * (maxHeight - minHeight);
     const finalEyeHeight = eyeOpenAmount > 0 ? eyelidHeight : defaultClosedHeight;
 
-    // Calculate pupil position based on gaze
+    // Wandering gaze for bored state
+    const [wanderTarget, setWanderTarget] = React.useState({ x: 0.5, y: 0.5 });
+    const wanderTimerRef = React.useRef(null);
+
+    React.useEffect(() => {
+        if (currentEmotion === 'bored' && emotionActive) {
+            // Start wandering - create new random target every 2 seconds
+            const wander = () => {
+                setWanderTarget({
+                    x: 0.3 + Math.random() * 0.4, // Random between 0.3-0.7
+                    y: 0.3 + Math.random() * 0.4
+                });
+            };
+
+            // Set initial target
+            wander();
+            // Update target every 2 seconds
+            wanderTimerRef.current = setInterval(wander, 2000);
+
+            return () => {
+                if (wanderTimerRef.current) {
+                    clearInterval(wanderTimerRef.current);
+                }
+            };
+        } else {
+            // Clear wandering when not bored
+            if (wanderTimerRef.current) {
+                clearInterval(wanderTimerRef.current);
+            }
+        }
+    }, [currentEmotion, emotionActive]);
+
+    // Calculate pupil position based on gaze or wandering
+    const isBored = currentEmotion === 'bored' && emotionActive;
+    const effectiveGazeX = isBored ? wanderTarget.x : gazeX;
+    const effectiveGazeY = isBored ? wanderTarget.y : gazeY;
+
     // gazeX and gazeY are normalized (0-1) coordinates
     // Invert X for proper mirroring (when you look right, eye looks right)
-    const pupilOffsetX = (gazeX - 0.5) * 30; // Increased range
-    const pupilOffsetY = (gazeY - 0.5) * 30;
+    const pupilOffsetX = (effectiveGazeX - 0.5) * 30; // Increased range
+    const pupilOffsetY = (effectiveGazeY - 0.5) * 30;
 
     // Scale pupil offset based on eye height to keep it contained
     // When eye is narrower (smaller finalEyeHeight), reduce the vertical offset proportionally
