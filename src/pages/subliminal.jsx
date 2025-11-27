@@ -22,7 +22,7 @@ const Subliminal = () => {
     });
 
     const [isCalibrating, setIsCalibrating] = useState(false);
-    const [showGazePointer, setShowGazePointer] = useState(true);
+    const [showGazePointer, setShowGazePointer] = useState(false);
     const [calibrationStep, setCalibrationStep] = useState(0);
     const [calibrationPoints, setCalibrationPoints] = useState([]);
     const [calibrationMapping, setCalibrationMapping] = useState(null);
