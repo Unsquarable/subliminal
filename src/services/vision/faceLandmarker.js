@@ -37,13 +37,11 @@ export const detectFace = (videoElement, startTimeMs) => {
 
     // Log result structure occasionally
     if (Math.random() < 0.05) {
-        console.log('[GazeDebug] detectFace result:', {
-            faceLandmarksLength: result?.faceLandmarks?.length || 0,
-            faceBlendshapesLength: result?.faceBlendshapes?.length || 0,
-            videoWidth: videoElement.videoWidth,
-            videoHeight: videoElement.videoHeight,
-            readyState: videoElement.readyState
-        });
+        if (result.faceLandmarks.length > 0) {
+            // console.log('[GazeDebug] Face detected');
+        } else {
+            // console.log('[GazeDebug] No face detected');
+        }
     }
 
     return result;
