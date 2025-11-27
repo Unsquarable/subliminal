@@ -363,7 +363,7 @@ class MetricsEngine {
             if (this._breathingLogCounter % 30 === 0) {
                 console.log('[Breathing Debug]', {
                     rawNoseY: noseTipY.toFixed(4),
-                    smoothedValue: currentValue.toFixed(4),
+                    smoothedValue: recentSmoothed[recentSmoothed.length - 1].toFixed(4),
                     signal_0to1: this.state.breathingPhase.toFixed(3),
                     breathingRate_BPM: this.state.breathingRate,
                     range: range.toFixed(4),
