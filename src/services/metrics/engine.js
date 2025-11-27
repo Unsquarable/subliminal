@@ -317,41 +317,54 @@ class MetricsEngine {
         // Use current breathing signal (normalized) for true synchronization
         // This stops when breathing stops, unlike extrapolated phase
         if (smoothed && smoothed.length > 0) {
-            // Get current smoothed value (most recent)
-            const currentValue = smoothed[smoothed.length - 1];
+            // Use 5 seconds (300 frames) for analysis
+            const windowSize = 300;
+            const recentSmoothed = smoothed.slice(-windowSize);
 
-            // 1. Calculate Moving Average (Baseline) - 10s window
-            const longTermWindow = smoothed.slice(-600);
-            const baseline = longTermWindow.reduce((a, b) => a + b, 0) / longTermWindow.length;
+            if (recentSmoothed.length < 10) return;
 
-            // 2. Detrend (High-pass filter equivalent)
-            // Invert here: Head Up (Lower Y) should be positive (Inhale)
-            // So we do (Baseline - Current) instead of (Current - Baseline)
-            const detrended = baseline - currentValue;
+            // 1. Linear Regression Detrending
+            // Fit a line (y = mx + c) to the recent data to find the drift trend
+            let sumX = 0, sumY = 0, sumXY = 0, sumXX = 0;
+            const n = recentSmoothed.length;
 
-            // 3. Calculate Amplitude (Scale) - 5s window
-            // Find max absolute deviation from baseline in recent history
-            const recentSmoothed = smoothed.slice(-300);
-            const maxDeviation = recentSmoothed.reduce((max, val) => {
-                return Math.max(max, Math.abs(baseline - val));
-            }, 0);
+            for (let i = 0; i < n; i++) {
+                sumX += i;
+                sumY += recentSmoothed[i];
+                sumXY += i * recentSmoothed[i];
+                sumXX += i * i;
+            }
 
-            // 4. Normalize
-            // Use a minimum threshold to avoid noise amplification when still
-            const threshold = 0.0005; // Minimum deviation to consider as signal
+            const slope = (n * sumXY - sumX * sumY) / (n * sumXX - sumX * sumX);
+            const intercept = (sumY - slope * sumX) / n;
 
-            if (maxDeviation > threshold) {
-                // Normalize to -1 to 1 range
-                let normalized = detrended / maxDeviation;
+            // 2. Calculate Detrended Signal
+            // Subtract the trend line from the raw signal
+            // detrended[i] = raw[i] - (slope * i + intercept)
+            const detrendedValues = recentSmoothed.map((val, i) => val - (slope * i + intercept));
+            const currentDetrended = detrendedValues[detrendedValues.length - 1];
 
-                // Clamp to -1 to 1
-                normalized = Math.max(-1, Math.min(1, normalized));
+            // 3. Normalize based on recent amplitude of DETRENDED signal
+            const min = Math.min(...detrendedValues);
+            const max = Math.max(...detrendedValues);
+            const range = max - min;
 
-                // Map to 0-1 phase (0=exhale/min, 1=inhale/max)
-                // -1 -> 0, 1 -> 1
-                this.state.breathingPhase = (normalized + 1) / 2;
+            // Threshold to avoid noise amplification (0.0005 is roughly 0.5mm movement)
+            if (range > 0.0005) {
+                // Normalize to 0-1
+                // Invert mapping: Head Up (Lower Y) = Inhale
+                // If slope is negative (head moving up), that's the trend.
+                // We want the oscillation relative to trend.
+                // Lower Y (relative to trend) -> Inhale.
+                // detrended is (y - trend).
+                // If y is lower than trend (head up), detrended is negative.
+                // So negative detrended -> Inhale (Phase 1).
+                // Positive detrended -> Exhale (Phase 0).
+
+                // Map: min (negative) -> 1, max (positive) -> 0
+                let normalized = (currentDetrended - min) / range; // 0 to 1 (0=min, 1=max)
+                this.state.breathingPhase = 1 - normalized;
             } else {
-                // No significant movement, center at 0.5 (neutral)
                 this.state.breathingPhase = 0.5;
             }
 
