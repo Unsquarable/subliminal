@@ -320,31 +320,38 @@ class MetricsEngine {
             // Get current smoothed value (most recent)
             const currentValue = smoothed[smoothed.length - 1];
 
-            // Calculate baseline (trend) using longer window (10s)
-            // This helps remove head drift which causes signal to get stuck at min/max
+            // 1. Calculate Moving Average (Baseline) - 10s window
             const longTermWindow = smoothed.slice(-600);
             const baseline = longTermWindow.reduce((a, b) => a + b, 0) / longTermWindow.length;
 
-            // Detrended signal (centered around 0)
-            const detrended = currentValue - baseline;
+            // 2. Detrend (High-pass filter equivalent)
+            // Invert here: Head Up (Lower Y) should be positive (Inhale)
+            // So we do (Baseline - Current) instead of (Current - Baseline)
+            const detrended = baseline - currentValue;
 
-            // Normalize based on recent amplitude (5s window of detrended values)
-            // We need to calculate recent detrended values for range
+            // 3. Calculate Amplitude (Scale) - 5s window
+            // Find max absolute deviation from baseline in recent history
             const recentSmoothed = smoothed.slice(-300);
-            const recentDetrended = recentSmoothed.map(v => v - baseline);
+            const maxDeviation = recentSmoothed.reduce((max, val) => {
+                return Math.max(max, Math.abs(baseline - val));
+            }, 0);
 
-            const min = Math.min(...recentDetrended);
-            const max = Math.max(...recentDetrended);
-            const range = max - min;
+            // 4. Normalize
+            // Use a minimum threshold to avoid noise amplification when still
+            const threshold = 0.0005; // Minimum deviation to consider as signal
 
-            if (range > 0.0001) { // Avoid division by zero
-                // Normalized signal: 0 = min (exhale), 1 = max (inhale)
-                // Invert because Y increases downwards (Head Up = Y Down = Inhale)
-                // So Min Y (Head Up) should be 1 (Inhale/Expand)
-                // Max Y (Head Down) should be 0 (Exhale/Contract)
-                this.state.breathingPhase = 1 - ((detrended - min) / range);
+            if (maxDeviation > threshold) {
+                // Normalize to -1 to 1 range
+                let normalized = detrended / maxDeviation;
+
+                // Clamp to -1 to 1
+                normalized = Math.max(-1, Math.min(1, normalized));
+
+                // Map to 0-1 phase (0=exhale/min, 1=inhale/max)
+                // -1 -> 0, 1 -> 1
+                this.state.breathingPhase = (normalized + 1) / 2;
             } else {
-                // No movement detected, use middle value
+                // No significant movement, center at 0.5 (neutral)
                 this.state.breathingPhase = 0.5;
             }
 
