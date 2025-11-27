@@ -321,7 +321,8 @@ class MetricsEngine {
             const currentValue = smoothed[smoothed.length - 1];
 
             // Normalize to 0-1 range using min/max from recent history
-            const recentValues = smoothed.slice(-60); // Last 1 second
+            // Use 5 seconds (300 frames) to capture full breathing cycle
+            const recentValues = smoothed.slice(-300);
             const min = Math.min(...recentValues);
             const max = Math.max(...recentValues);
             const range = max - min;
