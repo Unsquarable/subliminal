@@ -320,16 +320,29 @@ class MetricsEngine {
             // Get current smoothed value (most recent)
             const currentValue = smoothed[smoothed.length - 1];
 
-            // Normalize to 0-1 range using min/max from recent history
-            // Use 5 seconds (300 frames) to capture full breathing cycle
-            const recentValues = smoothed.slice(-300);
-            const min = Math.min(...recentValues);
-            const max = Math.max(...recentValues);
+            // Calculate baseline (trend) using longer window (10s)
+            // This helps remove head drift which causes signal to get stuck at min/max
+            const longTermWindow = smoothed.slice(-600);
+            const baseline = longTermWindow.reduce((a, b) => a + b, 0) / longTermWindow.length;
+
+            // Detrended signal (centered around 0)
+            const detrended = currentValue - baseline;
+
+            // Normalize based on recent amplitude (5s window of detrended values)
+            // We need to calculate recent detrended values for range
+            const recentSmoothed = smoothed.slice(-300);
+            const recentDetrended = recentSmoothed.map(v => v - baseline);
+
+            const min = Math.min(...recentDetrended);
+            const max = Math.max(...recentDetrended);
             const range = max - min;
 
             if (range > 0.0001) { // Avoid division by zero
                 // Normalized signal: 0 = min (exhale), 1 = max (inhale)
-                this.state.breathingPhase = (currentValue - min) / range;
+                // Invert because Y increases downwards (Head Up = Y Down = Inhale)
+                // So Min Y (Head Up) should be 1 (Inhale/Expand)
+                // Max Y (Head Down) should be 0 (Exhale/Contract)
+                this.state.breathingPhase = 1 - ((detrended - min) / range);
             } else {
                 // No movement detected, use middle value
                 this.state.breathingPhase = 0.5;
