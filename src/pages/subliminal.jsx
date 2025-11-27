@@ -195,7 +195,6 @@ const Subliminal = () => {
             };
 
             // Apply manual emotion override if set
-            console.log('[EmotionDebug] manualEmotion state:', manualEmotionRef.current, 'emotionActive:', metricsUpdate.emotionActive);
             if (manualEmotionRef.current !== null) {
                 console.log('[EmotionManual] Overriding with manual emotion:', manualEmotionRef.current);
                 metricsUpdate.currentEmotion = manualEmotionRef.current;
