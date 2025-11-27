@@ -308,7 +308,7 @@ const Subliminal = () => {
             {!isCalibrating && (
                 <div
                     id="emotion-debug-menu"
-                    className="fixed bottom-[240px] right-6 flex flex-col gap-3 z-50 bg-[var(--bg-secondary)] p-3 rounded-2xl shadow-xl border border-[var(--border)] backdrop-blur-sm bg-opacity-90"
+                    className="fixed top-6 right-6 flex flex-col gap-3 z-50 bg-[var(--bg-secondary)] p-3 rounded-2xl shadow-xl border border-[var(--border)] backdrop-blur-sm bg-opacity-90 w-16"
                 >
                     {/* Clear/Neutral */}
                     <button
@@ -412,7 +412,7 @@ const Subliminal = () => {
             {!isCalibrating && (
                 <div
                     id="control-menu-box"
-                    className="fixed bottom-6 right-6 flex flex-col gap-3 z-50 bg-[var(--bg-secondary)] p-3 rounded-2xl shadow-xl border border-[var(--border)] backdrop-blur-sm bg-opacity-90"
+                    className="fixed bottom-6 right-6 flex flex-col gap-3 z-50 bg-[var(--bg-secondary)] p-3 rounded-2xl shadow-xl border border-[var(--border)] backdrop-blur-sm bg-opacity-90 w-16"
                 >
                     {/* Camera Toggle */}
                     <button
