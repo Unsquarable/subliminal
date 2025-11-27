@@ -263,16 +263,14 @@ class MetricsEngine {
             timestamp: timestamp
         });
 
-        // Keep 5 seconds of data (for better accuracy)
-        const fiveSecondsAgo = timestamp - 5000;
+        // Keep 15 seconds of data (900 frames @ 60fps) to allow for 10s analysis window
+        const fifteenSecondsAgo = timestamp - 15000;
         this.state.breathingHistory = this.state.breathingHistory.filter(
-            h => h.timestamp > fiveSecondsAgo
+            h => h.timestamp > fifteenSecondsAgo
         );
 
-        // Need at least 3 seconds of data before calculating
-        if (this.state.breathingHistory.length < 180) {
-            return;
-        }
+        // Need at least 3 seconds of data
+        if (this.state.breathingHistory.length < 180) return;
 
         // Extract Y positions
         const yPositions = this.state.breathingHistory.map(h => h.y);
@@ -298,30 +296,20 @@ class MetricsEngine {
             const breathsPerMinute = 60000 / avgInterval;
 
             // Clamp to reasonable range (8-30 BPM)
-            // Apply smoothing to avoid sudden jumps
-            const newRate = Math.round(Math.max(8, Math.min(30, breathsPerMinute)));
-
-            // Smooth the breathing rate change (lerp with factor 0.1)
             this.state.breathingRate = Math.round(
-                this.state.breathingRate + (newRate - this.state.breathingRate) * 0.1
+                Math.max(8, Math.min(30, breathsPerMinute))
             );
-
-            // Track period for phase calculation
-            this.state.breathingPeriod = avgInterval;
-
-            // Track last peak timestamp for phase calculation
-            const lastPeakIndex = peaks[peaks.length - 1];
-            this.state.lastBreathPeak = this.state.breathingHistory[lastPeakIndex].timestamp;
         }
 
         // Use current breathing signal (normalized) for true synchronization
         // This stops when breathing stops, unlike extrapolated phase
         if (smoothed && smoothed.length > 0) {
-            // Use 5 seconds (300 frames) for analysis
-            const windowSize = 300;
+            // Use 10 seconds (600 frames) for analysis to capture full breath cycle
+            // (Slow breathing can be 6-8s period)
+            const windowSize = 600;
             const recentSmoothed = smoothed.slice(-windowSize);
 
-            if (recentSmoothed.length < 10) return;
+            if (recentSmoothed.length < 60) return; // Need at least 1s
 
             // 1. Linear Regression Detrending
             // Fit a line (y = mx + c) to the recent data to find the drift trend
@@ -349,8 +337,8 @@ class MetricsEngine {
             const max = Math.max(...detrendedValues);
             const range = max - min;
 
-            // Threshold to avoid noise amplification (0.0005 is roughly 0.5mm movement)
-            if (range > 0.0005) {
+            // Threshold to avoid noise amplification (0.001 is approx 1 pixel)
+            if (range > 0.001) {
                 // Normalize to 0-1
                 // Invert mapping: Head Up (Lower Y) = Inhale
                 // If slope is negative (head moving up), that's the trend.
