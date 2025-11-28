@@ -59,10 +59,10 @@ class MetricsEngine {
         };
 
         // Initialize pupil detector
-        this.pupilDetector = new PupilDetector();
-        this.pupilDetector.initialize().catch(err => {
-            console.error('[MetricsEngine] Failed to initialize pupil detector:', err);
-        });
+        // this.pupilDetector = new PupilDetector();
+        // this.pupilDetector.initialize().catch(err => {
+        //     console.error('[MetricsEngine] Failed to initialize pupil detector:', err);
+        // });
     }
 
     process(result, timestamp, canvasCtx, videoElement = null) {
@@ -132,9 +132,9 @@ class MetricsEngine {
         this.estimateBreathingRate(landmarks, timestamp);
 
         // 5. Real-time Pupil Dilation Detection (OpenCV)
-        if (videoElement) {
-            this.detectPupilDilation(videoElement, landmarks, timestamp);
-        }
+        // if (videoElement) {
+        //     this.detectPupilDilation(videoElement, landmarks, timestamp);
+        // }
 
         // 4. Tiredness
         // Increase if blink rate is high or blinks are long (microsleeps)
