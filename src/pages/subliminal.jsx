@@ -3,6 +3,7 @@ import { useOutletContext } from 'react-router-dom';
 import { createFaceLandmarker, detectFace } from '../services/vision/faceLandmarker';
 import { metricsEngine } from '../services/metrics/engine';
 import { DynamicEyeLogo } from '../components/DynamicEyeLogo';
+import { loadOpenCV } from '../services/vision/opencvLoader';
 
 const Subliminal = () => {
     const [metrics, setMetrics] = useState({
@@ -83,6 +84,17 @@ const Subliminal = () => {
 
         window.addEventListener('resize', handleResize);
         return () => window.removeEventListener('resize', handleResize);
+    }, []);
+
+    // Initialize OpenCV on mount
+    useEffect(() => {
+        loadOpenCV()
+            .then(() => {
+                console.log('[PupilDetector] OpenCV.js initialized successfully');
+            })
+            .catch((error) => {
+                console.error('[PupilDetector] Failed to initialize OpenCV.js:', error);
+            });
     }, []);
 
     // Webcam and Vision Setup
