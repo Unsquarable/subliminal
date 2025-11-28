@@ -87,15 +87,16 @@ const Subliminal = () => {
     }, []);
 
     // Initialize OpenCV on mount
-    useEffect(() => {
-        loadOpenCV()
-            .then(() => {
-                console.log('[PupilDetector] OpenCV.js initialized successfully');
-            })
-            .catch((error) => {
-                console.error('[PupilDetector] Failed to initialize OpenCV.js:', error);
-            });
-    }, []);
+    // Initialize OpenCV on mount
+    // useEffect(() => {
+    //     loadOpenCV()
+    //         .then(() => {
+    //             console.log('[PupilDetector] OpenCV.js initialized successfully');
+    //         })
+    //         .catch((error) => {
+    //             console.error('[PupilDetector] Failed to initialize OpenCV.js:', error);
+    //         });
+    // }, []);
 
     // Webcam and Vision Setup
     useEffect(() => {
