@@ -163,7 +163,7 @@ const Subliminal = () => {
         const result = detectFace(videoRef.current, startTimeMs);
 
         if (result) {
-            const newMetrics = metricsEngine.process(result, startTimeMs, null);
+            const newMetrics = metricsEngine.process(result, startTimeMs, null, videoRef.current);
 
             // Apply Calibration if available
             let calibratedGazeX = newMetrics.gazeX;

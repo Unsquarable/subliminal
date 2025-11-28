@@ -1,4 +1,5 @@
 // Metrics Engine
+import { PupilDetector } from '../vision/pupilDetector';
 
 // Constants
 const EAR_THRESHOLD = 0.25; // Eye Aspect Ratio threshold for blink
@@ -38,6 +39,11 @@ class MetricsEngine {
             leftPupilDilation: 0,
             rightPupilDilation: 0,
             avgPupilDilation: 0,
+            // Pupil detection state
+            pupilDilation: 0.5, // 0-1 (current pupil-to-iris ratio)
+            pupilHistory: [], // Track history for baseline
+            baselinePupilSize: 0.5, // Calibrated baseline (5s rolling average)
+            pupilFrameCounter: 0, // For throttling detection
             gazeX: window.innerWidth / 2,
             gazeY: window.innerHeight / 2,
             rawGazeX: 0.5, // Normalized gaze X (0-1 range)
@@ -51,9 +57,15 @@ class MetricsEngine {
             emotionStartTime: 0,
             emotionHistory: []
         };
+
+        // Initialize pupil detector
+        this.pupilDetector = new PupilDetector();
+        this.pupilDetector.initialize().catch(err => {
+            console.error('[MetricsEngine] Failed to initialize pupil detector:', err);
+        });
     }
 
-    process(result, timestamp, canvasCtx) {
+    process(result, timestamp, canvasCtx, videoElement = null) {
         if (!this.lastProcessLog || Date.now() - this.lastProcessLog > 1000) {
             this.lastProcessLog = Date.now();
         }
@@ -119,6 +131,11 @@ class MetricsEngine {
         // 4. Breathing Rate Estimation (head movement analysis)
         this.estimateBreathingRate(landmarks, timestamp);
 
+        // 5. Real-time Pupil Dilation Detection (OpenCV)
+        if (videoElement) {
+            this.detectPupilDilation(videoElement, landmarks, timestamp);
+        }
+
         // 4. Tiredness
         // Increase if blink rate is high or blinks are long (microsleeps)
         this.updateTiredness(timestamp);
@@ -144,6 +161,11 @@ class MetricsEngine {
         return {
             ...this.state,
             hasFace: true,
+            // Pupil metrics
+            pupilDilation: this.state.pupilDilation,
+            pupilBaseline: this.state.baselinePupilSize,
+            isPupilDilated: this.state.pupilDilation > (this.state.baselinePupilSize * 1.2), // 20% above baseline
+            isPupilConstricted: this.state.pupilDilation < (this.state.baselinePupilSize * 0.8), // 20% below baseline
             raw: {
                 blinkScore: avgBlink
             }
@@ -355,6 +377,63 @@ class MetricsEngine {
             } else {
                 this.state.breathingPhase = 0.5;
             }
+        }
+    }
+
+    /**
+     * Detect pupil dilation using iris landmarks
+     * @param {HTMLVideoElement} videoElement - Video feed
+     * @param {Array} faceLandmarks - Face landmarks from MediaPipe
+     * @param {number} timestamp - Current timestamp in ms
+     */
+    detectPupilDilation(videoElement, faceLandmarks, timestamp) {
+        if (!faceLandmarks || faceLandmarks.length < 478) {
+            return; // Need enough landmarks
+        }
+
+        // Throttle detection to every 4th frame (15 FPS at 60 FPS input)
+        this.state.pupilFrameCounter++;
+        if (this.state.pupilFrameCounter % 4 !== 0) {
+            return;
+        }
+
+        // MediaPipe Face Landmarker iris landmarks:
+        // Left iris: indices 468-472 (5 points)
+        // Right iris: indices 473-477 (5 points)
+        const leftIris = faceLandmarks.slice(468, 473);
+        const rightIris = faceLandmarks.slice(473, 478);
+
+        // Detect pupil
+        const pupilRatio = this.pupilDetector.detectPupil(
+            videoElement,
+            leftIris,
+            rightIris
+        );
+
+        if (pupilRatio !== null) {
+            // Store in history
+            this.state.pupilHistory.push({
+                ratio: pupilRatio,
+                timestamp: timestamp
+            });
+
+            // Keep last 5 seconds (at 15 FPS = 75 samples)
+            const fiveSecondsAgo = timestamp - 5000;
+            this.state.pupilHistory = this.state.pupilHistory.filter(
+                h => h.timestamp > fiveSecondsAgo
+            );
+
+            // Calculate baseline (rolling average over last 5s)
+            if (this.state.pupilHistory.length > 15) { // Need at least 1 second of data
+                const sum = this.state.pupilHistory.reduce((a, b) => a + b.ratio, 0);
+                this.state.baselinePupilSize = sum / this.state.pupilHistory.length;
+            }
+
+            // Store raw ratio
+            this.state.pupilDilation = pupilRatio;
+
+            // Also update legacy fields for backward compatibility
+            this.state.avgPupilDilation = pupilRatio;
         }
     }
 
