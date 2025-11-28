@@ -12,7 +12,8 @@ export const DynamicEyeLogo = ({
     emotionConfidence = 0,
     emotionActive = false,
     breathingRate = 15, // Default breathing rate (BPM)
-    breathingPhase = null // 0-1, current phase in breathing cycle (null = use free-running)
+    breathingPhase = null, // 0-1, current phase in breathing cycle (null = use free-running)
+    pupilDilation = 0.5 // 0-1, real-time pupil dilation ratio (0.5 = baseline)
 }) => {
     // Eye state: 0 = closed, 1 = open
     const eyeOpenAmount = (isOpen && isFocused && !isBlinking) ? 1 : 0;
@@ -36,11 +37,18 @@ export const DynamicEyeLogo = ({
     let pupilScale = 1.0;
 
     // Calculate pupil scale FIRST - for thinking/focused, always apply regardless of emotionActive
-    // This prevents flickering when emotionActive toggles
+    // This prevents flickering when emotionActive toggles  
     const emotionData = emotionMap[currentEmotion] || emotionMap.neutral;
     if (emotionData.pupilScale !== undefined) {
         pupilScale = emotionData.pupilScale;
     }
+
+    // Modulate pupil scale by real-time dilation
+    // pupilDilation: 0.0-1.0 (typical range: 0.3-0.7)
+    // Map to scale multiplier: 0.7-1.3 (±30% around baseline)
+    // Formula: multiplier = 0.7 + (pupilDilation * 0.6)
+    const dilationMultiplier = 0.7 + (pupilDilation * 0.6);
+    pupilScale *= dilationMultiplier;
 
     // Use Web Animations API for smooth pupil scaling (not interrupted by re-renders)
     const pupilRef = React.useRef(null);

@@ -312,6 +312,7 @@ const Subliminal = () => {
                     emotionActive={metrics.emotionActive || false}
                     breathingRate={metrics.breathingRate || 15}
                     breathingPhase={metrics.breathingPhase}
+                    pupilDilation={metrics.pupilDilation || 0.5}
                 />
             </div>
 
