@@ -1,5 +1,5 @@
 // Metrics Engine
-import { PupilDetector } from '../vision/pupilDetector';
+import { GeometricPupilDetector } from '../vision/geometricPupilDetector';
 
 // Constants
 const EAR_THRESHOLD = 0.25; // Eye Aspect Ratio threshold for blink
@@ -59,10 +59,10 @@ class MetricsEngine {
         };
 
         // Initialize pupil detector
-        // this.pupilDetector = new PupilDetector();
-        // this.pupilDetector.initialize().catch(err => {
-        //     console.error('[MetricsEngine] Failed to initialize pupil detector:', err);
-        // });
+        this.pupilDetector = new GeometricPupilDetector();
+        this.pupilDetector.initialize().catch(err => {
+            console.error('[MetricsEngine] Failed to initialize pupil detector:', err);
+        });
     }
 
     process(result, timestamp, canvasCtx, videoElement = null) {
@@ -131,10 +131,11 @@ class MetricsEngine {
         // 4. Breathing Rate Estimation (head movement analysis)
         this.estimateBreathingRate(landmarks, timestamp);
 
-        // 5. Real-time Pupil Dilation Detection (OpenCV)
-        // if (videoElement) {
-        //     this.detectPupilDilation(videoElement, landmarks, timestamp);
-        // }
+        // 5. Real-time Pupil Dilation Detection (Geometric)
+        if (videoElement) {
+            // Note: Geometric detector doesn't strictly need videoElement, but keeping signature consistent
+            this.detectPupilDilation(videoElement, landmarks, timestamp);
+        }
 
         // 4. Tiredness
         // Increase if blink rate is high or blinks are long (microsleeps)
@@ -392,24 +393,14 @@ class MetricsEngine {
                 return; // Need enough landmarks
             }
 
-            // Throttle detection to every 4th frame (15 FPS at 60 FPS input)
+            // Throttle detection to every 2nd frame (30 FPS) for geometric (lighter)
             this.state.pupilFrameCounter++;
-            if (this.state.pupilFrameCounter % 4 !== 0) {
+            if (this.state.pupilFrameCounter % 2 !== 0) {
                 return;
             }
 
-            // MediaPipe Face Landmarker iris landmarks:
-            // Left iris: indices 468-472 (5 points)
-            // Right iris: indices 473-477 (5 points)
-            const leftIris = faceLandmarks.slice(468, 473);
-            const rightIris = faceLandmarks.slice(473, 478);
-
-            // Detect pupil
-            const pupilRatio = this.pupilDetector.detectPupil(
-                videoElement,
-                leftIris,
-                rightIris
-            );
+            // Detect pupil (Geometric approach uses full landmarks)
+            const pupilRatio = this.pupilDetector.detectPupil(faceLandmarks);
 
             if (pupilRatio !== null) {
                 // Store in history
