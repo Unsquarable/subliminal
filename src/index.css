@@ -249,6 +249,14 @@ button:focus-visible {
 }
 
 /* Explicit Positioning Utilities */
+.bottom-0 {
+  bottom: 0;
+}
+
+.left-0 {
+  left: 0;
+}
+
 .bottom-4 {
   bottom: 1rem;
 }
@@ -263,4 +271,8 @@ button:focus-visible {
 
 .right-6 {
   right: 1.5rem;
+}
+
+.left-6 {
+  left: 1.5rem;
 }

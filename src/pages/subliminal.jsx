@@ -41,7 +41,9 @@ const Subliminal = () => {
     const requestRef = useRef(null);
     const videoRef = useRef(null);
     const lastFrameTimeRef = useRef(0);
+    const lastFaceDetectedTimeRef = useRef(performance.now());
     const { isCameraOn, toggleCamera } = useOutletContext();
+
 
     // Load calibration on mount
     useEffect(() => {
@@ -163,7 +165,10 @@ const Subliminal = () => {
 
         const result = detectFace(videoRef.current, startTimeMs);
 
-        if (result) {
+        if (result && result.faceLandmarks && result.faceLandmarks.length > 0) {
+            // Face detected - update last detection time
+            lastFaceDetectedTimeRef.current = startTimeMs;
+
             let newMetrics = metrics;
             try {
                 newMetrics = metricsEngine.process(result, startTimeMs, null, videoRef.current);
@@ -221,11 +226,22 @@ const Subliminal = () => {
                 metricsUpdate.emotionConfidence = 1.0;
                 metricsUpdate.emotionActive = true;
             }
-
             setMetrics(prev => ({ ...prev, ...metricsUpdate }));
         } else {
             // No result from detectFace
+            const timeSinceLastFace = startTimeMs - lastFaceDetectedTimeRef.current;
+
             if (Math.random() < 0.05) console.log('[GazeDebug] No result from detectFace');
+
+            // If no face detected for more than 1 second, set to "bored" emotion
+            if (timeSinceLastFace > 1000 && manualEmotionRef.current === null) {
+                setMetrics(prev => ({
+                    ...prev,
+                    currentEmotion: 'bored',
+                    emotionConfidence: 1.0,
+                    emotionActive: true
+                }));
+            }
 
             // Still apply manual emotion if set, even without face detection
             if (manualEmotionRef.current !== null) {
@@ -429,11 +445,11 @@ const Subliminal = () => {
             )}
 
 
-            {/* Controls Group - Bottom Right Menu Box */}
+            {/* Controls Group - Bottom Left Menu Box */}
             {!isCalibrating && (
                 <div
                     id="control-menu-box"
-                    className="fixed bottom-6 right-6 flex flex-col gap-3 z-50 bg-[var(--bg-secondary)] p-3 rounded-2xl shadow-xl border border-[var(--border)] backdrop-blur-sm bg-opacity-90 w-16"
+                    className="fixed bottom-6 right-6 flex flex-row gap-3 z-50 bg-[var(--bg-secondary)] p-3 rounded-2xl shadow-xl border border-[var(--border)] backdrop-blur-sm bg-opacity-90"
                 >
                     {/* Camera Toggle */}
                     <button
