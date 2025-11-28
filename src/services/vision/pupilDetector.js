@@ -52,18 +52,18 @@ export class PupilDetector {
             this.canvas.height = videoElement.videoHeight;
         }
 
-        const results = {
-            left: this.detectSinglePupil(videoElement, leftIrisLandmarks, 'left'),
-            right: this.detectSinglePupil(videoElement, rightIrisLandmarks, 'right')
-        };
+        // Process only ONE eye per frame to reduce load and memory pressure
+        // Alternate between left and right eyes
+        const eyeToProcess = this.frameCount % 2 === 0 ? 'left' : 'right';
+        const landmarks = eyeToProcess === 'left' ? leftIrisLandmarks : rightIrisLandmarks;
 
-        // Average both eyes for stability
-        if (results.left && results.right) {
-            return (results.left.ratio + results.right.ratio) / 2;
+        const result = this.detectSinglePupil(videoElement, landmarks, eyeToProcess);
+
+        if (result) {
+            return result.ratio;
         }
 
-        // Fall back to single eye if one failed
-        return results.left?.ratio || results.right?.ratio || null;
+        return null;
     }
 
     /**
@@ -185,12 +185,17 @@ export class PupilDetector {
             return null;
         } finally {
             // 8. Clean up OpenCV resources - CRITICAL for preventing memory leaks
-            if (src) src.delete();
-            if (gray) gray.delete();
-            if (blurred) blurred.delete();
-            if (thresh) thresh.delete();
-            if (contours) contours.delete();
-            if (hierarchy) hierarchy.delete();
+            // Explicitly delete each object if it exists
+            try {
+                if (src && !src.isDeleted()) src.delete();
+                if (gray && !gray.isDeleted()) gray.delete();
+                if (blurred && !blurred.isDeleted()) blurred.delete();
+                if (thresh && !thresh.isDeleted()) thresh.delete();
+                if (contours && !contours.isDeleted()) contours.delete();
+                if (hierarchy && !hierarchy.isDeleted()) hierarchy.delete();
+            } catch (e) {
+                console.error('[PupilDetector] Error cleaning up OpenCV resources:', e);
+            }
         }
     }
 
