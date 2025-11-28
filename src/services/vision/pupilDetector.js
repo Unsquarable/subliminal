@@ -10,6 +10,9 @@ export class PupilDetector {
         this.cv = null;
         this.initialized = false;
         this.frameCount = 0;
+        // Reuse canvas to avoid garbage collection pressure
+        this.canvas = null;
+        this.ctx = null;
     }
 
     /**
@@ -33,11 +36,21 @@ export class PupilDetector {
      */
     detectPupil(videoElement, leftIrisLandmarks, rightIrisLandmarks) {
         if (!this.initialized || !this.cv) {
-            console.warn('[PupilDetector] Not initialized');
             return null;
         }
 
         this.frameCount++;
+
+        // Initialize canvas if needed
+        if (!this.canvas) {
+            this.canvas = document.createElement('canvas');
+            this.canvas.width = videoElement.videoWidth;
+            this.canvas.height = videoElement.videoHeight;
+            this.ctx = this.canvas.getContext('2d', { willReadFrequently: true });
+        } else if (this.canvas.width !== videoElement.videoWidth || this.canvas.height !== videoElement.videoHeight) {
+            this.canvas.width = videoElement.videoWidth;
+            this.canvas.height = videoElement.videoHeight;
+        }
 
         const results = {
             left: this.detectSinglePupil(videoElement, leftIrisLandmarks, 'left'),
@@ -65,6 +78,8 @@ export class PupilDetector {
             return null;
         }
 
+        let src = null, gray = null, blurred = null, thresh = null, contours = null, hierarchy = null;
+
         try {
             const cv = this.cv;
 
@@ -89,32 +104,30 @@ export class PupilDetector {
             const width = Math.min(roiSize, videoElement.videoWidth - x);
             const height = Math.min(roiSize, videoElement.videoHeight - y);
 
-            // Create canvas to extract pixel data
-            const canvas = document.createElement('canvas');
-            canvas.width = videoElement.videoWidth;
-            canvas.height = videoElement.videoHeight;
-            const ctx = canvas.getContext('2d');
-            ctx.drawImage(videoElement, 0, 0);
+            if (width <= 0 || height <= 0) return null;
+
+            // Draw video to canvas (reused)
+            this.ctx.drawImage(videoElement, 0, 0);
 
             // Extract ROI
-            const imageData = ctx.getImageData(x, y, width, height);
+            const imageData = this.ctx.getImageData(x, y, width, height);
 
             // 3. Convert to OpenCV Mat
-            const src = cv.matFromImageData(imageData);
-            const gray = new cv.Mat();
+            src = cv.matFromImageData(imageData);
+            gray = new cv.Mat();
             cv.cvtColor(src, gray, cv.COLOR_RGBA2GRAY);
 
             // 4. Apply Gaussian Blur to reduce noise
-            const blurred = new cv.Mat();
+            blurred = new cv.Mat();
             cv.GaussianBlur(gray, blurred, new cv.Size(5, 5), 0);
 
             // 5. Adaptive threshold to find dark pupil
-            const thresh = new cv.Mat();
+            thresh = new cv.Mat();
             cv.threshold(blurred, thresh, 0, 255, cv.THRESH_BINARY_INV + cv.THRESH_OTSU);
 
             // 6. Find contours
-            const contours = new cv.MatVector();
-            const hierarchy = new cv.Mat();
+            contours = new cv.MatVector();
+            hierarchy = new cv.Mat();
             cv.findContours(thresh, contours, hierarchy, cv.RETR_EXTERNAL, cv.CHAIN_APPROX_SIMPLE);
 
             // 7. Find largest circular contour (pupil)
@@ -148,30 +161,12 @@ export class PupilDetector {
                 }
             }
 
-            // 8. Clean up OpenCV resources
-            src.delete();
-            gray.delete();
-            blurred.delete();
-            thresh.delete();
-            contours.delete();
-            hierarchy.delete();
-
             // 9. Calculate pupil-to-iris ratio
             if (pupilRadiusPx > 0) {
                 const ratio = pupilRadiusPx / radiusPx;
 
                 // Clamp to valid range (0.1 - 0.9)
                 const clampedRatio = Math.min(0.9, Math.max(0.1, ratio));
-
-                // Debug logging (throttled to every 60 frames)
-                if (this.frameCount % 60 === 0) {
-                    console.log(`[PupilDetector] ${eye} eye:`, {
-                        pupilRadius: pupilRadiusPx.toFixed(1),
-                        irisRadius: radiusPx.toFixed(1),
-                        ratio: clampedRatio.toFixed(3),
-                        circularity: bestCircularity.toFixed(3)
-                    });
-                }
 
                 return {
                     ratio: clampedRatio,
@@ -183,8 +178,19 @@ export class PupilDetector {
             return null;
 
         } catch (error) {
-            console.error(`[PupilDetector] Error detecting ${eye} pupil:`, error);
+            // Only log errors occasionally to avoid console spam
+            if (this.frameCount % 60 === 0) {
+                console.error(`[PupilDetector] Error detecting ${eye} pupil:`, error);
+            }
             return null;
+        } finally {
+            // 8. Clean up OpenCV resources - CRITICAL for preventing memory leaks
+            if (src) src.delete();
+            if (gray) gray.delete();
+            if (blurred) blurred.delete();
+            if (thresh) thresh.delete();
+            if (contours) contours.delete();
+            if (hierarchy) hierarchy.delete();
         }
     }
 

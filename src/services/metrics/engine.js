@@ -387,53 +387,57 @@ class MetricsEngine {
      * @param {number} timestamp - Current timestamp in ms
      */
     detectPupilDilation(videoElement, faceLandmarks, timestamp) {
-        if (!faceLandmarks || faceLandmarks.length < 478) {
-            return; // Need enough landmarks
-        }
-
-        // Throttle detection to every 4th frame (15 FPS at 60 FPS input)
-        this.state.pupilFrameCounter++;
-        if (this.state.pupilFrameCounter % 4 !== 0) {
-            return;
-        }
-
-        // MediaPipe Face Landmarker iris landmarks:
-        // Left iris: indices 468-472 (5 points)
-        // Right iris: indices 473-477 (5 points)
-        const leftIris = faceLandmarks.slice(468, 473);
-        const rightIris = faceLandmarks.slice(473, 478);
-
-        // Detect pupil
-        const pupilRatio = this.pupilDetector.detectPupil(
-            videoElement,
-            leftIris,
-            rightIris
-        );
-
-        if (pupilRatio !== null) {
-            // Store in history
-            this.state.pupilHistory.push({
-                ratio: pupilRatio,
-                timestamp: timestamp
-            });
-
-            // Keep last 5 seconds (at 15 FPS = 75 samples)
-            const fiveSecondsAgo = timestamp - 5000;
-            this.state.pupilHistory = this.state.pupilHistory.filter(
-                h => h.timestamp > fiveSecondsAgo
-            );
-
-            // Calculate baseline (rolling average over last 5s)
-            if (this.state.pupilHistory.length > 15) { // Need at least 1 second of data
-                const sum = this.state.pupilHistory.reduce((a, b) => a + b.ratio, 0);
-                this.state.baselinePupilSize = sum / this.state.pupilHistory.length;
+        try {
+            if (!faceLandmarks || faceLandmarks.length < 478) {
+                return; // Need enough landmarks
             }
 
-            // Store raw ratio
-            this.state.pupilDilation = pupilRatio;
+            // Throttle detection to every 4th frame (15 FPS at 60 FPS input)
+            this.state.pupilFrameCounter++;
+            if (this.state.pupilFrameCounter % 4 !== 0) {
+                return;
+            }
 
-            // Also update legacy fields for backward compatibility
-            this.state.avgPupilDilation = pupilRatio;
+            // MediaPipe Face Landmarker iris landmarks:
+            // Left iris: indices 468-472 (5 points)
+            // Right iris: indices 473-477 (5 points)
+            const leftIris = faceLandmarks.slice(468, 473);
+            const rightIris = faceLandmarks.slice(473, 478);
+
+            // Detect pupil
+            const pupilRatio = this.pupilDetector.detectPupil(
+                videoElement,
+                leftIris,
+                rightIris
+            );
+
+            if (pupilRatio !== null) {
+                // Store in history
+                this.state.pupilHistory.push({
+                    ratio: pupilRatio,
+                    timestamp: timestamp
+                });
+
+                // Keep last 5 seconds (at 15 FPS = 75 samples)
+                const fiveSecondsAgo = timestamp - 5000;
+                this.state.pupilHistory = this.state.pupilHistory.filter(
+                    h => h.timestamp > fiveSecondsAgo
+                );
+
+                // Calculate baseline (rolling average over last 5s)
+                if (this.state.pupilHistory.length > 15) { // Need at least 1 second of data
+                    const sum = this.state.pupilHistory.reduce((a, b) => a + b.ratio, 0);
+                    this.state.baselinePupilSize = sum / this.state.pupilHistory.length;
+                }
+
+                // Store raw ratio
+                this.state.pupilDilation = pupilRatio;
+
+                // Also update legacy fields for backward compatibility
+                this.state.avgPupilDilation = pupilRatio;
+            }
+        } catch (error) {
+            console.error('[MetricsEngine] Error in detectPupilDilation:', error);
         }
     }
 

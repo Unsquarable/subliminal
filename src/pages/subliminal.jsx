@@ -163,7 +163,14 @@ const Subliminal = () => {
         const result = detectFace(videoRef.current, startTimeMs);
 
         if (result) {
-            const newMetrics = metricsEngine.process(result, startTimeMs, null, videoRef.current);
+            let newMetrics = metrics;
+            try {
+                newMetrics = metricsEngine.process(result, startTimeMs, null, videoRef.current);
+            } catch (error) {
+                console.error('[Subliminal] Error processing metrics:', error);
+                // Fallback to existing metrics to prevent crash
+                newMetrics = metrics;
+            }
 
             // Apply Calibration if available
             let calibratedGazeX = newMetrics.gazeX;
