@@ -3,7 +3,7 @@ import { useOutletContext } from 'react-router-dom';
 import { createFaceLandmarker, detectFace } from '../services/vision/faceLandmarker';
 import { metricsEngine } from '../services/metrics/engine';
 import { DynamicEyeLogo } from '../components/DynamicEyeLogo';
-import { loadOpenCV } from '../services/vision/opencvLoader';
+
 
 const Subliminal = () => {
     const [metrics, setMetrics] = useState({
