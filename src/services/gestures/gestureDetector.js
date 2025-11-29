@@ -22,14 +22,14 @@ export class GestureDetector {
         // Detection thresholds
         this.thresholds = {
             verticalNod: {
-                minAmplitude: 5,     // degrees
+                minAmplitude: 3,     // degrees (lowered from 5 for natural movement)
                 maxAmplitude: 40,    // degrees
                 minOscillations: 1,
                 minFrequency: 0.5,   // Hz
                 maxFrequency: 3.0    // Hz
             },
             horizontalShake: {
-                minAmplitude: 8,
+                minAmplitude: 4,     // degrees (lowered from 8 for natural movement)
                 maxAmplitude: 50,
                 minOscillations: 1,
                 minFrequency: 0.5,
