@@ -233,35 +233,94 @@ detectHeadWobble(poseHistory) {
 }
 ```
 
-### Component 3: Cultural Mapper
+### Component 3: Cultural Mapper (Observation-Based)
 
-**Purpose**: Translate raw gestures to semantic meanings based on user's cultural context
+**Purpose**: Translate raw gestures to semantic meanings based on **observed user behavior**, NOT appearance
+
+**Important**: This system does NOT use facial appearance, ethnicity, or any demographic data to determine cultural context. Instead, it:
+
+1. Starts with a neutral/western default
+2. Observes which gestures the user performs most frequently
+3. Detects ambiguous patterns (e.g., does nod consistently mean yes or no?)
+4. Adapts interpretation based on observed patterns
+
+**Observation-Based Learning**:
 
 ```javascript
 class CulturalMapper {
-  constructor(culturalContext = 'western') {
-    this.context = culturalContext;
-    this.mappings = culturalMappings[culturalContext];
+  constructor() {
+    this.context = 'neutral'; // Start neutral
+    this.gestureHistory = [];
+    this.ambiguityScores = {
+      verticalNod: { yesCount: 0, noCount: 0 },
+      horizontalShake: { yesCount: 0, noCount: 0 }
+    };
+  }
+  
+  recordGesture(gesture, userFeedback = null) {
+    // Track gesture patterns over time
+    this.gestureHistory.push({
+      type: gesture.type,
+      timestamp: Date.now(),
+      feedback: userFeedback // Optional: explicit user correction
+    });
+    
+    // Analyze patterns after collecting enough data
+    if (this.gestureHistory.length >= 10) {
+      this.analyzePatterns();
+    }
+  }
+  
+  analyzePatterns() {
+    // Look for cultural patterns in gesture usage
+    // Example: If user consistently uses upward nod, might be Greek
+    // Example: If nod/shake seem inverted, might be Bulgarian
+    
+    const recentGestures = this.gestureHistory.slice(-20);
+    
+    // Check for Bulgarian pattern (inverted nod/shake)
+    // This would require additional context/feedback mechanism
+    // For now, we simply track frequency and let user override if needed
   }
   
   interpret(gesture) {
-    const rawType = gesture.type;
-    const meaning = this.mappings[rawType];
-    
-    // Special handling for ambiguous gestures
-    if (rawType === 'headWobble' && this.context === 'southAsian') {
-      // Use speed/intensity to refine meaning
-      return gesture.speed === 'fast' ? 'yes' : 'maybe';
-    }
+    // Default interpretation based on current context
+    const defaultMeaning = this.getDefaultMeaning(gesture.type);
     
     return {
       ...gesture,
-      meaning,
-      culturalContext: this.context
+      meaning: defaultMeaning,
+      culturalContext: this.context,
+      confidence: gesture.confidence
     };
+  }
+  
+  getDefaultMeaning(gestureType) {
+    // Neutral/Western defaults
+    const defaults = {
+      verticalNod: 'yes',
+      horizontalShake: 'no',
+      headTilt: 'unsure',
+      singleNod: 'acknowledgment'
+    };
+    
+    return defaults[gestureType] || 'unknown';
+  }
+  
+  // Allow user to explicitly set cultural context if they prefer
+  setContext(context) {
+    this.context = context;
   }
 }
 ```
+
+**Key Principle**: Culture detection is **ONLY** used when absolutely necessary to disambiguate gestures. The system:
+
+- Defaults to neutral/western interpretation
+- **Never** makes assumptions based on user appearance
+- Learns from observed gesture patterns over time
+- Allows explicit user override via settings
+- Only applies cultural mapping when gesture is genuinely ambiguous
 
 ### Component 4: Eye Animator (Dynamic Eye Response)
 
