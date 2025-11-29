@@ -1,5 +1,8 @@
 // Metrics Engine
 import { GeometricPupilDetector } from '../vision/geometricPupilDetector';
+import { HeadPoseTracker } from '../gestures/headPoseTracker.js';
+import { GestureDetector } from '../gestures/gestureDetector.js';
+import { CulturalMapper } from '../gestures/culturalMapper.js';
 
 // Constants
 const EAR_THRESHOLD = 0.25; // Eye Aspect Ratio threshold for blink
@@ -63,6 +66,12 @@ class MetricsEngine {
         this.pupilDetector.initialize().catch(err => {
             console.error('[MetricsEngine] Failed to initialize pupil detector:', err);
         });
+
+        // Initialize gesture detection (PHASE 1: Detection only, no animations)
+        this.headPoseTracker = new HeadPoseTracker();
+        this.gestureDetector = new GestureDetector();
+        this.culturalMapper = new CulturalMapper();
+        console.log('[MetricsEngine] Gesture detection initialized (detection only, no animations)');
 
         this.listeners = new Set();
     }
@@ -173,6 +182,9 @@ class MetricsEngine {
 
         // 10. Detect Emotion
         this.detectEmotion(blendshapes, timestamp);
+
+        // 11. Detect Head Gestures (PHASE 1: Console logging only)
+        this.detectHeadGestures(landmarks, timestamp);
 
         const metrics = {
             ...this.state,
@@ -766,6 +778,47 @@ class MetricsEngine {
                     surprised: surprisedScore.toFixed(2)
                 }
             });
+        }
+    }
+
+    /**
+     * Detect head gestures from face landmarks
+     * PHASE 1: Detection only - console logging, no animations
+     */
+    detectHeadGestures(landmarks, timestamp) {
+        try {
+            // Extract head pose (pitch, yaw, roll)
+            const pose = this.headPoseTracker.extractPose(landmarks);
+            if (!pose) return;
+
+            // Detect gesture patterns
+            const gesture = this.gestureDetector.processFrame(pose);
+            if (!gesture) return;
+
+            // Interpret gesture with cultural context
+            const interpreted = this.culturalMapper.interpret(gesture);
+
+            // PHASE 1: CONSOLE LOGGING ONLY - NO ANIMATIONS
+            console.log('🤚 [Gesture Detected]', {
+                type: interpreted.type,
+                meaning: interpreted.meaning,
+                alternativeMeaning: interpreted.alternativeMeaning,
+                confidence: interpreted.confidence,
+                speed: interpreted.speed,
+                amplitude: interpreted.amplitude,
+                ambiguous: interpreted.ambiguous,
+                culturalContext: interpreted.culturalContext || interpreted.suggestedContext,
+                note: interpreted.note
+            });
+
+            // Store in state for potential future use
+            this.state.lastGesture = interpreted;
+
+            // Emit gesture event (listeners can log/analyze but not animate yet)
+            this.emit({ type: 'gesture', gesture: interpreted });
+
+        } catch (error) {
+            console.error('[MetricsEngine] Error in detectHeadGestures:', error);
         }
     }
 

@@ -1,0 +1,420 @@
+/**
+ * GestureDetector
+ * 
+ * Detects head gestures from pose history using pattern recognition.
+ * 
+ * PHASE 1: DETECTION ONLY - No animations triggered
+ * This allows validation of detection accuracy before animation integration.
+ */
+
+import { CircularBuffer } from './CircularBuffer.js';
+
+export class GestureDetector {
+    constructor(config = {}) {
+        this.sensitivity = config.sensitivity || 0.7;
+        this.minDuration = config.minDuration || 300; // ms
+        this.poseHistory = new CircularBuffer(90); // 3 seconds at 30fps
+
+        // Cooldown to prevent duplicate detections
+        this.lastGestureTime = 0;
+        this.gestureCooldown = 500; // ms between gestures
+
+        // Detection thresholds
+        this.thresholds = {
+            verticalNod: {
+                minAmplitude: 5,     // degrees
+                maxAmplitude: 40,    // degrees
+                minOscillations: 1,
+                minFrequency: 0.5,   // Hz
+                maxFrequency: 3.0    // Hz
+            },
+            horizontalShake: {
+                minAmplitude: 8,
+                maxAmplitude: 50,
+                minOscillations: 1,
+                minFrequency: 0.5,
+                maxFrequency: 4.0
+            },
+            headTilt: {
+                minAngle: 15,
+                sustainedDuration: 300 // ms
+            },
+            upwardNod: {
+                minAngle: 10,
+                quick: true // Single quick motion
+            },
+            headWobble: {
+                minAmplitude: 5,
+                maxAmplitude: 15,
+                minOscillations: 2,
+                smoothness: 0.6 // Ratio of smooth to jerky motion
+            }
+        };
+    }
+
+    /**
+     * Process a new head pose frame
+     * Returns detected gesture or null
+     */
+    processFrame(pose) {
+        if (!pose) return null;
+
+        // Add to history
+        this.poseHistory.add(pose);
+
+        // Need minimum history to detect patterns
+        if (this.poseHistory.size() < 10) return null;
+
+        // Check cooldown
+        const now = pose.timestamp;
+        if (now - this.lastGestureTime < this.gestureCooldown) {
+            return null;
+        }
+
+        // Try to detect each gesture type
+        // Order by priority: most distinct first
+
+        const headWobble = this.detectHeadWobble();
+        if (headWobble) {
+            this.lastGestureTime = now;
+            return headWobble;
+        }
+
+        const upwardNod = this.detectUpwardNod();
+        if (upwardNod) {
+            this.lastGestureTime = now;
+            return upwardNod;
+        }
+
+        const verticalNod = this.detectVerticalNod();
+        if (verticalNod) {
+            this.lastGestureTime = now;
+            return verticalNod;
+        }
+
+        const horizontalShake = this.detectHorizontalShake();
+        if (horizontalShake) {
+            this.lastGestureTime = now;
+            return horizontalShake;
+        }
+
+        const headTilt = this.detectHeadTilt();
+        if (headTilt) {
+            this.lastGestureTime = now;
+            return headTilt;
+        }
+
+        return null;
+    }
+
+    /**
+     * Detect vertical nod (up-down motion)
+     */
+    detectVerticalNod() {
+        const window = this.poseHistory.getWindow(2000); // Last 2 seconds
+        if (window.length < 15) return null;
+
+        const threshold = this.thresholds.verticalNod;
+
+        // Extract pitch values
+        const pitchValues = window.map(p => p.pitch);
+
+        // Find peaks and troughs
+        const peaks = this.findPeaks(pitchValues, threshold.minAmplitude);
+        const troughs = this.findTroughs(pitchValues, threshold.minAmplitude);
+
+        // Need at least one complete oscillation
+        const oscillations = Math.min(peaks.length, troughs.length);
+        if (oscillations < threshold.minOscillations) return null;
+
+        // Calculate frequency
+        const duration = (window[window.length - 1].timestamp - window[0].timestamp) / 1000;
+        const frequency = oscillations / duration;
+
+        // Check frequency range
+        if (frequency < threshold.minFrequency || frequency > threshold.maxFrequency) {
+            return null;
+        }
+
+        // Calculate amplitude
+        const amplitude = Math.max(...pitchValues) - Math.min(...pitchValues);
+        if (amplitude < threshold.minAmplitude || amplitude > threshold.maxAmplitude) {
+            return null;
+        }
+
+        // Classify speed
+        let speed = 'normal';
+        if (frequency > 2.0) speed = 'quick';
+        else if (frequency < 1.0) speed = 'slow';
+
+        return {
+            type: 'verticalNod',
+            confidence: this.calculateConfidence(amplitude, frequency, oscillations),
+            speed,
+            oscillations,
+            amplitude: Math.round(amplitude),
+            frequency: Math.round(frequency * 10) / 10,
+            timestamp: window[window.length - 1].timestamp
+        };
+    }
+
+    /**
+     * Detect horizontal shake (left-right motion)
+     */
+    detectHorizontalShake() {
+        const window = this.poseHistory.getWindow(2000);
+        if (window.length < 15) return null;
+
+        const threshold = this.thresholds.horizontalShake;
+
+        // Extract yaw values (head rotation left/right)
+        const yawValues = window.map(p => p.yaw);
+
+        // Find peaks and troughs
+        const peaks = this.findPeaks(yawValues, threshold.minAmplitude);
+        const troughs = this.findTroughs(yawValues, threshold.minAmplitude);
+
+        const oscillations = Math.min(peaks.length, troughs.length);
+        if (oscillations < threshold.minOscillations) return null;
+
+        // Calculate frequency
+        const duration = (window[window.length - 1].timestamp - window[0].timestamp) / 1000;
+        const frequency = oscillations / duration;
+
+        if (frequency < threshold.minFrequency || frequency > threshold.maxFrequency) {
+            return null;
+        }
+
+        // Calculate amplitude
+        const amplitude = Math.max(...yawValues) - Math.min(...yawValues);
+        if (amplitude < threshold.minAmplitude || amplitude > threshold.maxAmplitude) {
+            return null;
+        }
+
+        let speed = 'normal';
+        if (frequency > 2.5) speed = 'quick';
+        else if (frequency < 1.0) speed = 'slow';
+
+        return {
+            type: 'horizontalShake',
+            confidence: this.calculateConfidence(amplitude, frequency, oscillations),
+            speed,
+            oscillations,
+            amplitude: Math.round(amplitude),
+            frequency: Math.round(frequency * 10) / 10,
+            timestamp: window[window.length - 1].timestamp
+        };
+    }
+
+    /**
+     * Detect head tilt to side
+     */
+    detectHeadTilt() {
+        const window = this.poseHistory.getWindow(1000);
+        if (window.length < 10) return null;
+
+        const threshold = this.thresholds.headTilt;
+
+        // Get recent roll values
+        const recentRolls = window.slice(-10).map(p => p.roll);
+        const avgRoll = recentRolls.reduce((a, b) => a + b, 0) / recentRolls.length;
+
+        // Check if sustained tilt
+        if (Math.abs(avgRoll) < threshold.minAngle) return null;
+
+        // Check if sustained (not just passing through)
+        const variance = this.calculateVariance(recentRolls);
+        if (variance > 20) return null; // Too much movement, not sustained
+
+        const direction = avgRoll > 0 ? 'right' : 'left';
+
+        return {
+            type: 'headTilt',
+            confidence: Math.min(0.95, Math.abs(avgRoll) / 30),
+            direction,
+            angle: Math.round(Math.abs(avgRoll)),
+            timestamp: window[window.length - 1].timestamp
+        };
+    }
+
+    /**
+     * Detect upward nod (single quick upward motion)
+     */
+    detectUpwardNod() {
+        const window = this.poseHistory.getWindow(800);
+        if (window.length < 8) return null;
+
+        const threshold = this.thresholds.upwardNod;
+
+        // Look for quick upward pitch movement
+        const pitchValues = window.map(p => p.pitch);
+        const pitchVelocities = window.map(p => p.velocity.pitch);
+
+        // Find rapid upward motion
+        const maxVelocity = Math.max(...pitchVelocities);
+        const minPitch = Math.min(...pitchValues);
+        const maxPitch = Math.max(...pitchValues);
+
+        const amplitude = maxPitch - minPitch;
+
+        // Must be quick and upward
+        if (amplitude < threshold.minAngle || maxVelocity < 30) {
+            return null;
+        }
+
+        // Must be single motion (not oscillating)
+        const peaks = this.findPeaks(pitchValues, threshold.minAngle);
+        if (peaks.length > 1) return null;
+
+        return {
+            type: 'upwardNod',
+            confidence: Math.min(0.9, amplitude / 20),
+            amplitude: Math.round(amplitude),
+            timestamp: window[window.length - 1].timestamp
+        };
+    }
+
+    /**
+     * Detect head wobble (South Asian gesture)
+     */
+    detectHeadWobble() {
+        const window = this.poseHistory.getWindow(1500);
+        if (window.length < 20) return null;
+
+        const threshold = this.thresholds.headWobble;
+
+        // Wobble is oscillating roll (side-to-side tilt)
+        const rollValues = window.map(p => p.roll);
+
+        // Count zero crossings (oscillations)
+        const zeroCrossings = this.countZeroCrossings(rollValues);
+
+        if (zeroCrossings < threshold.minOscillations * 2) return null;
+
+        // Check amplitude (moderate, not full shake)
+        const amplitude = Math.max(...rollValues) - Math.min(...rollValues);
+        if (amplitude < threshold.minAmplitude || amplitude > threshold.maxAmplitude) {
+            return null;
+        }
+
+        // Check smoothness (wobble should be smooth, not jerky)
+        const smoothness = this.calculateSmoothness(rollValues);
+        if (smoothness < threshold.smoothness) return null;
+
+        // Calculate speed to determine meaning
+        const duration = (window[window.length - 1].timestamp - window[0].timestamp) / 1000;
+        const frequency = zeroCrossings / (2 * duration);
+
+        const speed = frequency > 2 ? 'fast' : 'slow';
+
+        return {
+            type: 'headWobble',
+            confidence: smoothness,
+            speed,
+            oscillations: Math.floor(zeroCrossings / 2),
+            amplitude: Math.round(amplitude),
+            timestamp: window[window.length - 1].timestamp
+        };
+    }
+
+    /**
+     * Find peaks in signal (local maxima)
+     */
+    findPeaks(values, minAmplitude) {
+        const peaks = [];
+        for (let i = 1; i < values.length - 1; i++) {
+            if (values[i] > values[i - 1] && values[i] > values[i + 1]) {
+                if (values[i] > minAmplitude) {
+                    peaks.push(i);
+                }
+            }
+        }
+        return peaks;
+    }
+
+    /**
+     * Find troughs in signal (local minima)
+     */
+    findTroughs(values, minAmplitude) {
+        const troughs = [];
+        for (let i = 1; i < values.length - 1; i++) {
+            if (values[i] < values[i - 1] && values[i] < values[i + 1]) {
+                if (values[i] < -minAmplitude) {
+                    troughs.push(i);
+                }
+            }
+        }
+        return troughs;
+    }
+
+    /**
+     * Count zero crossings (sign changes)
+     */
+    countZeroCrossings(values) {
+        let crossings = 0;
+        for (let i = 1; i < values.length; i++) {
+            if ((values[i - 1] < 0 && values[i] >= 0) || (values[i - 1] >= 0 && values[i] < 0)) {
+                crossings++;
+            }
+        }
+        return crossings;
+    }
+
+    /**
+     * Calculate smoothness (inverse of jerkiness)
+     * Returns 0-1 where 1 is very smooth
+     */
+    calculateSmoothness(values) {
+        if (values.length < 3) return 0;
+
+        // Calculate second derivative (acceleration/jerk)
+        const accelerations = [];
+        for (let i = 1; i < values.length - 1; i++) {
+            const accel = values[i + 1] - 2 * values[i] + values[i - 1];
+            accelerations.push(Math.abs(accel));
+        }
+
+        // Average absolute acceleration
+        const avgAccel = accelerations.reduce((a, b) => a + b, 0) / accelerations.length;
+
+        // Convert to smoothness score (lower accel = higher smoothness)
+        return Math.max(0, Math.min(1, 1 - avgAccel / 10));
+    }
+
+    /**
+     * Calculate variance of values
+     */
+    calculateVariance(values) {
+        const mean = values.reduce((a, b) => a + b, 0) / values.length;
+        const squaredDiffs = values.map(v => Math.pow(v - mean, 2));
+        return squaredDiffs.reduce((a, b) => a + b, 0) / values.length;
+    }
+
+    /**
+     * Calculate confidence score
+     */
+    calculateConfidence(amplitude, frequency, oscillations) {
+        // Higher amplitude = higher confidence
+        let conf = Math.min(0.95, amplitude / 30);
+
+        // More oscillations = higher confidence
+        if (oscillations > 1) {
+            conf = Math.min(0.95, conf + 0.1);
+        }
+
+        // Frequency in optimal range = higher confidence
+        if (frequency >= 1.0 && frequency <= 2.5) {
+            conf = Math.min(0.95, conf + 0.05);
+        }
+
+        return Math.round(conf * 100) / 100;
+    }
+
+    /**
+     * Reset detector state
+     */
+    reset() {
+        this.poseHistory.clear();
+        this.lastGestureTime = 0;
+    }
+}
