@@ -8,6 +8,7 @@ const Subliminal = ({ isCameraOn: initialIsCameraOn = false, onCameraToggle, ana
     const {
         metrics,
         isCameraOn,
+        hasFace,
         toggleCamera,
         isCalibrating,
         setIsCalibrating,
@@ -62,6 +63,7 @@ const Subliminal = ({ isCameraOn: initialIsCameraOn = false, onCameraToggle, ana
             <SubliminalEye
                 metrics={metrics}
                 isCameraOn={isCameraOn}
+                hasFace={hasFace}
                 videoRef={videoRef}
                 isCalibrating={isCalibrating}
                 calibrationStep={calibrationStep}

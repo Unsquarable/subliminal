@@ -31,6 +31,8 @@ export const useSubliminal = ({
         emotionConfidence: 0
     });
 
+    const [hasFace, setHasFace] = useState(false);
+
     const [isCalibrating, setIsCalibrating] = useState(false);
     const [showGazePointer, setShowGazePointer] = useState(false);
     const [calibrationStep, setCalibrationStep] = useState(0);
@@ -51,7 +53,7 @@ export const useSubliminal = ({
     const videoRef = useRef(null);
     const lastFrameTimeRef = useRef(0);
     const lastFaceDetectedTimeRef = useRef(performance.now());
-    const isFocusedRef = useRef(true);
+    const isFocusedRef = useRef(true); // Window focus state
     const intendedCameraStateRef = useRef(isCameraOn); // Track user's intended state
 
     // Handle Camera Toggle
@@ -197,6 +199,7 @@ export const useSubliminal = ({
         if (result && result.faceLandmarks && result.faceLandmarks.length > 0) {
             // Face detected - update last detection time
             lastFaceDetectedTimeRef.current = startTimeMs;
+            setHasFace(true);
 
             let newMetrics = metrics;
             try {
@@ -248,6 +251,7 @@ export const useSubliminal = ({
             setMetrics(prev => ({ ...prev, ...metricsUpdate }));
         } else {
             // No result from detectFace
+            setHasFace(false);
             const timeSinceLastFace = startTimeMs - lastFaceDetectedTimeRef.current;
 
             // If no face detected for more than 1 second, set to "bored" emotion
@@ -339,6 +343,7 @@ export const useSubliminal = ({
     return {
         metrics,
         isCameraOn,
+        hasFace,
         toggleCamera,
         isCalibrating,
         setIsCalibrating,

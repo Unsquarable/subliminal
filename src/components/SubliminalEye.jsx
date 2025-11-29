@@ -4,6 +4,7 @@ import { DynamicEyeLogo } from './DynamicEyeLogo';
 export const SubliminalEye = ({
     metrics,
     isCameraOn,
+    hasFace,
     videoRef,
     isCalibrating,
     calibrationStep,
@@ -32,7 +33,7 @@ export const SubliminalEye = ({
                 title={isCameraOn ? "Click to turn camera off" : "Click to turn camera on"}
             >
                 <DynamicEyeLogo
-                    isFocused={true}
+                    isFocused={hasFace && isCameraOn}
                     isBlinking={metrics.isBlinking}
                     gazeX={metrics.gazeX}
                     gazeY={metrics.gazeY}
