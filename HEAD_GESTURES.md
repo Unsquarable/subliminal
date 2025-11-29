@@ -233,94 +233,373 @@ detectHeadWobble(poseHistory) {
 }
 ```
 
-### Component 3: Cultural Mapper (Observation-Based)
+### Component 3: Cultural Mapper
 
-**Purpose**: Translate raw gestures to semantic meanings based on **observed user behavior**, NOT appearance
+**Purpose**: Disambiguate gesture meanings when cultural context matters, using **behavioral observation** rather than assumptions about user identity.
 
-**Important**: This system does NOT use facial appearance, ethnicity, or any demographic data to determine cultural context. Instead, it:
+**Core Principle**: **NO cultural classification based on appearance.**  
+The system observes gesture patterns over time and applies interpretation only when necessary to resolve ambiguity.
 
-1. Starts with a neutral/western default
-2. Observes which gestures the user performs most frequently
-3. Detects ambiguous patterns (e.g., does nod consistently mean yes or no?)
-4. Adapts interpretation based on observed patterns
-
-**Observation-Based Learning**:
+#### Approach: Behavioral Pattern Learning
 
 ```javascript
 class CulturalMapper {
   constructor() {
-    this.context = 'neutral'; // Start neutral
-    this.gestureHistory = [];
-    this.ambiguityScores = {
+    // Start with NO assumptions - neutral state
+    this.observedPatterns = {
       verticalNod: { yesCount: 0, noCount: 0 },
-      horizontalShake: { yesCount: 0, noCount: 0 }
+      horizontalShake: { yesCount: 0, noCount: 0 },
+      upwardNod: { detectionCount: 0 },
+      headWobble: { detectionCount: 0 }
     };
+    
+    this.manualOverride = null; // User can set explicitly if desired
+    this.disambiguationMode = 'neutral'; // 'neutral', 'western', 'bulgarian', 'greek', 'southAsian'
   }
   
-  recordGesture(gesture, userFeedback = null) {
-    // Track gesture patterns over time
-    this.gestureHistory.push({
-      type: gesture.type,
-      timestamp: Date.now(),
-      feedback: userFeedback // Optional: explicit user correction
-    });
-    
-    // Analyze patterns after collecting enough data
-    if (this.gestureHistory.length >= 10) {
-      this.analyzePatterns();
-    }
-  }
-  
-  analyzePatterns() {
-    // Look for cultural patterns in gesture usage
-    // Example: If user consistently uses upward nod, might be Greek
-    // Example: If nod/shake seem inverted, might be Bulgarian
-    
-    const recentGestures = this.gestureHistory.slice(-20);
-    
-    // Check for Bulgarian pattern (inverted nod/shake)
-    // This would require additional context/feedback mechanism
-    // For now, we simply track frequency and let user override if needed
-  }
-  
+  /**
+   * Interpret a detected gesture.
+   * Returns multiple possible meanings if ambiguous.
+   */
   interpret(gesture) {
-    // Default interpretation based on current context
-    const defaultMeaning = this.getDefaultMeaning(gesture.type);
+    const rawType = gesture.type;
+    
+    // 1. If user has manually set cultural context, use it
+    if (this.manualOverride) {
+      return this.applyManualContext(gesture);
+    }
+    
+    // 2. If gesture is unambiguous, return single meaning
+    if (this.isUnambiguous(rawType)) {
+      return this.getUnambiguousMeaning(gesture);
+    }
+    
+    // 3. If gesture is ambiguous, use observed pattern to suggest most likely
+    return this.disambiguateFromObservation(gesture);
+  }
+  
+  /**
+   * Check if a gesture has consistent meaning across all cultures
+   */
+  isUnambiguous(gestureType) {
+    const unambiguousGestures = [
+      'headTilt',        // "I don't know" - universal
+      'headTurnAway',    // Disagreement - universal
+      'headBow',         // Respect - universal (depth varies but meaning same)
+    ];
+    
+    return unambiguousGestures.includes(gestureType);
+  }
+  
+  /**
+   * Get meaning for gestures that don't vary by culture
+   */
+  getUnambiguousMeaning(gesture) {
+    const universalMeanings = {
+      headTilt: 'uncertain',
+      headTurnAway: 'disagreement',
+      headBow: 'respect',
+      multipleQuickNods: 'strong_yes',
+      slowDeliberateNod: 'thoughtful_yes',
+    };
     
     return {
       ...gesture,
-      meaning: defaultMeaning,
-      culturalContext: this.context,
-      confidence: gesture.confidence
+      meaning: universalMeanings[gesture.type] || 'unknown',
+      confidence: gesture.confidence,
+      ambiguous: false
     };
   }
   
-  getDefaultMeaning(gestureType) {
-    // Neutral/Western defaults
-    const defaults = {
-      verticalNod: 'yes',
-      horizontalShake: 'no',
-      headTilt: 'unsure',
-      singleNod: 'acknowledgment'
+  /**
+   * For ambiguous gestures, provide most likely interpretation
+   * based on previously observed patterns.
+   */
+  disambiguateFromObservation(gesture) {
+    const type = gesture.type;
+    
+    // Case 1: Vertical Nod (yes in most cultures, no in Bulgarian/Albanian)
+    if (type === 'verticalNod') {
+      const patterns = this.observedPatterns.verticalNod;
+      
+      // If we've observed upward nods frequently, likely Greek/Turkish context
+      if (this.observedPatterns.upwardNod.detectionCount > 5) {
+        this.disambiguationMode = 'greek';
+      }
+      // If we've observed head wobbles, likely South Asian context
+      else if (this.observedPatterns.headWobble.detectionCount > 3) {
+        this.disambiguationMode = 'southAsian';
+      }
+      // Otherwise assume most common interpretation
+      else {
+        this.disambiguationMode = 'neutral';
+      }
+      
+      return {
+        ...gesture,
+        meaning: 'yes',  // Most common interpretation
+        alternativeMeaning: 'no', // In Bulgarian context
+        confidence: gesture.confidence * 0.9, // Slightly lower due to ambiguity
+        ambiguous: true,
+        suggestedContext: this.disambiguationMode,
+        note: 'Interpretation based on observed patterns. May vary by culture.'
+      };
+    }
+    
+    // Case 2: Horizontal Shake (no in most cultures, yes in Bulgarian)
+    if (type === 'horizontalShake') {
+      return {
+        ...gesture,
+        meaning: 'no',  // Most common interpretation
+        alternativeMeaning: 'yes', // In Bulgarian context
+        confidence: gesture.confidence * 0.9,
+        ambiguous: true,
+        note: 'Interpretation based on observed patterns. May vary by culture.'
+      };
+    }
+    
+    // Case 3: Upward Nod (greeting in West, no in Greece/Turkey)
+    if (type === 'upwardNod') {
+      // Track detection for context inference
+      this.observedPatterns.upwardNod.detectionCount++;
+      
+      return {
+        ...gesture,
+        meaning: 'greeting',  // Western interpretation
+        alternativeMeaning: 'no', // Greek/Turkish interpretation
+        confidence: gesture.confidence * 0.8,
+        ambiguous: true,
+        note: 'Could be casual greeting or "no" depending on cultural context.'
+      };
+    }
+    
+    // Case 4: Head Wobble (unique to South Asia)
+    if (type === 'headWobble') {
+      // Track detection - strong indicator of South Asian context
+      this.observedPatterns.headWobble.detectionCount++;
+      
+      if (this.observedPatterns.headWobble.detectionCount > 3) {
+        this.disambiguationMode = 'southAsian';
+      }
+      
+      // Speed-dependent meaning
+      const meaning = gesture.speed === 'fast' ? 'yes' : 'maybe';
+      
+      return {
+        ...gesture,
+        meaning,
+        confidence: gesture.confidence,
+        ambiguous: false, // Once wobble is detected, meaning is clear
+        note: 'South Asian head wobble detected. Speed indicates yes/maybe.'
+      };
+    }
+    
+    // Default: return as-is with low confidence
+    return {
+      ...gesture,
+      meaning: 'unknown',
+      confidence: 0.5,
+      ambiguous: true
+    };
+  }
+  
+  /**
+   * Apply user's manual cultural context setting
+   */
+  applyManualContext(gesture) {
+    const contextMappings = {
+      western: {
+        verticalNod: 'yes',
+        horizontalShake: 'no',
+        upwardNod: 'greeting',
+      },
+      bulgarian: {
+        verticalNod: 'no',      // INVERTED
+        horizontalShake: 'yes',  // INVERTED
+        upwardNod: 'greeting',
+      },
+      greek: {
+        verticalNod: 'yes',
+        horizontalShake: 'no',
+        upwardNod: 'no',         // Different meaning
+      },
+      southAsian: {
+        verticalNod: 'yes',
+        horizontalShake: 'no',
+        headWobble: gesture.speed === 'fast' ? 'yes' : 'maybe',
+      },
     };
     
-    return defaults[gestureType] || 'unknown';
+    const meaning = contextMappings[this.manualOverride]?.[gesture.type];
+    
+    return {
+      ...gesture,
+      meaning: meaning || 'unknown',
+      confidence: gesture.confidence,
+      ambiguous: false,
+      manualContext: this.manualOverride
+    };
   }
   
-  // Allow user to explicitly set cultural context if they prefer
-  setContext(context) {
-    this.context = context;
+  /**
+   * Allow user to explicitly set cultural context
+   */
+  setManualContext(context) {
+    this.manualOverride = context;
+  }
+  
+  /**
+   * Clear manual override and return to behavioral inference
+   */
+  clearManualContext() {
+    this.manualOverride = null;
+  }
+  
+  /**
+   * Get current inferred context based on observations
+   */
+  getInferredContext() {
+    return {
+      mode: this.disambiguationMode,
+      confidence: this.calculateContextConfidence(),
+      observations: {
+        upwardNods: this.observedPatterns.upwardNod.detectionCount,
+        wobbles: this.observedPatterns.headWobble.detectionCount,
+      }
+    };
+  }
+  
+  calculateContextConfidence() {
+    const wobbles = this.observedPatterns.headWobble.detectionCount;
+    const upwardNods = this.observedPatterns.upwardNod.detectionCount;
+    
+    // High wobble count = high confidence in South Asian context
+    if (wobbles > 5) return 0.9;
+    if (wobbles > 3) return 0.7;
+    
+    // High upward nod count = moderate confidence in Greek context
+    if (upwardNods > 5) return 0.6;
+    
+    // Otherwise low confidence
+    return 0.3;
   }
 }
 ```
 
-**Key Principle**: Culture detection is **ONLY** used when absolutely necessary to disambiguate gestures. The system:
+#### Key Design Decisions
 
-- Defaults to neutral/western interpretation
-- **Never** makes assumptions based on user appearance
-- Learns from observed gesture patterns over time
-- Allows explicit user override via settings
-- Only applies cultural mapping when gesture is genuinely ambiguous
+**1. No Appearance-Based Assumptions**
+
+- ❌ NEVER infer culture from facial features, skin tone, or appearance
+- ✅ ONLY use behavioral patterns (which gestures are used)
+
+**2. Ambiguity Transparency**
+
+- Return `ambiguous: true` flag when interpretation uncertain
+- Provide `alternativeMeaning` for user awareness
+- Include `note` explaining the ambiguity
+
+**3. Behavioral Learning**
+
+- Track frequency of culture-specific gestures (wobble, upward nod)
+- Infer most likely context from usage patterns
+- Example: Frequent wobbles → likely South Asian context
+
+**4. User Control**
+
+- Always allow manual override
+- Clear display of current interpretation mode
+- Easy to switch or reset
+
+**5. Minimal Classification**
+
+- Only classify when necessary for disambiguation
+- Most gestures are universal (tilt, turn away, bow)
+- Only 4 gestures need cultural context:
+  - Vertical nod (yes vs no)
+  - Horizontal shake (no vs yes)
+  - Upward nod (greeting vs no)
+  - Head wobble (South Asian specific)
+
+#### Privacy & Ethics
+
+**Privacy Principles**:
+
+- No user profiling or demographic inference
+- No data sent to external servers
+- All processing happens locally
+- Observable behavior only, never identity attributes
+
+**Ethical Design**:
+
+- Transparent about ambiguity
+- User maintains control
+- Defaults to most common interpretation
+- Cultural notes provided for education
+
+**Anti-Patterns to Avoid**:
+
+- ❌ Facial feature analysis for ethnicity
+- ❌ Geographic IP-based assumptions
+- ❌ Language-based cultural guessing
+- ❌ Storing "user culture" as persistent profile
+
+#### Examples
+
+**Example 1: Western User**
+
+```javascript
+// User nods vertically
+gesture: { type: 'verticalNod', confidence: 0.95 }
+
+// No wobbles or upward nods observed
+mapper.interpret(gesture)
+→ { 
+  meaning: 'yes', 
+  confidence: 0.86,  // Slightly reduced for ambiguity
+  ambiguous: true,
+  alternativeMeaning: 'no',
+  note: 'Interpretation based on observed patterns. May vary by culture.'
+}
+```
+
+**Example 2: South Asian User**
+
+```javascript
+// User wobbles head 4 times over session
+observedPatterns.headWobble.detectionCount = 4
+
+// Then user nods vertically
+gesture: { type: 'verticalNod', confidence: 0.95 }
+
+mapper.interpret(gesture)
+→ { 
+  meaning: 'yes',
+  confidence: 0.86,
+  suggestedContext: 'southAsian',  // Inferred from wobbles
+  note: 'Interpretation based on observed patterns.'
+}
+```
+
+**Example 3: Bulgarian User with Manual Override**
+
+```javascript
+// User sets context explicitly
+mapper.setManualContext('bulgarian');
+
+// User nods vertically
+gesture: { type: 'verticalNod', confidence: 0.95 }
+
+mapper.interpret(gesture)
+→ { 
+  meaning: 'no',  // Bulgarian interpretation
+  confidence: 0.95,  // Full confidence (manual override)
+  ambiguous: false,
+  manualContext: 'bulgarian'
+}
+```
+
+---
 
 ### Component 4: Eye Animator (Dynamic Eye Response)
 
