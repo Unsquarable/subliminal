@@ -1,29 +1,29 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: immersion-app
+  name: subliminal-eye
   labels:
-    app: immersion-app
+    app: subliminal-eye
 spec:
   replicas: 2
   selector:
     matchLabels:
-      app: immersion-app
+      app: subliminal-eye
   template:
     metadata:
       labels:
-        app: immersion-app
+        app: subliminal-eye
     spec:
       containers:
-      - name: immersion-app
-        image: immersion-app:latest
-        imagePullPolicy: IfNotPresent
-        ports:
-        - containerPort: 80
-        resources:
-          requests:
-            memory: "128Mi"
-            cpu: "100m"
-          limits:
-            memory: "256Mi"
-            cpu: "500m"
+        - name: subliminal-eye
+          image: subliminal-eye:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 80
+          resources:
+            requests:
+              memory: "128Mi"
+              cpu: "100m"
+            limits:
+              memory: "256Mi"
+              cpu: "500m"

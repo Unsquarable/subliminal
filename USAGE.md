@@ -1,22 +1,13 @@
-# Subliminal Eye Library
+# Subliminal Eye - Usage Guide
 
-A React library for non-verbal communication through dynamic eye visualization and biometric metrics.
+The `subliminal-eye` module provides a flexible way to integrate gaze tracking and an emotive eye avatar into your React applications. You can use the all-in-one component or compose the individual parts for a custom layout.
 
-## Installation
+## 1. All-in-One Usage (Default)
 
-```bash
-npm install subliminal-eye
-# or
-yarn add subliminal-eye
-```
-
-## Usage
-
-### Basic Component
-
-The `Subliminal` component provides a full-screen eye visualization with built-in camera handling and metrics processing.
+The easiest way to use the library is with the `Subliminal` component. This includes the eye, the camera logic, and the control menus in a default layout.
 
 ```jsx
+import React, { useState } from 'react';
 import { Subliminal } from 'subliminal-eye';
 
 function App() {
@@ -24,56 +15,111 @@ function App() {
 
   return (
     <div style={{ width: '100vw', height: '100vh' }}>
-      <Subliminal 
-        isCameraOn={isCameraOn} 
+      <Subliminal
+        isCameraOn={isCameraOn}
         onCameraToggle={() => setIsCameraOn(!isCameraOn)}
-        analysisFrequency={30} // Frames per second (default: 30)
       />
     </div>
   );
 }
 ```
 
-### Using Metrics Hook
+> **Note**: The camera defaults to **ON** and the state is persisted to `localStorage`. You can click on the eye itself to toggle the camera on/off. When you switch windows or tabs, the camera pauses, but automatically resumes when you return (if it was previously on).
 
-You can access the raw metrics (attention, emotion, blink rate, etc.) using the `useSubliminal` hook. Note that `metricsEngine` must be running (usually via the `Subliminal` component or manually initialized).
+## 2. Modular Usage (Custom Layout)
+
+For more control over the layout and styling, you can use the `useSubliminal` hook and the individual components (`SubliminalEye`, `ControlMenu`, `EmotionDebugMenu`).
+
+This allows you to place the eye in one part of your app and the controls in another, or build your own custom controls.
 
 ```jsx
-import { useSubliminal } from 'subliminal-eye';
+import React from 'react';
+import { 
+  useSubliminal, 
+  SubliminalEye, 
+  ControlMenu, 
+  EmotionDebugMenu 
+} from 'subliminal-eye';
 
-function MetricsDisplay() {
-  const metrics = useSubliminal();
+function CustomLayoutApp() {
+  // 1. Initialize the hook
+  const {
+    metrics,
+    isCameraOn,
+    toggleCamera,
+    isCalibrating,
+    setIsCalibrating,
+    calibrationStep,
+    handleCalibrationClick,
+    resetCalibration,
+    showGazePointer,
+    setShowGazePointer,
+    videoRef,
+    setManualEmotion,
+    CALIBRATION_DOTS
+  } = useSubliminal({
+    initialIsCameraOn: false,
+    analysisFrequency: 30
+  });
 
   return (
-    <div>
-      <h3>Metrics</h3>
-      <p>Attention: {metrics.attentionScore.toFixed(0)}%</p>
-      <p>Emotion: {metrics.currentEmotion} ({metrics.emotionConfidence.toFixed(2)})</p>
-      <p>Blink Rate: {metrics.blinkRatePerMin} bpm</p>
+    <div className="my-custom-layout">
+      
+      {/* 2. The Eye Component - Place it anywhere */}
+      <div className="eye-container" style={{ width: '500px', height: '500px' }}>
+        <SubliminalEye
+          metrics={metrics}
+          isCameraOn={isCameraOn}
+          videoRef={videoRef}
+          isCalibrating={isCalibrating}
+          calibrationStep={calibrationStep}
+          handleCalibrationClick={handleCalibrationClick}
+          CALIBRATION_DOTS={CALIBRATION_DOTS}
+          showGazePointer={showGazePointer}
+          setIsCalibrating={setIsCalibrating}
+          toggleCamera={toggleCamera} // Make the eye clickable
+          scale={2} // Optional: Adjust scale
+        />
+      </div>
+
+      {/* 3. The Controls - Can be placed in a sidebar, header, etc. */}
+      <div className="sidebar">
+        <h3>Controls</h3>
+        <ControlMenu
+          isCameraOn={isCameraOn}
+          toggleCamera={toggleCamera}
+          showGazePointer={showGazePointer}
+          setShowGazePointer={setShowGazePointer}
+          setIsCalibrating={setIsCalibrating}
+          resetCalibration={resetCalibration}
+        />
+        
+        <h3>Debug Emotions</h3>
+        <EmotionDebugMenu setManualEmotion={setManualEmotion} />
+      </div>
+
     </div>
   );
 }
 ```
 
-### Custom Visualization
+## 3. Building Custom Controls
 
-If you want to build your own visualization using the metrics, you can use `DynamicEyeLogo` directly.
+You don't have to use the provided `ControlMenu`. You can build your own UI using the values and functions returned by `useSubliminal`.
 
 ```jsx
-import { DynamicEyeLogo, useSubliminal } from 'subliminal-eye';
+const { isCameraOn, toggleCamera, metrics } = useSubliminal();
 
-function CustomEye() {
-  const metrics = useSubliminal();
-
-  return (
-    <DynamicEyeLogo
-      isFocused={metrics.focusState === 'Focused'}
-      isBlinking={metrics.isBlinking}
-      gazeX={metrics.gazeX}
-      gazeY={metrics.gazeY}
-      currentEmotion={metrics.currentEmotion}
-      // ... other props
-    />
-  );
-}
+return (
+  <div>
+    <button onClick={toggleCamera}>
+      {isCameraOn ? 'Stop Tracking' : 'Start Tracking'}
+    </button>
+    
+    <div>
+      <p>Attention: {metrics.attentionScore}</p>
+      <p>Emotion: {metrics.currentEmotion}</p>
+    </div>
+  </div>
+);
 ```

@@ -7,6 +7,7 @@ A React library for non-verbal communication through dynamic eye visualization a
 - **Dynamic Eye Visualization**: A responsive, animated eye that reacts to user metrics.
 - **Biometric Metrics**: Tracks attention, emotion, blink rate, and gaze direction using MediaPipe.
 - **React Hook**: `useSubliminal` hook for easy access to real-time metrics.
+- **Modular Components**: Use the `SubliminalEye` and controls separately for custom layouts.
 - **Event Driven**: Subscribe to metric updates via an event emitter.
 
 ## Installation
