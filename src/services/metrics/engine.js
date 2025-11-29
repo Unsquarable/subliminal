@@ -789,6 +789,26 @@ class MetricsEngine {
         try {
             // Extract head pose (pitch, yaw, roll)
             const pose = this.headPoseTracker.extractPose(landmarks);
+
+            // Debug: Log pose every 2 seconds to see if tracking works
+            if (!this._lastPoseLog || timestamp - this._lastPoseLog > 2000) {
+                this._lastPoseLog = timestamp;
+                if (pose) {
+                    console.log('📍 [Head Pose]', {
+                        pitch: pose.pitch.toFixed(1) + '°',
+                        yaw: pose.yaw.toFixed(1) + '°',
+                        roll: pose.roll.toFixed(1) + '°',
+                        velocity: {
+                            pitch: pose.velocity.pitch.toFixed(1),
+                            yaw: pose.velocity.yaw.toFixed(1),
+                            roll: pose.velocity.roll.toFixed(1)
+                        }
+                    });
+                } else {
+                    console.warn('⚠️ [Head Pose] Failed to extract pose from landmarks');
+                }
+            }
+
             if (!pose) return;
 
             // Detect gesture patterns

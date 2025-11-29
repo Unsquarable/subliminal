@@ -112,6 +112,23 @@ export class GestureDetector {
      */
     detectVerticalNod() {
         const window = this.poseHistory.getWindow(2000); // Last 2 seconds
+
+        // Debug logging every 3 seconds
+        const now = performance.now();
+        if (!this._lastNodDebug || now - this._lastNodDebug > 3000) {
+            this._lastNodDebug = now;
+            console.log('🔍 [Nod Detection]', {
+                bufferSize: this.poseHistory.size(),
+                windowSize: window.length,
+                needsAtLeast: 15,
+                pitchRange: window.length > 0 ? {
+                    min: Math.min(...window.map(p => p.pitch)).toFixed(1),
+                    max: Math.max(...window.map(p => p.pitch)).toFixed(1),
+                    amplitude: (Math.max(...window.map(p => p.pitch)) - Math.min(...window.map(p => p.pitch))).toFixed(1)
+                } : 'N/A'
+            });
+        }
+
         if (window.length < 15) return null;
 
         const threshold = this.thresholds.verticalNod;

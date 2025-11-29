@@ -25,7 +25,16 @@ export class HeadPoseTracker {
      * @returns {Object} { pitch, yaw, roll, timestamp, velocity }
      */
     extractPose(faceLandmarks) {
-        if (!faceLandmarks || faceLandmarks.length < 478) {
+        // Check if we have landmarks
+        if (!faceLandmarks || !Array.isArray(faceLandmarks)) {
+            console.warn('[HeadPoseTracker] Invalid faceLandmarks:', typeof faceLandmarks);
+            return null;
+        }
+
+        // We need at least the basic facial landmarks
+        // MediaPipe provides 478 face mesh landmarks
+        if (faceLandmarks.length < 200) {
+            console.warn('[HeadPoseTracker] Insufficient landmarks:', faceLandmarks.length);
             return null;
         }
 
@@ -39,6 +48,12 @@ export class HeadPoseTracker {
         const rightEar = faceLandmarks[454];     // Right ear (user's right)
         const leftEye = faceLandmarks[33];       // Left eye outer corner
         const rightEye = faceLandmarks[263];     // Right eye outer corner
+
+        // Verify we have these critical landmarks
+        if (!noseTip || !forehead || !chin || !leftEye || !rightEye) {
+            console.warn('[HeadPoseTracker] Missing critical landmarks');
+            return null;
+        }
 
         // Calculate pitch (up/down nod)
         const pitch = this.calculatePitch(noseTip, forehead, chin);
