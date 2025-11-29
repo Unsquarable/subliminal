@@ -63,6 +63,21 @@ class MetricsEngine {
         this.pupilDetector.initialize().catch(err => {
             console.error('[MetricsEngine] Failed to initialize pupil detector:', err);
         });
+
+        this.listeners = new Set();
+    }
+
+    on(callback) {
+        this.listeners.add(callback);
+        return () => this.listeners.delete(callback);
+    }
+
+    off(callback) {
+        this.listeners.delete(callback);
+    }
+
+    emit(data) {
+        this.listeners.forEach(callback => callback(data));
     }
 
     process(result, timestamp, canvasCtx, videoElement = null) {
@@ -159,7 +174,7 @@ class MetricsEngine {
         // 10. Detect Emotion
         this.detectEmotion(blendshapes, timestamp);
 
-        return {
+        const metrics = {
             ...this.state,
             hasFace: true,
             // Pupil metrics
@@ -171,6 +186,9 @@ class MetricsEngine {
                 blinkScore: avgBlink
             }
         };
+
+        this.emit(metrics);
+        return metrics;
     }
 
     estimatePupilDilation(landmarks, blendshapes) {
