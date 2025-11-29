@@ -1,11 +1,10 @@
 import React, { useEffect, useState, useRef } from 'react';
-import { useOutletContext } from 'react-router-dom';
 import { createFaceLandmarker, detectFace } from '../services/vision/faceLandmarker';
 import { metricsEngine } from '../services/metrics/engine';
 import { DynamicEyeLogo } from '../components/DynamicEyeLogo';
 
 
-const Subliminal = () => {
+const Subliminal = ({ isCameraOn = false, onCameraToggle = () => { }, analysisFrequency = 30 }) => {
     const [metrics, setMetrics] = useState({
         attentionScore: 0,
         tirednessScore: 0,
@@ -42,7 +41,6 @@ const Subliminal = () => {
     const videoRef = useRef(null);
     const lastFrameTimeRef = useRef(0);
     const lastFaceDetectedTimeRef = useRef(performance.now());
-    const { isCameraOn, toggleCamera } = useOutletContext();
 
 
     // Load calibration on mount
@@ -87,18 +85,6 @@ const Subliminal = () => {
         window.addEventListener('resize', handleResize);
         return () => window.removeEventListener('resize', handleResize);
     }, []);
-
-    // Initialize OpenCV on mount
-    // Initialize OpenCV on mount
-    // useEffect(() => {
-    //     loadOpenCV()
-    //         .then(() => {
-    //             console.log('[PupilDetector] OpenCV.js initialized successfully');
-    //         })
-    //         .catch((error) => {
-    //             console.error('[PupilDetector] Failed to initialize OpenCV.js:', error);
-    //         });
-    // }, []);
 
     // Webcam and Vision Setup
     useEffect(() => {
@@ -155,9 +141,10 @@ const Subliminal = () => {
         }
 
         const startTimeMs = performance.now();
+        const frameInterval = 1000 / analysisFrequency;
 
-        // Throttle to 30fps
-        if (startTimeMs - lastFrameTimeRef.current < 33) {
+        // Throttle to target frequency
+        if (startTimeMs - lastFrameTimeRef.current < frameInterval) {
             requestRef.current = requestAnimationFrame(predictWebcam);
             return;
         }
@@ -453,7 +440,7 @@ const Subliminal = () => {
                 >
                     {/* Camera Toggle */}
                     <button
-                        onClick={toggleCamera}
+                        onClick={onCameraToggle}
                         className="p-3 rounded-xl hover:bg-[var(--bg-tertiary)] text-[var(--text-primary)] transition-all active:scale-95 flex items-center justify-center"
                         title={isCameraOn ? "Turn Camera Off" : "Turn Camera On"}
                     >
