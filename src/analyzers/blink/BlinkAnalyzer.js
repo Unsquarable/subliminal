@@ -124,6 +124,64 @@ export class BlinkAnalyzer extends Analyzer {
     }
 
     /**
+     * Manually trigger a blink event (for testing/debugging)
+     * @param {number} [duration=150] - Blink duration in milliseconds
+     */
+    triggerBlink(duration = 150) {
+        const timestamp = Date.now();
+        
+        // Emit blink start state
+        this.emitEvent({
+            type: 'blink_state',
+            timestamp,
+            data: {
+                isBlinking: true,
+                blinkScore: 1.0,
+                eyelidOpenness: 0.0,
+                blinkRatePerMin: this.getBlinkRate(),
+                blinkCount: this.blinkCount
+            },
+            confidence: 1.0,
+            priority: this.defaultPriority
+        });
+
+        // After duration, emit blink end
+        setTimeout(() => {
+            const endTimestamp = Date.now();
+            this.blinkCount++;
+            this.lastBlinkTime = endTimestamp;
+            this.blinks.push({ timestamp: endTimestamp, duration });
+
+            // Emit blink completed event
+            this.emitEvent({
+                type: 'blink',
+                timestamp: endTimestamp,
+                data: {
+                    duration,
+                    blinkCount: this.blinkCount
+                },
+                confidence: 1.0,
+                priority: this.defaultPriority
+            });
+
+            // Emit blink end state
+            this.emitEvent({
+                type: 'blink_state',
+                timestamp: endTimestamp,
+                data: {
+                    isBlinking: false,
+                    blinkScore: 0.0,
+                    eyelidOpenness: this.eyelidOpenness,
+                    blinkRatePerMin: this.getBlinkRate(),
+                    blinkCount: this.blinkCount
+                },
+                confidence: 1.0,
+                priority: this.defaultPriority
+            });
+        }, duration);
+    }
+
+    /**
      * Reset analyzer state
      */
     reset() {

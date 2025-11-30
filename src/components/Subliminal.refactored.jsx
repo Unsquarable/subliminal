@@ -83,6 +83,7 @@ const SubliminalRefactored = ({ isCameraOn: initialIsCameraOn = false, onCameraT
                     setManualEmotion={setManualEmotion}
                     layersEnabled={layersEnabled}
                     onLayerToggle={handleLayerToggle}
+                    analyzerManager={analyzerManager}
                 />
             )}
 
