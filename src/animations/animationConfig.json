@@ -109,11 +109,74 @@
       "parameters": {
         "blendMode": "multiply"
       }
+    },
+    "meaning": {
+      "yes": {
+        "priority": 60,
+        "minConfidence": 0.7,
+        "duration": 400,
+        "parameters": {
+          "meaningAction": "blink",
+          "blinkCount": 1,
+          "blinkDuration": 400,
+          "blinkIntensity": 0.8,
+          "blendMode": "override"
+        }
+      },
+      "no": {
+        "priority": 60,
+        "minConfidence": 0.7,
+        "duration": 400,
+        "parameters": {
+          "meaningAction": "doubleBlink",
+          "blinkCount": 2,
+          "blinkInterval": 200,
+          "blinkDuration": 200,
+          "blinkIntensity": 0.7,
+          "blendMode": "override"
+        }
+      },
+      "uncertain": {
+        "priority": 60,
+        "minConfidence": 0.7,
+        "duration": 500,
+        "parameters": {
+          "meaningAction": "eyeRoll",
+          "pupilOffsetX": 0.2,
+          "pupilOffsetY": 0.1,
+          "blendMode": "lerp"
+        }
+      },
+      "greeting": {
+        "priority": 60,
+        "minConfidence": 0.7,
+        "duration": 200,
+        "parameters": {
+          "meaningAction": "quickBlink",
+          "blinkCount": 1,
+          "blinkDuration": 200,
+          "blinkIntensity": 0.5,
+          "blendMode": "override"
+        }
+      },
+      "respect": {
+        "priority": 60,
+        "minConfidence": 0.7,
+        "duration": 1200,
+        "parameters": {
+          "meaningAction": "slowBlink",
+          "blinkCount": 1,
+          "blinkDuration": 1200,
+          "blinkIntensity": 0.9,
+          "pupilOffsetY": 0.2,
+          "blendMode": "override"
+        }
+      }
     }
   },
   "blending": {
     "defaultMode": "lerp",
-    "priorityRules": ["blink", "emotion", "pupil", "gaze", "breathing"],
+    "priorityRules": ["blink", "meaning", "emotion", "pupil", "gaze", "breathing"],
     "blendFactors": {
       "lerp": 0.3,
       "add": 0.1,

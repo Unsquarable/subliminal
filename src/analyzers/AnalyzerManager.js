@@ -4,6 +4,7 @@ import { GazeAnalyzer } from './gaze/GazeAnalyzer.js';
 import { PupilAnalyzer } from './pupil/PupilAnalyzer.js';
 import { BreathingAnalyzer } from './breathing/BreathingAnalyzer.js';
 import { AttentionAnalyzer } from './attention/AttentionAnalyzer.js';
+import { HeadGestureAnalyzer } from './gesture/HeadGestureAnalyzer.js';
 
 /**
  * Analyzer Manager
@@ -27,6 +28,7 @@ export class AnalyzerManager {
         const pupilAnalyzer = new PupilAnalyzer(this.options.pupil);
         const breathingAnalyzer = new BreathingAnalyzer(this.options.breathing);
         const attentionAnalyzer = new AttentionAnalyzer(this.options.attention);
+        const gestureAnalyzer = new HeadGestureAnalyzer(this.options.gesture);
 
         // Register analyzers
         this.registerAnalyzer(emotionAnalyzer);
@@ -35,6 +37,7 @@ export class AnalyzerManager {
         this.registerAnalyzer(pupilAnalyzer);
         this.registerAnalyzer(breathingAnalyzer);
         this.registerAnalyzer(attentionAnalyzer);
+        this.registerAnalyzer(gestureAnalyzer);
 
         console.log('[AnalyzerManager] Initialized all analyzers');
     }

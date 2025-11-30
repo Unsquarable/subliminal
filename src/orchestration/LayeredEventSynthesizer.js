@@ -162,13 +162,45 @@ export class LayeredEventSynthesizer {
 
     /**
      * Layer 3: Meaning
-     * Future implementation - yes, no, I don't understand
+     * Head gesture meanings (yes, no, uncertain, greeting, respect)
      */
     getMeaningLayer(eventsByType, timestamp) {
-        return {
-            meaning: null, // 'yes', 'no', 'dont_understand'
-            active: false
+        const layer = {
+            meaning: null, // 'yes', 'no', 'uncertain', 'greeting', 'respect', null
+            gestureType: null, // Original gesture type
+            confidence: 0,
+            active: false,
+            ambiguous: false,
+            alternativeMeaning: null,
+            culturalContext: 'neutral',
+            speed: 'normal'
         };
+
+        const meaningEvents = eventsByType.get('meaning') || [];
+        if (meaningEvents.length === 0) {
+            return layer;
+        }
+
+        // Get most recent meaning event
+        const latestMeaning = meaningEvents[meaningEvents.length - 1];
+        const meaningData = latestMeaning.data;
+        
+        if (!meaningData) {
+            return layer;
+        }
+
+        layer.meaning = meaningData.meaning;
+        layer.gestureType = meaningData.gestureType;
+        layer.confidence = meaningData.confidence || 0;
+        layer.ambiguous = meaningData.ambiguous || false;
+        layer.alternativeMeaning = meaningData.alternativeMeaning;
+        layer.culturalContext = meaningData.culturalContext || 'neutral';
+        layer.speed = meaningData.speed || 'normal';
+
+        // Only activate if confidence is high enough and meaning is not null
+        layer.active = layer.confidence >= 0.7 && layer.meaning !== null;
+
+        return layer;
     }
 
     /**
@@ -265,9 +297,15 @@ export class LayeredEventSynthesizer {
             emotionActive: emotions.active,
             emotionDuration: emotions.duration,
             
-            // Meaning (future)
+            // Meaning (Layer 3 - head gesture meanings)
             meaning: meaning.meaning,
             meaningActive: meaning.active,
+            meaningGestureType: meaning.gestureType,
+            meaningConfidence: meaning.confidence,
+            meaningAmbiguous: meaning.ambiguous,
+            meaningAlternativeMeaning: meaning.alternativeMeaning,
+            meaningCulturalContext: meaning.culturalContext,
+            meaningSpeed: meaning.speed,
             
             // Derived values
             upperEyelid: 0.65,

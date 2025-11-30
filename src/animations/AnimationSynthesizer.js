@@ -69,6 +69,24 @@ export class AnimationSynthesizer {
             }
         }
 
+        // Check for meaning (Layer 3 - head gesture meanings)
+        // Meaning animations are temporary and high priority
+        if (parameters.meaningActive && parameters.meaning) {
+            const meaningAnim = this.config.animations.meaning?.[parameters.meaning];
+            if (meaningAnim) {
+                // Check if meaning meets activation criteria
+                const meetsConfidence = parameters.meaningConfidence >= (meaningAnim.minConfidence || 0);
+                
+                if (meetsConfidence) {
+                    animationsToApply.push({
+                        id: `meaning:${parameters.meaning}`,
+                        definition: meaningAnim,
+                        priority: meaningAnim.priority || 60
+                    });
+                }
+            }
+        }
+
         // Check for emotion
         if (parameters.emotionActive && parameters.emotion) {
             const emotionAnim = this.config.animations.emotions?.[parameters.emotion];
@@ -195,6 +213,12 @@ export class AnimationSynthesizer {
         // Check direct animations
         if (this.config.animations[animationId]) {
             return this.config.animations[animationId];
+        }
+
+        // Check meaning animations
+        if (animationId.startsWith('meaning:')) {
+            const meaning = animationId.split(':')[1];
+            return this.config.animations.meaning?.[meaning] || null;
         }
 
         // Check emotion animations

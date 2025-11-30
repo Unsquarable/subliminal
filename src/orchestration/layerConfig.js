@@ -16,8 +16,8 @@ export const layerConfig = {
     },
     layer3: {
         name: 'Meaning',
-        description: 'Semantic understanding (future)',
-        eventTypes: [] // Future: meaning events
+        description: 'Head gesture meanings (yes, no, uncertain)',
+        eventTypes: ['meaning']
     },
     layer4: {
         name: 'States',
