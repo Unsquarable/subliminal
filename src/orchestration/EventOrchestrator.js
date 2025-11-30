@@ -1,4 +1,4 @@
-import { Subject, merge, bufferTime } from 'rxjs';
+import { Subject, merge, bufferTime, filter } from 'rxjs';
 // Note: JSDoc types are used instead of TypeScript type imports
 
 /**
@@ -26,6 +26,58 @@ export class EventOrchestrator {
 
         // Context (video element, canvas, etc.)
         this.context = null;
+
+        // Layer filtering - map event types to layers
+        this.layerEventMap = {
+            layer0: ['blink', 'blink_state', 'gaze', 'pupil_dilation', 'breathing'],
+            layer1: ['emotion'],
+            layer3: [], // Future: meaning events
+            layer4: ['blink', 'blink_state'] // States include blinking
+        };
+
+        // Layer enablement state
+        this.layersEnabled = {
+            layer0: true,
+            layer1: true,
+            layer3: true,
+            layer4: true
+        };
+
+        // Filtered stream (filters events based on layer enablement)
+        this.filteredStream = new Subject();
+        this.filteringSubscription = null;
+    }
+
+    /**
+     * Check if an event should be allowed based on layer enablement
+     * @param {Object} event
+     * @returns {boolean}
+     */
+    shouldAllowEvent(event) {
+        const eventType = event.type;
+        
+        // Check which layers this event type belongs to
+        for (const [layerId, eventTypes] of Object.entries(this.layerEventMap)) {
+            if (eventTypes.includes(eventType)) {
+                // If layer is disabled, filter out this event
+                if (!this.layersEnabled[layerId]) {
+                    return false;
+                }
+            }
+        }
+        
+        // Allow event if it doesn't belong to any layer or all relevant layers are enabled
+        return true;
+    }
+
+    /**
+     * Set layer enablement (filters events from RxJS streams)
+     * @param {string} layerId - 'layer0', 'layer1', 'layer3', 'layer4'
+     * @param {boolean} enabled
+     */
+    setLayerEnabled(layerId, enabled) {
+        this.layersEnabled[layerId] = enabled;
+        console.log(`[EventOrchestrator] Layer ${layerId} ${enabled ? 'enabled' : 'disabled'}`);
     }
 
     /**
@@ -85,8 +137,18 @@ export class EventOrchestrator {
      * Buffers events in time windows and emits synthesized events
      */
     start() {
-        // Buffer events in time windows
-        const bufferedStream = this.combinedStream.pipe(
+        // Set up filtering subscription (if not already set up)
+        if (!this.filteringSubscription) {
+            this.filteringSubscription = this.combinedStream.subscribe(event => {
+                if (this.shouldAllowEvent(event)) {
+                    this.filteredStream.next(event);
+                }
+            });
+            this.subscriptions.push(this.filteringSubscription);
+        }
+
+        // Buffer filtered events in time windows
+        const bufferedStream = this.filteredStream.pipe(
             bufferTime(this.config.timeWindow)
         );
 

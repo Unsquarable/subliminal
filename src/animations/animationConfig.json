@@ -62,7 +62,7 @@
           "blendMode": "lerp"
         }
       },
-      "bored": {
+      "disengaged": {
         "priority": 50,
         "minConfidence": 1.0,
         "minDuration": 1000,

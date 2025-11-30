@@ -42,7 +42,7 @@ export const DynamicEyeLogo = ({
         surprised: { upper: 1.0, lower: 0.15 }, // Maximum wide (shocked)
         thinking: { upper: 0.5, lower: 0.5, pupilScale: 1.4 },  // Enlarged pupils (cognitive load)
         focused: { upper: 0.5, lower: 0.5, pupilScale: 0.6 },   // Shrunken pupils (intense focus)
-        bored: { upper: 0.35, lower: 0.5, pupilScale: 1.0 }     // Half-closed, disengaged
+        disengaged: { upper: 0.35, lower: 0.5, pupilScale: 1.0 }     // Half-closed, disengaged
     };
 
     // Calculate effective eyelid positions and pupil scale
@@ -153,12 +153,12 @@ export const DynamicEyeLogo = ({
     currentHeightRef.current += (targetHeight - currentHeightRef.current) * lerpFactor;
     const finalEyeHeight = currentHeightRef.current;
 
-    // Wandering gaze for bored state
+    // Wandering gaze for disengaged state
     const [wanderTarget, setWanderTarget] = React.useState({ x: 0.5, y: 0.5 });
     const wanderTimerRef = React.useRef(null);
 
     React.useEffect(() => {
-        if (currentEmotion === 'bored' && emotionActive) {
+        if (currentEmotion === 'disengaged' && emotionActive) {
             // Start wandering - create new random target every 2 seconds
             const wander = () => {
                 setWanderTarget({
@@ -178,7 +178,7 @@ export const DynamicEyeLogo = ({
                 }
             };
         } else {
-            // Clear wandering when not bored
+            // Clear wandering when not disengaged
             if (wanderTimerRef.current) {
                 clearInterval(wanderTimerRef.current);
             }
@@ -186,9 +186,9 @@ export const DynamicEyeLogo = ({
     }, [currentEmotion, emotionActive]);
 
     // Calculate pupil position based on gaze or wandering
-    const isBored = currentEmotion === 'bored' && emotionActive;
-    const effectiveGazeX = isBored ? wanderTarget.x : gazeX;
-    const effectiveGazeY = isBored ? wanderTarget.y : gazeY;
+    const isDisengaged = currentEmotion === 'disengaged' && emotionActive;
+    const effectiveGazeX = isDisengaged ? wanderTarget.x : gazeX;
+    const effectiveGazeY = isDisengaged ? wanderTarget.y : gazeY;
 
     // gazeX and gazeY are normalized (0-1) coordinates
     // Invert X for proper mirroring (when you look right, eye looks right)

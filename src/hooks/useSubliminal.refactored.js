@@ -302,14 +302,14 @@ export const useSubliminalRefactored = ({
                 }
             }
         } else {
-            // No face detected - set to "bored" emotion after 1 second
+            // No face detected - set to "disengaged" state after 1 second
             const timeSinceLastFace = startTimeMs - lastFaceDetectedTimeRef.current;
             if (timeSinceLastFace > 1000 && manualEmotionRef.current === null) {
                 setAnimationState(prev => ({
                     ...prev,
                     parameters: {
                         ...prev.parameters,
-                        emotion: 'bored',
+                        emotion: 'disengaged',
                         emotionConfidence: 1.0,
                         emotionActive: true
                     }
@@ -418,6 +418,7 @@ export const useSubliminalRefactored = ({
         videoRef,
         setManualEmotion,
         analyzerManager: analyzerManagerRef.current, // Expose for layer toggling
+        orchestrator: orchestratorRef.current, // Expose for layer filtering
         CALIBRATION_DOTS
     };
 };

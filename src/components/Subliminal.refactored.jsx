@@ -11,6 +11,7 @@ const SubliminalRefactored = ({ isCameraOn: initialIsCameraOn = false, onCameraT
     const [layersEnabled, setLayersEnabled] = useState({
         layer0: true,
         layer1: true,
+        layer3: true,
         layer4: true
     });
 
@@ -29,6 +30,7 @@ const SubliminalRefactored = ({ isCameraOn: initialIsCameraOn = false, onCameraT
         videoRef,
         setManualEmotion,
         analyzerManager,
+        orchestrator,
         CALIBRATION_DOTS
     } = useSubliminalRefactored({
         initialIsCameraOn,
@@ -51,32 +53,11 @@ const SubliminalRefactored = ({ isCameraOn: initialIsCameraOn = false, onCameraT
             [layerId]: enabled
         }));
 
-        // Toggle analyzers based on layer
-        if (analyzerManager) {
-            if (layerId === 'layer0') {
-                // Layer 0: Mirroring - toggle blink, gaze, pupil, breathing analyzers
-                const analyzers = ['blink', 'gaze', 'pupil', 'breathing'];
-                analyzers.forEach(id => {
-                    const analyzer = analyzerManager.getAnalyzer(id);
-                    if (analyzer) {
-                        analyzer.setEnabled(enabled);
-                    }
-                });
-            } else if (layerId === 'layer1') {
-                // Layer 1: Emotions - toggle emotion analyzer
-                const analyzer = analyzerManager.getAnalyzer('emotion');
-                if (analyzer) {
-                    analyzer.setEnabled(enabled);
-                }
-            } else if (layerId === 'layer4') {
-                // Layer 4: States - blink is already in layer0, but we can disable it here
-                // Actually, blinking is part of layer 0, so we'll handle states differently
-                // For now, we can disable attention analyzer which affects states
-                const analyzer = analyzerManager.getAnalyzer('attention');
-                if (analyzer) {
-                    analyzer.setEnabled(enabled);
-                }
-            }
+        // Filter events from RxJS streams via orchestrator
+        // This is the main filtering mechanism - events are filtered before processing
+        // Analyzers still run, but their events are filtered out
+        if (orchestrator) {
+            orchestrator.setLayerEnabled(layerId, enabled);
         }
     };
 
@@ -100,7 +81,6 @@ const SubliminalRefactored = ({ isCameraOn: initialIsCameraOn = false, onCameraT
             {!isCalibrating && (
                 <LayerDebugMenu 
                     setManualEmotion={setManualEmotion}
-                    analyzerManager={analyzerManager}
                     layersEnabled={layersEnabled}
                     onLayerToggle={handleLayerToggle}
                 />
