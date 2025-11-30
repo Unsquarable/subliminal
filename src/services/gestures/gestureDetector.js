@@ -129,20 +129,42 @@ export class GestureDetector {
             });
         }
 
-        if (window.length < 15) return null;
+        if (window.length < 10) { // Reduced from 15 to 10 for faster detection
+            return null;
+        }
 
         const threshold = this.thresholds.verticalNod;
 
         // Extract pitch values
         const pitchValues = window.map(p => p.pitch);
+        
+        // Calculate amplitude first to see if there's any movement
+        const amplitude = Math.max(...pitchValues) - Math.min(...pitchValues);
+        
+        // If amplitude is too small, no gesture
+        if (amplitude < threshold.minAmplitude) {
+            return null;
+        }
 
         // Find peaks and troughs
-        const peaks = this.findPeaks(pitchValues, threshold.minAmplitude);
-        const troughs = this.findTroughs(pitchValues, threshold.minAmplitude);
+        const peaks = this.findPeaks(pitchValues, threshold.minAmplitude * 0.7); // Lower threshold for peak detection
+        const troughs = this.findTroughs(pitchValues, threshold.minAmplitude * 0.7);
 
         // Need at least one complete oscillation
         const oscillations = Math.min(peaks.length, troughs.length);
-        if (oscillations < threshold.minOscillations) return null;
+        if (oscillations < threshold.minOscillations) {
+            // Log occasionally to help debug
+            if (Math.random() < 0.1) {
+                console.log('[GestureDetector] Nod detection failed:', {
+                    windowSize: window.length,
+                    amplitude: amplitude.toFixed(1),
+                    peaks: peaks.length,
+                    troughs: troughs.length,
+                    oscillations
+                });
+            }
+            return null;
+        }
 
         // Calculate frequency
         const duration = (window[window.length - 1].timestamp - window[0].timestamp) / 1000;
@@ -180,19 +202,29 @@ export class GestureDetector {
      */
     detectHorizontalShake() {
         const window = this.poseHistory.getWindow(2000);
-        if (window.length < 15) return null;
+        if (window.length < 10) { // Reduced from 15 to 10
+            return null;
+        }
 
         const threshold = this.thresholds.horizontalShake;
 
         // Extract yaw values (head rotation left/right)
         const yawValues = window.map(p => p.yaw);
+        
+        // Calculate amplitude first
+        const amplitude = Math.max(...yawValues) - Math.min(...yawValues);
+        if (amplitude < threshold.minAmplitude) {
+            return null;
+        }
 
         // Find peaks and troughs
-        const peaks = this.findPeaks(yawValues, threshold.minAmplitude);
-        const troughs = this.findTroughs(yawValues, threshold.minAmplitude);
+        const peaks = this.findPeaks(yawValues, threshold.minAmplitude * 0.7); // Lower threshold
+        const troughs = this.findTroughs(yawValues, threshold.minAmplitude * 0.7);
 
         const oscillations = Math.min(peaks.length, troughs.length);
-        if (oscillations < threshold.minOscillations) return null;
+        if (oscillations < threshold.minOscillations) {
+            return null;
+        }
 
         // Calculate frequency
         const duration = (window[window.length - 1].timestamp - window[0].timestamp) / 1000;
@@ -202,9 +234,8 @@ export class GestureDetector {
             return null;
         }
 
-        // Calculate amplitude
-        const amplitude = Math.max(...yawValues) - Math.min(...yawValues);
-        if (amplitude < threshold.minAmplitude || amplitude > threshold.maxAmplitude) {
+        // Amplitude already calculated above, just check max
+        if (amplitude > threshold.maxAmplitude) {
             return null;
         }
 

@@ -15,23 +15,25 @@ export class HeadGestureAnalyzer extends Analyzer {
             priority: options.priority || 60 // Higher than emotions (50) but lower than states (100)
         });
 
-        this.minConfidence = options.minConfidence || 0.7;
-        this.cooldown = options.cooldown || 500; // ms between gesture detections
+        this.minConfidence = options.minConfidence || 0.5; // Lowered from 0.7 for better detection
+        this.cooldown = options.cooldown || 800; // Increased from 500ms to prevent duplicate detections
         this.sensitivity = options.sensitivity || 0.7;
 
         // Initialize gesture detection components
         this.headPoseTracker = new HeadPoseTracker();
         this.gestureDetector = new GestureDetector({
             sensitivity: this.sensitivity,
-            minDuration: 300
+            minDuration: 200 // Reduced from 300ms for faster detection
         });
         this.culturalMapper = new CulturalMapper();
 
         // State tracking
         this.lastGestureTime = 0;
         this.lastPoseTime = 0;
-        this.poseTrackingInterval = 2; // Track pose every N frames (for performance)
+        this.poseTrackingInterval = 1; // Track pose every frame for better gesture detection (was 2)
         this.frameCount = 0;
+        this.poseExtractionCount = 0;
+        this.poseExtractionFailures = 0;
 
         console.log('[HeadGestureAnalyzer] Initialized:', {
             enabled: this.enabled,
@@ -69,11 +71,21 @@ export class HeadGestureAnalyzer extends Analyzer {
 
         try {
             // Extract head pose from landmarks
+            this.poseExtractionCount++;
             const pose = this.headPoseTracker.extractPose(faceResult.faceLandmarks);
             if (!pose) {
-                // Pose extraction failed - this is normal during head movement
-                // Don't log too frequently to avoid spam
-                // The HeadPoseTracker will log details if needed
+                this.poseExtractionFailures++;
+                // Log pose extraction failure rate occasionally
+                if (this.poseExtractionCount % 60 === 0) { // Every ~2 seconds at 30fps
+                    const failureRate = (this.poseExtractionFailures / this.poseExtractionCount * 100).toFixed(1);
+                    if (failureRate > 50) {
+                        console.warn('[HeadGestureAnalyzer] High pose extraction failure rate:', {
+                            failures: this.poseExtractionFailures,
+                            total: this.poseExtractionCount,
+                            rate: failureRate + '%'
+                        });
+                    }
+                }
                 return;
             }
 
@@ -81,6 +93,17 @@ export class HeadGestureAnalyzer extends Analyzer {
             const detectedGesture = this.gestureDetector.processFrame(pose);
             
             if (!detectedGesture) {
+                // Log occasionally to see if gestures are being detected but filtered
+                if (this.frameCount % 90 === 0) { // Every ~3 seconds
+                    const poseHistorySize = this.gestureDetector.poseHistory.size();
+                    console.log('[HeadGestureAnalyzer] No gesture detected:', {
+                        poseHistorySize,
+                        hasPose: !!pose,
+                        pitch: pose?.pitch?.toFixed(1),
+                        yaw: pose?.yaw?.toFixed(1),
+                        roll: pose?.roll?.toFixed(1)
+                    });
+                }
                 return;
             }
 
@@ -103,9 +126,14 @@ export class HeadGestureAnalyzer extends Analyzer {
 
             // Check confidence threshold
             if (detectedGesture.confidence < this.minConfidence) {
+                // Log all low confidence detections to help tune threshold
                 console.log('[HeadGestureAnalyzer] Gesture skipped (low confidence):', {
+                    type: detectedGesture.type,
                     confidence: detectedGesture.confidence.toFixed(2),
-                    minRequired: this.minConfidence
+                    minRequired: this.minConfidence,
+                    amplitude: detectedGesture.amplitude,
+                    oscillations: detectedGesture.oscillations,
+                    frequency: detectedGesture.frequency
                 });
                 return;
             }
