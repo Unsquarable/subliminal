@@ -40,12 +40,15 @@ const SubliminalRefactored = ({ isCameraOn: initialIsCameraOn = false, onCameraT
         }
     });
 
-    // Sync external prop if needed
+    // Sync layer state with orchestrator on mount and when layersEnabled changes
     React.useEffect(() => {
-        if (initialIsCameraOn !== isCameraOn) {
-            // Sync logic handled by hook
+        if (orchestrator) {
+            // Apply saved layer states to orchestrator
+            Object.entries(layersEnabled).forEach(([layerId, enabled]) => {
+                orchestrator.setLayerEnabled(layerId, enabled);
+            });
         }
-    }, [initialIsCameraOn]);
+    }, [orchestrator, layersEnabled]);
 
     const handleLayerToggle = (layerId, enabled) => {
         setLayersEnabled(prev => {
