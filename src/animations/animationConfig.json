@@ -114,11 +114,11 @@
       "yes": {
         "priority": 60,
         "minConfidence": 0.7,
-        "duration": 600,
+        "duration": 800,
         "parameters": {
           "meaningAction": "blink",
           "blinkCount": 1,
-          "blinkDuration": 600,
+          "blinkDuration": 800,
           "blinkIntensity": 0.8,
           "blendMode": "override"
         }
@@ -126,12 +126,12 @@
       "no": {
         "priority": 60,
         "minConfidence": 0.7,
-        "duration": 800,
+        "duration": 1000,
         "parameters": {
           "meaningAction": "doubleBlink",
           "blinkCount": 2,
-          "blinkInterval": 300,
-          "blinkDuration": 300,
+          "blinkInterval": 400,
+          "blinkDuration": 400,
           "blinkIntensity": 0.7,
           "blendMode": "override"
         }

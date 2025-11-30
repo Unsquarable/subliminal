@@ -98,15 +98,22 @@ export const DynamicEyeLogo = ({
             performBlink();
         } else if (meaningAction === 'doubleBlink') {
             // Double blink: two rapid blinks
-            const blinkDuration = params.blinkDuration || 300;
-            const blinkInterval = params.blinkInterval || 300;
+            const blinkDuration = params.blinkDuration || 400;
+            const blinkInterval = params.blinkInterval || 400;
             
             console.log('[DynamicEyeLogo] Starting double blink:', { blinkDuration, blinkInterval });
+            
+            // First blink
             setMeaningBlinkState({ isBlinking: true, count: 1, targetCount: 2 });
             meaningBlinkTimerRef.current = setTimeout(() => {
+                // End first blink
                 setMeaningBlinkState({ isBlinking: false, count: 1, targetCount: 2 });
+                
+                // Wait for interval, then start second blink
                 meaningBlinkTimerRef.current = setTimeout(() => {
                     setMeaningBlinkState({ isBlinking: true, count: 2, targetCount: 2 });
+                    
+                    // End second blink
                     meaningBlinkTimerRef.current = setTimeout(() => {
                         setMeaningBlinkState({ isBlinking: false, count: 2, targetCount: 2 });
                         console.log('[DynamicEyeLogo] Double blink complete');
