@@ -5,6 +5,66 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.3.0] - 2025-01-XX
+
+### Added
+
+- **Modular Architecture**: Complete refactor into independent analyzer modules
+  - `EmotionAnalyzer`, `BlinkAnalyzer`, `GazeAnalyzer`, `PupilAnalyzer`, `BreathingAnalyzer`, `AttentionAnalyzer`
+  - Base `Analyzer` class with event emission and error handling
+  - `AnalyzerManager` for orchestrating all analyzers
+- **RxJS Event Orchestration**: 
+  - `EventOrchestrator` with time-window buffering (50ms for fast mirroring)
+  - Dynamic layer-based event filtering
+  - `EventSynthesizer` and `LayeredEventSynthesizer` for hierarchical animation layers
+- **Declarative Animation System**:
+  - JSON-based `animationConfig.json` for animation behaviors
+  - `AnimationSynthesizer` interprets config and generates final animation state
+  - Support for blend modes: override, lerp, multiply, add
+- **Layer-Based Animation Hierarchy**:
+  - Layer 0: Mirroring (base - eye landmarks, pupil, gaze, breathing)
+  - Layer 1: Emotions (sustained 1s+)
+  - Layer 3: Meaning (placeholder for future)
+  - Layer 4: States (blinking, engaged/disengaged)
+  - Automatic merging with priority-based collision resolution
+- **Layer Debug Menu**: 
+  - Minimalistic vertical islands for each layer
+  - Toggle switches to enable/disable entire layers
+  - Manual emotion/state triggers for testing
+  - localStorage persistence for layer states
+- **Documentation**:
+  - `ARCHITECTURE.md` - Modular system overview
+  - `ANIMATION_FLOW.md` - Animation synthesis pipeline
+  - `ANIMATION_SYSTEM_PLAN.md` - Detailed implementation plan
+  - `FEATURE_CLASSIFICATION.md` - Feature classification by layer
+  - `LAYER_CLARIFICATION.md` - Layer hierarchy explanation
+  - `LAYER_MERGING_APPROACH.md` - Automatic merging approach
+  - `UPDATED_LAYER_STRUCTURE.md` - Current layer structure
+
+### Changed
+
+- **Breaking**: Replaced monolithic `MetricsEngine` with modular analyzer system
+- **Breaking**: `useSubliminal` hook now uses analyzer system instead of direct metrics
+- Animation state now uses declarative configuration instead of hardcoded logic
+- Improved responsiveness: reduced event buffer window to 50ms for faster mirroring
+- Layer menus positioned vertically centered on left/right sides
+- Camera control menu moved to bottom-right corner
+
+### Removed
+
+- Legacy `MetricsEngine` implementation (replaced by modular system)
+- Legacy `Subliminal` component (replaced by refactored version)
+- `/old` route (legacy system no longer available)
+- `EmotionDebugMenu` component (replaced by `LayerDebugMenu`)
+- `ROUTING.md` (no longer needed)
+
+### Fixed
+
+- Blink animation now works correctly through event pipeline
+- Eyelid opening speed improved (faster mirroring response)
+- Toggle switches now animate properly with state-based classes
+- Layer state persistence across page reloads
+
 ## [0.2.0] - 2025-11-29
 
 ### Added

@@ -1,14 +1,16 @@
 # Subliminal Eye
 
-A React library for non-verbal communication through dynamic eye visualization and biometric metrics.
+A React library for non-verbal communication through dynamic eye visualization and biometric metrics using a modular, event-driven architecture.
 
 ## Features
 
-- **Dynamic Eye Visualization**: A responsive, animated eye that reacts to user metrics.
-- **Biometric Metrics**: Tracks attention, emotion, blink rate, and gaze direction using MediaPipe.
-- **React Hook**: `useSubliminal` hook for easy access to real-time metrics.
+- **Dynamic Eye Visualization**: A responsive, animated eye that reacts to user metrics with hierarchical animation layers.
+- **Modular Analyzer System**: Independent analyzers for emotion, gaze, blink, pupil, breathing, and attention detection.
+- **RxJS Event Orchestration**: Time-window buffering and event synthesis for smooth, responsive animations.
+- **Declarative Animation Configuration**: JSON-based animation config for easy customization without code changes.
+- **Layer-Based Animation System**: Hierarchical layers (Mirroring, Emotions, Meaning, States) that automatically merge.
+- **React Hook**: `useSubliminal` hook for easy access to real-time metrics and animation state.
 - **Modular Components**: Use the `SubliminalEye` and controls separately for custom layouts.
-- **Event Driven**: Subscribe to metric updates via an event emitter.
 
 ## Installation
 

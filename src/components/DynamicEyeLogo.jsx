@@ -13,8 +13,22 @@ export const DynamicEyeLogo = ({
     emotionActive = false,
     breathingRate = 15, // Default breathing rate (BPM)
     breathingPhase = null, // 0-1, current phase in breathing cycle (null = use free-running)
-    pupilDilation = 0.5 // 0-1, real-time pupil dilation ratio (0.5 = baseline)
+    pupilDilation = 0.5, // 0-1, real-time pupil dilation ratio (0.5 = baseline)
+    animationState = null // New: Optional animation state from synthesizer
 }) => {
+    // If animationState is provided, use it to override individual props
+    if (animationState && animationState.parameters) {
+        const params = animationState.parameters;
+        isBlinking = params.isBlinking !== undefined ? params.isBlinking : isBlinking;
+        gazeX = params.gazeX !== undefined ? params.gazeX : gazeX;
+        gazeY = params.gazeY !== undefined ? params.gazeY : gazeY;
+        eyelidOpenness = params.eyelidOpenness !== undefined ? params.eyelidOpenness : eyelidOpenness;
+        currentEmotion = params.emotion !== undefined ? params.emotion : currentEmotion;
+        emotionConfidence = params.emotionConfidence !== undefined ? params.emotionConfidence : emotionConfidence;
+        emotionActive = params.emotionActive !== undefined ? params.emotionActive : emotionActive;
+        breathingPhase = params.breathingPhase !== undefined ? params.breathingPhase : breathingPhase;
+        // Note: pupilDilation is derived from pupilScale in animationState
+    }
     // Eye state: 0 = closed, 1 = open
     const eyeOpenAmount = (isOpen && isFocused && !isBlinking) ? 1 : 0;
 
@@ -28,7 +42,7 @@ export const DynamicEyeLogo = ({
         surprised: { upper: 1.0, lower: 0.15 }, // Maximum wide (shocked)
         thinking: { upper: 0.5, lower: 0.5, pupilScale: 1.4 },  // Enlarged pupils (cognitive load)
         focused: { upper: 0.5, lower: 0.5, pupilScale: 0.6 },   // Shrunken pupils (intense focus)
-        bored: { upper: 0.35, lower: 0.5, pupilScale: 1.0 }     // Half-closed, disengaged
+        disengaged: { upper: 0.35, lower: 0.5, pupilScale: 1.0 }     // Half-closed, disengaged
     };
 
     // Calculate effective eyelid positions and pupil scale
@@ -128,19 +142,23 @@ export const DynamicEyeLogo = ({
     // Smooth height logic for organic movement and physics
     const currentHeightRef = React.useRef(defaultClosedHeight);
 
-    // Adaptive lerp: fast for blinks, slow for emotions
+    // Adaptive lerp: fast for blinks, fast for mirroring (Layer 0), slow for emotions
     const isBlinkingMotion = targetHeight < 12 || currentHeightRef.current < 12;
-    const lerpFactor = isBlinkingMotion ? 0.3 : 0.01;
+    // Check if this is mirroring (no emotion active) vs emotion-driven change
+    const isMirroring = !emotionActive || currentEmotion === 'neutral';
+    // Fast for blinks (0.3), fast for mirroring/Layer 0 (0.15), slower for emotions (0.01)
+    // Layer 0 mirroring should be responsive for natural eyelid movement
+    const lerpFactor = isBlinkingMotion ? 0.3 : (isMirroring ? 0.15 : 0.01);
 
     currentHeightRef.current += (targetHeight - currentHeightRef.current) * lerpFactor;
     const finalEyeHeight = currentHeightRef.current;
 
-    // Wandering gaze for bored state
+    // Wandering gaze for disengaged state
     const [wanderTarget, setWanderTarget] = React.useState({ x: 0.5, y: 0.5 });
     const wanderTimerRef = React.useRef(null);
 
     React.useEffect(() => {
-        if (currentEmotion === 'bored' && emotionActive) {
+        if (currentEmotion === 'disengaged' && emotionActive) {
             // Start wandering - create new random target every 2 seconds
             const wander = () => {
                 setWanderTarget({
@@ -160,7 +178,7 @@ export const DynamicEyeLogo = ({
                 }
             };
         } else {
-            // Clear wandering when not bored
+            // Clear wandering when not disengaged
             if (wanderTimerRef.current) {
                 clearInterval(wanderTimerRef.current);
             }
@@ -168,9 +186,9 @@ export const DynamicEyeLogo = ({
     }, [currentEmotion, emotionActive]);
 
     // Calculate pupil position based on gaze or wandering
-    const isBored = currentEmotion === 'bored' && emotionActive;
-    const effectiveGazeX = isBored ? wanderTarget.x : gazeX;
-    const effectiveGazeY = isBored ? wanderTarget.y : gazeY;
+    const isDisengaged = currentEmotion === 'disengaged' && emotionActive;
+    const effectiveGazeX = isDisengaged ? wanderTarget.x : gazeX;
+    const effectiveGazeY = isDisengaged ? wanderTarget.y : gazeY;
 
     // gazeX and gazeY are normalized (0-1) coordinates
     // Invert X for proper mirroring (when you look right, eye looks right)

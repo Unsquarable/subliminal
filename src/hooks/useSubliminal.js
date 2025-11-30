@@ -1,13 +1,24 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { createFaceLandmarker, detectFace } from '../services/vision/faceLandmarker';
-import { metricsEngine } from '../services/metrics/engine';
+import { AnalyzerManager } from '../analyzers/AnalyzerManager.js';
+import { EventOrchestrator } from '../orchestration/EventOrchestrator.js';
+import { EventSynthesizer } from '../orchestration/EventSynthesizer.js';
+import { AnimationSynthesizer } from '../animations/AnimationSynthesizer.js';
 
+/**
+ * Refactored useSubliminal hook using modular analyzer system
+ * @param {Object} options
+ * @param {boolean} options.initialIsCameraOn
+ * @param {number} options.analysisFrequency
+ * @param {Function} options.onCameraChange
+ * @returns {Object}
+ */
 export const useSubliminal = ({
-    initialIsCameraOn = true, // Default to ON
+    initialIsCameraOn = true,
     analysisFrequency = 30,
     onCameraChange
 } = {}) => {
-    // Read from localStorage or use initialIsCameraOn
+    // State
     const [isCameraOn, setIsCameraOn] = useState(() => {
         const saved = localStorage.getItem('subliminal_camera_state');
         if (saved !== null) {
@@ -15,20 +26,30 @@ export const useSubliminal = ({
         }
         return initialIsCameraOn;
     });
-    const [metrics, setMetrics] = useState({
-        attentionScore: 0,
-        tirednessScore: 0,
-        focusState: 'Initializing...',
-        blinkRate: 0,
-        heartRate: 0,
-        stressLevel: 0,
-        leftPupilDilation: 0,
-        rightPupilDilation: 0,
-        avgPupilDilation: 0,
-        gazeX: 0.5,
-        gazeY: 0.5,
-        currentEmotion: 'Neutral',
-        emotionConfidence: 0
+
+    const [animationState, setAnimationState] = useState({
+        parameters: {
+            attentionScore: 0,
+            tirednessScore: 0,
+            focusState: 'Initializing...',
+            blinkRate: 0,
+            heartRate: 0,
+            stressLevel: 0,
+            leftPupilDilation: 0,
+            rightPupilDilation: 0,
+            avgPupilDilation: 0,
+            gazeX: 0.5,
+            gazeY: 0.5,
+            currentEmotion: 'Neutral',
+            emotionConfidence: 0,
+            isBlinking: false,
+            eyelidOpenness: 0.8,
+            pupilDilation: 0.5,
+            breathingRate: 15,
+            breathingPhase: 0.5
+        },
+        activeAnimations: [],
+        timestamp: Date.now()
     });
 
     const [hasFace, setHasFace] = useState(false);
@@ -39,37 +60,116 @@ export const useSubliminal = ({
     const [calibrationPoints, setCalibrationPoints] = useState([]);
     const [calibrationMapping, setCalibrationMapping] = useState(null);
 
-    // Manual emotion override for debugging - using ref for immediate updates
+    // Manual emotion override
     const manualEmotionRef = useRef(null);
 
-    // 9-Point Grid for Calibration (Percentages)
+    // 9-Point Grid for Calibration
     const CALIBRATION_DOTS = [
         { x: 10, y: 10 }, { x: 50, y: 10 }, { x: 90, y: 10 },
         { x: 10, y: 50 }, { x: 50, y: 50 }, { x: 90, y: 50 },
         { x: 10, y: 90 }, { x: 50, y: 90 }, { x: 90, y: 90 }
     ];
 
+    // Refs
     const requestRef = useRef(null);
     const videoRef = useRef(null);
     const lastFrameTimeRef = useRef(0);
     const lastFaceDetectedTimeRef = useRef(performance.now());
-    const isFocusedRef = useRef(true); // Window focus state
-    const intendedCameraStateRef = useRef(isCameraOn); // Track user's intended state
+    const isFocusedRef = useRef(true);
+    const intendedCameraStateRef = useRef(isCameraOn);
+
+    // Analyzer system refs
+    const analyzerManagerRef = useRef(null);
+    const orchestratorRef = useRef(null);
+    const eventSynthesizerRef = useRef(null);
+    const animationSynthesizerRef = useRef(null);
+
+    // Initialize analyzer system
+    useEffect(() => {
+        const init = async () => {
+            try {
+                // Initialize analyzer manager
+                const analyzerManager = new AnalyzerManager();
+                await analyzerManager.initialize();
+                analyzerManagerRef.current = analyzerManager;
+
+                // Initialize orchestrator
+                // Reduced timeWindow for faster mirroring (Layer 0) - 50ms for fluid motion without CPU throttling
+                const orchestrator = new EventOrchestrator({
+                    timeWindow: 50,
+                    priorityOrder: ['blink', 'emotion', 'gaze', 'breathing', 'pupil']
+                });
+                orchestratorRef.current = orchestrator;
+
+                // Register analyzers
+                analyzerManager.getAllAnalyzers().forEach(analyzer => {
+                    orchestrator.registerAnalyzer(analyzer);
+                });
+
+                // Set context
+                orchestrator.setContext({ videoElement: videoRef.current });
+
+                // Start orchestrator
+                orchestrator.start();
+
+                // Initialize synthesizers
+                const eventSynthesizer = new EventSynthesizer();
+                const animationSynthesizer = new AnimationSynthesizer();
+                eventSynthesizerRef.current = eventSynthesizer;
+                animationSynthesizerRef.current = animationSynthesizer;
+
+                // Subscribe to synthesized events
+                orchestrator.getSynthesizedStream().subscribe(synthesizedEvent => {
+                    const synthesized = eventSynthesizer.synthesize(synthesizedEvent);
+                    const animationState = animationSynthesizer.synthesize(synthesized);
+
+                    // Apply manual emotion override if set
+                    if (manualEmotionRef.current !== null) {
+                        // Special handling for 'blink' - it's a state, not an emotion
+                        if (manualEmotionRef.current === 'blink') {
+                            animationState.parameters.isBlinking = true;
+                            animationState.parameters.eyelidOpenness = 0.0;
+                        } else {
+                            animationState.parameters.emotion = manualEmotionRef.current;
+                            animationState.parameters.emotionConfidence = 1.0;
+                            animationState.parameters.emotionActive = true;
+                        }
+                    }
+
+                    setAnimationState(animationState);
+                });
+
+                console.log('[useSubliminal] Analyzer system initialized');
+            } catch (error) {
+                console.error('[useSubliminal] Failed to initialize analyzer system:', error);
+            }
+        };
+
+        init();
+
+        return () => {
+            // Cleanup
+            if (orchestratorRef.current) {
+                orchestratorRef.current.dispose();
+            }
+            if (analyzerManagerRef.current) {
+                analyzerManagerRef.current.dispose();
+            }
+        };
+    }, []);
 
     // Handle Camera Toggle
     const toggleCamera = useCallback(() => {
         setIsCameraOn(prev => {
             const newState = !prev;
-            // Save to localStorage
             localStorage.setItem('subliminal_camera_state', String(newState));
-            // Update intended state
             intendedCameraStateRef.current = newState;
             if (onCameraChange) onCameraChange(newState);
             return newState;
         });
     }, [onCameraChange]);
 
-    // Sync with prop if it changes (controlled mode support)
+    // Sync with prop if it changes
     useEffect(() => {
         if (initialIsCameraOn !== isCameraOn) {
             setIsCameraOn(initialIsCameraOn);
@@ -88,7 +188,6 @@ export const useSubliminal = ({
         const handleFocus = () => {
             console.log('[Subliminal] Window focused - Resuming');
             isFocusedRef.current = true;
-            // Restore the intended camera state when regaining focus
             if (intendedCameraStateRef.current && !isCameraOn) {
                 setIsCameraOn(true);
             } else if (intendedCameraStateRef.current) {
@@ -99,7 +198,6 @@ export const useSubliminal = ({
         const handleBlur = () => {
             console.log('[Subliminal] Window blurred - Pausing');
             isFocusedRef.current = false;
-            // Stop stream to turn off light
             if (videoRef.current && videoRef.current.srcObject) {
                 const tracks = videoRef.current.srcObject.getTracks();
                 tracks.forEach(track => track.stop());
@@ -132,7 +230,6 @@ export const useSubliminal = ({
 
         try {
             await createFaceLandmarker();
-            // Only request stream if we don't have one
             if (!videoRef.current?.srcObject?.active) {
                 const stream = await navigator.mediaDevices.getUserMedia({ video: true });
                 if (videoRef.current) {
@@ -152,7 +249,6 @@ export const useSubliminal = ({
         if (isCameraOn && isFocusedRef.current) {
             startVision();
         } else {
-            // Cleanup
             if (videoRef.current && videoRef.current.srcObject) {
                 const tracks = videoRef.current.srcObject.getTracks();
                 tracks.forEach(track => track.stop());
@@ -176,7 +272,6 @@ export const useSubliminal = ({
     }, [isCameraOn]);
 
     const predictWebcam = async () => {
-        // Stop if camera off or window not focused
         if (!videoRef.current || !isCameraOn || !isFocusedRef.current) return;
 
         if (videoRef.current.readyState < 2) {
@@ -197,80 +292,37 @@ export const useSubliminal = ({
         const result = detectFace(videoRef.current, startTimeMs);
 
         if (result && result.faceLandmarks && result.faceLandmarks.length > 0) {
-            // Face detected - update last detection time
             lastFaceDetectedTimeRef.current = startTimeMs;
             setHasFace(true);
 
-            let newMetrics = metrics;
-            try {
-                newMetrics = metricsEngine.process(result, startTimeMs, null, videoRef.current);
-            } catch (error) {
-                console.error('[Subliminal] Error processing metrics:', error);
-                // Fallback to existing metrics to prevent crash
-                newMetrics = metrics;
+            // Process through analyzer system
+            if (analyzerManagerRef.current) {
+                const faceResult = {
+                    faceLandmarks: result.faceLandmarks,
+                    faceBlendshapes: result.faceBlendshapes,
+                    facialTransformationMatrix: result.facialTransformationMatrix
+                };
+
+                await analyzerManagerRef.current.process(faceResult, startTimeMs, videoRef.current);
+
+                // Update orchestrator context
+                if (orchestratorRef.current) {
+                    orchestratorRef.current.setContext({ videoElement: videoRef.current });
+                }
             }
-
-            // Apply Calibration if available
-            let calibratedGazeX = newMetrics.gazeX;
-            let calibratedGazeY = newMetrics.gazeY;
-
-            if (calibrationMapping) {
-                // Use raw normalized gaze (0-1) for calibration mapping
-                const rawX = newMetrics.rawGazeX !== undefined ? newMetrics.rawGazeX : 0.5;
-                const rawY = newMetrics.rawGazeY !== undefined ? newMetrics.rawGazeY : 0.5;
-
-                const normX = (rawX - calibrationMapping.minX) / (calibrationMapping.maxX - calibrationMapping.minX);
-                const normY = (rawY - calibrationMapping.minY) / (calibrationMapping.maxY - calibrationMapping.minY);
-                calibratedGazeX = normX * window.innerWidth;
-                calibratedGazeY = normY * window.innerHeight;
-            }
-
-            // Normalize gaze for Dynamic Eye (0-1)
-            const normalizedGazeX = Math.max(0, Math.min(1, (calibratedGazeX || window.innerWidth / 2) / window.innerWidth));
-            const normalizedGazeY = Math.max(0, Math.min(1, (calibratedGazeY || window.innerHeight / 2) / window.innerHeight));
-
-            // Calculate if emotion should be active (high confidence + sustained duration)
-            const emotionDuration = newMetrics.emotionStartTime > 0 ? (startTimeMs - newMetrics.emotionStartTime) : 0;
-            const emotionActive = newMetrics.emotionConfidence > 0.6 && emotionDuration >= 500;
-
-            // Prepare metrics update
-            const metricsUpdate = {
-                ...newMetrics,
-                gazeX: normalizedGazeX,
-                gazeY: normalizedGazeY,
-                isBlinking: newMetrics.raw?.blinkScore > 0.5,
-                emotionActive
-            };
-
-            // Apply manual emotion override if set
-            if (manualEmotionRef.current !== null) {
-                metricsUpdate.currentEmotion = manualEmotionRef.current;
-                metricsUpdate.emotionConfidence = 1.0;
-                metricsUpdate.emotionActive = true;
-            }
-            setMetrics(prev => ({ ...prev, ...metricsUpdate }));
         } else {
-            // No result from detectFace
+            // No face detected - set to "disengaged" state after 1 second
             setHasFace(false);
             const timeSinceLastFace = startTimeMs - lastFaceDetectedTimeRef.current;
-
-            // If no face detected for more than 1 second, set to "bored" emotion
             if (timeSinceLastFace > 1000 && manualEmotionRef.current === null) {
-                setMetrics(prev => ({
+                setAnimationState(prev => ({
                     ...prev,
-                    currentEmotion: 'bored',
-                    emotionConfidence: 1.0,
-                    emotionActive: true
-                }));
-            }
-
-            // Still apply manual emotion if set, even without face detection
-            if (manualEmotionRef.current !== null) {
-                setMetrics(prev => ({
-                    ...prev,
-                    currentEmotion: manualEmotionRef.current,
-                    emotionConfidence: 1.0,
-                    emotionActive: true
+                    parameters: {
+                        ...prev.parameters,
+                        emotion: 'disengaged',
+                        emotionConfidence: 1.0,
+                        emotionActive: true
+                    }
                 }));
             }
         }
@@ -280,8 +332,8 @@ export const useSubliminal = ({
 
     // Handle Calibration Click
     const handleCalibrationClick = (targetX, targetY) => {
-        const rawX = metrics.rawGazeX || 0.5; // Fallback if undefined
-        const rawY = metrics.rawGazeY || 0.5;
+        const rawX = animationState.parameters.rawGazeX || 0.5;
+        const rawY = animationState.parameters.rawGazeY || 0.5;
 
         const newPoints = [...calibrationPoints, { targetX, targetY, rawX, rawY }];
         setCalibrationPoints(newPoints);
@@ -324,6 +376,12 @@ export const useSubliminal = ({
         setCalibrationStep(0);
         setCalibrationPoints([]);
 
+        // Apply calibration to gaze analyzer
+        const gazeAnalyzer = analyzerManagerRef.current?.getAnalyzer('gaze');
+        if (gazeAnalyzer) {
+            gazeAnalyzer.setCalibrationMapping(mapping);
+        }
+
         localStorage.setItem('gaze_calibration', JSON.stringify({
             mapping,
             windowSize: { width: window.innerWidth, height: window.innerHeight }
@@ -333,15 +391,30 @@ export const useSubliminal = ({
     const resetCalibration = () => {
         localStorage.removeItem('gaze_calibration');
         setCalibrationMapping(null);
-        // window.location.reload(); // Avoid reload in hook, let consumer handle or just reset state
+        const gazeAnalyzer = analyzerManagerRef.current?.getAnalyzer('gaze');
+        if (gazeAnalyzer) {
+            gazeAnalyzer.clearCalibration();
+        }
     };
 
     const setManualEmotion = (emotion) => {
         manualEmotionRef.current = emotion;
     };
 
+    // Convert animationState to metrics format for backward compatibility
+    // Also extract raw gaze from gaze analyzer if available
+    const gazeAnalyzer = analyzerManagerRef.current?.getAnalyzer('gaze');
+    const rawGaze = gazeAnalyzer ? gazeAnalyzer.getRawGazePosition() : null;
+
+    const metrics = {
+        ...animationState.parameters,
+        rawGazeX: rawGaze?.x ?? animationState.parameters.rawGazeX ?? 0.5,
+        rawGazeY: rawGaze?.y ?? animationState.parameters.rawGazeY ?? 0.5
+    };
+
     return {
         metrics,
+        animationState, // New: provide animation state directly
         isCameraOn,
         hasFace,
         toggleCamera,
@@ -355,6 +428,9 @@ export const useSubliminal = ({
         setShowGazePointer,
         videoRef,
         setManualEmotion,
+        analyzerManager: analyzerManagerRef.current, // Expose for layer toggling
+        orchestrator: orchestratorRef.current, // Expose for layer filtering
         CALIBRATION_DOTS
     };
 };
+

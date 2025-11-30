@@ -3,6 +3,7 @@ import { DynamicEyeLogo } from './DynamicEyeLogo';
 
 export const SubliminalEye = ({
     metrics,
+    animationState = null, // New: Optional animation state from refactored system
     isCameraOn,
     hasFace,
     videoRef,
@@ -46,6 +47,7 @@ export const SubliminalEye = ({
                     breathingRate={metrics.breathingRate || 15}
                     breathingPhase={metrics.breathingPhase}
                     pupilDilation={metrics.pupilDilation || 0.5}
+                    animationState={animationState}
                 />
             </div>
 

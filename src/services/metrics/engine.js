@@ -869,4 +869,9 @@ class MetricsEngine {
     }
 }
 
+// Legacy MetricsEngine - kept for backward compatibility
+// New refactored version available at engine.refactored.js
 export const metricsEngine = new MetricsEngine();
+
+// Export refactored version as alternative
+export { metricsEngine as metricsEngineRefactored } from './engine.refactored.js';
