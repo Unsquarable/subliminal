@@ -13,8 +13,22 @@ export const DynamicEyeLogo = ({
     emotionActive = false,
     breathingRate = 15, // Default breathing rate (BPM)
     breathingPhase = null, // 0-1, current phase in breathing cycle (null = use free-running)
-    pupilDilation = 0.5 // 0-1, real-time pupil dilation ratio (0.5 = baseline)
+    pupilDilation = 0.5, // 0-1, real-time pupil dilation ratio (0.5 = baseline)
+    animationState = null // New: Optional animation state from synthesizer
 }) => {
+    // If animationState is provided, use it to override individual props
+    if (animationState && animationState.parameters) {
+        const params = animationState.parameters;
+        isBlinking = params.isBlinking !== undefined ? params.isBlinking : isBlinking;
+        gazeX = params.gazeX !== undefined ? params.gazeX : gazeX;
+        gazeY = params.gazeY !== undefined ? params.gazeY : gazeY;
+        eyelidOpenness = params.eyelidOpenness !== undefined ? params.eyelidOpenness : eyelidOpenness;
+        currentEmotion = params.emotion !== undefined ? params.emotion : currentEmotion;
+        emotionConfidence = params.emotionConfidence !== undefined ? params.emotionConfidence : emotionConfidence;
+        emotionActive = params.emotionActive !== undefined ? params.emotionActive : emotionActive;
+        breathingPhase = params.breathingPhase !== undefined ? params.breathingPhase : breathingPhase;
+        // Note: pupilDilation is derived from pupilScale in animationState
+    }
     // Eye state: 0 = closed, 1 = open
     const eyeOpenAmount = (isOpen && isFocused && !isBlinking) ? 1 : 0;
 
@@ -128,9 +142,13 @@ export const DynamicEyeLogo = ({
     // Smooth height logic for organic movement and physics
     const currentHeightRef = React.useRef(defaultClosedHeight);
 
-    // Adaptive lerp: fast for blinks, slow for emotions
+    // Adaptive lerp: fast for blinks, fast for mirroring (Layer 0), slow for emotions
     const isBlinkingMotion = targetHeight < 12 || currentHeightRef.current < 12;
-    const lerpFactor = isBlinkingMotion ? 0.3 : 0.01;
+    // Check if this is mirroring (no emotion active) vs emotion-driven change
+    const isMirroring = !emotionActive || currentEmotion === 'neutral';
+    // Fast for blinks (0.3), fast for mirroring/Layer 0 (0.15), slower for emotions (0.01)
+    // Layer 0 mirroring should be responsive for natural eyelid movement
+    const lerpFactor = isBlinkingMotion ? 0.3 : (isMirroring ? 0.15 : 0.01);
 
     currentHeightRef.current += (targetHeight - currentHeightRef.current) * lerpFactor;
     const finalEyeHeight = currentHeightRef.current;
