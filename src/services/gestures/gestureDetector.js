@@ -170,14 +170,20 @@ export class GestureDetector {
         const duration = (window[window.length - 1].timestamp - window[0].timestamp) / 1000;
         const frequency = oscillations / duration;
 
-        // Check frequency range
+        // Check frequency range (more lenient)
         if (frequency < threshold.minFrequency || frequency > threshold.maxFrequency) {
+            if (Math.random() < 0.1) {
+                console.log('[GestureDetector] Nod frequency out of range:', {
+                    frequency: frequency.toFixed(2),
+                    min: threshold.minFrequency,
+                    max: threshold.maxFrequency
+                });
+            }
             return null;
         }
 
-        // Calculate amplitude
-        const amplitude = Math.max(...pitchValues) - Math.min(...pitchValues);
-        if (amplitude < threshold.minAmplitude || amplitude > threshold.maxAmplitude) {
+        // Amplitude already calculated above, just check max
+        if (amplitude > threshold.maxAmplitude) {
             return null;
         }
 
