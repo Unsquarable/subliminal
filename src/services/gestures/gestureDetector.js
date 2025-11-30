@@ -231,9 +231,14 @@ export class GestureDetector {
             return null;
         }
 
-        // Find peaks and troughs
-        const peaks = this.findPeaks(yawValues, threshold.minAmplitude * 0.7); // Lower threshold
-        const troughs = this.findTroughs(yawValues, threshold.minAmplitude * 0.7);
+        // Calculate baseline (median)
+        const sortedValues = [...yawValues].sort((a, b) => a - b);
+        const baseline = sortedValues[Math.floor(sortedValues.length / 2)];
+        const relativeThreshold = amplitude * 0.3; // 30% of amplitude
+
+        // Find peaks and troughs using relative thresholds
+        const peaks = this.findPeaksRelative(yawValues, baseline, relativeThreshold);
+        const troughs = this.findTroughsRelative(yawValues, baseline, relativeThreshold);
 
         const oscillations = Math.min(peaks.length, troughs.length);
         if (oscillations < threshold.minOscillations) {
