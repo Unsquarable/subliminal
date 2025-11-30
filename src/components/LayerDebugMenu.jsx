@@ -1,4 +1,5 @@
 import React from 'react';
+import { layerConfig } from '../orchestration/layerConfig.js';
 
 /**
  * Layer-based Debug Menu
@@ -23,10 +24,10 @@ export const LayerDebugMenu = ({
     return (
         <div className="fixed top-6 right-6 flex flex-col gap-3 z-50">
             {/* Layer 0: Mirroring */}
-            <div className="bg-[var(--bg-secondary)] p-3 rounded-2xl shadow-xl border border-[var(--border)] backdrop-blur-sm bg-opacity-90 w-20">
+            <div className="bg-[var(--bg-secondary)] p-2.5 rounded-2xl shadow-xl border border-[var(--border)] backdrop-blur-sm bg-opacity-90 w-16">
                 <div className="text-center mb-2">
-                    <div className="text-xs font-semibold text-[var(--text-primary)] mb-1">Layer 0</div>
-                    <div className="text-[10px] text-[var(--text-secondary)]">Mirroring</div>
+                    <div className="text-[10px] font-semibold text-[var(--text-primary)] mb-0.5">Layer 0</div>
+                    <div className="text-[9px] text-[var(--text-secondary)] mb-1.5">Mirroring</div>
                 </div>
                 <label className="relative inline-flex items-center cursor-pointer w-full justify-center mb-2">
                     <input
@@ -35,16 +36,16 @@ export const LayerDebugMenu = ({
                         onChange={() => toggleLayerEnabled('layer0')}
                         className="sr-only peer"
                     />
-                    <div className="w-9 h-5 bg-gray-600 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-green-600"></div>
+                    <div className="w-8 h-4 bg-gray-600 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-3 after:w-3 after:transition-all peer-checked:bg-green-600"></div>
                 </label>
-                {/* Thinking and Focused buttons (pupil size) */}
+                {/* Thinking and Focused buttons (pupil size) - stacked */}
                 <div className="flex flex-col gap-1">
                     <button
                         onClick={() => {
                             setManualEmotion('thinking');
                             setTimeout(() => setManualEmotion(null), 5000);
                         }}
-                        className="p-1.5 rounded-lg text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)] transition-all active:scale-95 text-xs"
+                        className="p-1 rounded text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)] transition-all active:scale-95 text-[10px]"
                         title="Thinking - enlarged pupils"
                     >
                         *_*
@@ -54,7 +55,7 @@ export const LayerDebugMenu = ({
                             setManualEmotion('focused');
                             setTimeout(() => setManualEmotion(null), 5000);
                         }}
-                        className="p-1.5 rounded-lg text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)] transition-all active:scale-95 text-xs"
+                        className="p-1 rounded text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)] transition-all active:scale-95 text-[10px]"
                         title="Focused - shrunken pupils"
                     >
                         •_•
@@ -63,10 +64,10 @@ export const LayerDebugMenu = ({
             </div>
 
             {/* Layer 1: Emotions */}
-            <div className="bg-[var(--bg-secondary)] p-3 rounded-2xl shadow-xl border border-[var(--border)] backdrop-blur-sm bg-opacity-90 w-20">
+            <div className="bg-[var(--bg-secondary)] p-2.5 rounded-2xl shadow-xl border border-[var(--border)] backdrop-blur-sm bg-opacity-90 w-16">
                 <div className="text-center mb-2">
-                    <div className="text-xs font-semibold text-[var(--text-primary)] mb-1">Layer 1</div>
-                    <div className="text-[10px] text-[var(--text-secondary)]">Emotions</div>
+                    <div className="text-[10px] font-semibold text-[var(--text-primary)] mb-0.5">Layer 1</div>
+                    <div className="text-[9px] text-[var(--text-secondary)] mb-1.5">Emotions</div>
                 </div>
                 <label className="relative inline-flex items-center cursor-pointer w-full justify-center mb-2">
                     <input
@@ -75,13 +76,13 @@ export const LayerDebugMenu = ({
                         onChange={() => toggleLayerEnabled('layer1')}
                         className="sr-only peer"
                     />
-                    <div className="w-9 h-5 bg-gray-600 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-green-600"></div>
+                    <div className="w-8 h-4 bg-gray-600 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-3 after:w-3 after:transition-all peer-checked:bg-green-600"></div>
                 </label>
-                {/* Emotion buttons - compact grid */}
-                <div className="grid grid-cols-3 gap-1">
+                {/* Emotion buttons - stacked vertically */}
+                <div className="flex flex-col gap-1">
                     <button
                         onClick={() => setManualEmotion(null)}
-                        className="p-1.5 rounded-lg text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)] transition-all active:scale-95 text-xs"
+                        className="p-1 rounded text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)] transition-all active:scale-95 text-[10px]"
                         title="Clear"
                     >
                         :-|
@@ -91,7 +92,7 @@ export const LayerDebugMenu = ({
                             setManualEmotion('happy');
                             setTimeout(() => setManualEmotion(null), 5000);
                         }}
-                        className="p-1.5 rounded-lg text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)] transition-all active:scale-95 text-xs"
+                        className="p-1 rounded text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)] transition-all active:scale-95 text-[10px]"
                         title="Happy"
                     >
                         :)
@@ -101,7 +102,7 @@ export const LayerDebugMenu = ({
                             setManualEmotion('sad');
                             setTimeout(() => setManualEmotion(null), 5000);
                         }}
-                        className="p-1.5 rounded-lg text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)] transition-all active:scale-95 text-xs"
+                        className="p-1 rounded text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)] transition-all active:scale-95 text-[10px]"
                         title="Sad"
                     >
                         :'(
@@ -111,7 +112,7 @@ export const LayerDebugMenu = ({
                             setManualEmotion('angry');
                             setTimeout(() => setManualEmotion(null), 5000);
                         }}
-                        className="p-1.5 rounded-lg text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)] transition-all active:scale-95 text-xs"
+                        className="p-1 rounded text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)] transition-all active:scale-95 text-[10px]"
                         title="Angry"
                     >
                         &gt;:(
@@ -121,7 +122,7 @@ export const LayerDebugMenu = ({
                             setManualEmotion('surprised');
                             setTimeout(() => setManualEmotion(null), 5000);
                         }}
-                        className="p-1.5 rounded-lg text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)] transition-all active:scale-95 text-xs"
+                        className="p-1 rounded text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)] transition-all active:scale-95 text-[10px]"
                         title="Surprised"
                     >
                         O_O
@@ -130,10 +131,10 @@ export const LayerDebugMenu = ({
             </div>
 
             {/* Layer 3: Meaning (Placeholder) */}
-            <div className="bg-[var(--bg-secondary)] p-3 rounded-2xl shadow-xl border border-[var(--border)] backdrop-blur-sm bg-opacity-90 w-20 opacity-60">
+            <div className="bg-[var(--bg-secondary)] p-2.5 rounded-2xl shadow-xl border border-[var(--border)] backdrop-blur-sm bg-opacity-90 w-16 opacity-60">
                 <div className="text-center mb-2">
-                    <div className="text-xs font-semibold text-[var(--text-primary)] mb-1">Layer 3</div>
-                    <div className="text-[10px] text-[var(--text-secondary)]">Meaning</div>
+                    <div className="text-[10px] font-semibold text-[var(--text-primary)] mb-0.5">Layer 3</div>
+                    <div className="text-[9px] text-[var(--text-secondary)] mb-1.5">Meaning</div>
                 </div>
                 <label className="relative inline-flex items-center cursor-pointer w-full justify-center">
                     <input
@@ -143,16 +144,16 @@ export const LayerDebugMenu = ({
                         className="sr-only peer"
                         disabled
                     />
-                    <div className="w-9 h-5 bg-gray-600 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-green-600 opacity-50"></div>
+                    <div className="w-8 h-4 bg-gray-600 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-3 after:w-3 after:transition-all peer-checked:bg-green-600 opacity-50"></div>
                 </label>
-                <div className="text-[9px] text-[var(--text-secondary)] text-center mt-2">Coming soon</div>
+                <div className="text-[8px] text-[var(--text-secondary)] text-center mt-2">Coming soon</div>
             </div>
 
             {/* Layer 4: States */}
-            <div className="bg-[var(--bg-secondary)] p-3 rounded-2xl shadow-xl border border-[var(--border)] backdrop-blur-sm bg-opacity-90 w-20">
+            <div className="bg-[var(--bg-secondary)] p-2.5 rounded-2xl shadow-xl border border-[var(--border)] backdrop-blur-sm bg-opacity-90 w-16">
                 <div className="text-center mb-2">
-                    <div className="text-xs font-semibold text-[var(--text-primary)] mb-1">Layer 4</div>
-                    <div className="text-[10px] text-[var(--text-secondary)]">States</div>
+                    <div className="text-[10px] font-semibold text-[var(--text-primary)] mb-0.5">Layer 4</div>
+                    <div className="text-[9px] text-[var(--text-secondary)] mb-1.5">States</div>
                 </div>
                 <label className="relative inline-flex items-center cursor-pointer w-full justify-center mb-2">
                     <input
@@ -161,7 +162,7 @@ export const LayerDebugMenu = ({
                         onChange={() => toggleLayerEnabled('layer4')}
                         className="sr-only peer"
                     />
-                    <div className="w-9 h-5 bg-gray-600 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-green-600"></div>
+                    <div className="w-8 h-4 bg-gray-600 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-3 after:w-3 after:transition-all peer-checked:bg-green-600"></div>
                 </label>
                 {/* Disengaged button */}
                 <button
@@ -169,7 +170,7 @@ export const LayerDebugMenu = ({
                         setManualEmotion('disengaged');
                         setTimeout(() => setManualEmotion(null), 5000);
                     }}
-                    className="p-1.5 rounded-lg text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)] transition-all active:scale-95 text-xs w-full"
+                    className="p-1 rounded text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)] transition-all active:scale-95 text-[10px] w-full"
                     title="Disengaged - wandering gaze"
                 >
                     -_-

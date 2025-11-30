@@ -1,4 +1,5 @@
 import { Subject, merge, bufferTime, filter } from 'rxjs';
+import { layerConfig, getAllLayerIds } from './layerConfig.js';
 // Note: JSDoc types are used instead of TypeScript type imports
 
 /**
@@ -27,21 +28,11 @@ export class EventOrchestrator {
         // Context (video element, canvas, etc.)
         this.context = null;
 
-        // Layer filtering - map event types to layers
-        this.layerEventMap = {
-            layer0: ['blink', 'blink_state', 'gaze', 'pupil_dilation', 'breathing'],
-            layer1: ['emotion'],
-            layer3: [], // Future: meaning events
-            layer4: ['blink', 'blink_state'] // States include blinking
-        };
-
-        // Layer enablement state
-        this.layersEnabled = {
-            layer0: true,
-            layer1: true,
-            layer3: true,
-            layer4: true
-        };
+        // Layer enablement state - initialized from layerConfig
+        this.layersEnabled = {};
+        getAllLayerIds().forEach(layerId => {
+            this.layersEnabled[layerId] = true; // All layers enabled by default
+        });
 
         // Filtered stream (filters events based on layer enablement)
         this.filteredStream = new Subject();
@@ -50,15 +41,17 @@ export class EventOrchestrator {
 
     /**
      * Check if an event should be allowed based on layer enablement
+     * Uses dynamic layer configuration (not hardcoded)
      * @param {Object} event
      * @returns {boolean}
      */
     shouldAllowEvent(event) {
         const eventType = event.type;
         
-        // Check which layers this event type belongs to
-        for (const [layerId, eventTypes] of Object.entries(this.layerEventMap)) {
-            if (eventTypes.includes(eventType)) {
+        // Dynamically check which layers this event type belongs to (from layerConfig)
+        for (const layerId of getAllLayerIds()) {
+            const layer = layerConfig[layerId];
+            if (layer && layer.eventTypes.includes(eventType)) {
                 // If layer is disabled, filter out this event
                 if (!this.layersEnabled[layerId]) {
                     return false;
