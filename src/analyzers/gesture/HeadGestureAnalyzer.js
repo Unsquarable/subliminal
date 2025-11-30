@@ -32,6 +32,14 @@ export class HeadGestureAnalyzer extends Analyzer {
         this.lastPoseTime = 0;
         this.poseTrackingInterval = 2; // Track pose every N frames (for performance)
         this.frameCount = 0;
+
+        console.log('[HeadGestureAnalyzer] Initialized:', {
+            enabled: this.enabled,
+            priority: this.defaultPriority,
+            minConfidence: this.minConfidence,
+            cooldown: this.cooldown,
+            sensitivity: this.sensitivity
+        });
     }
 
     /**
@@ -41,7 +49,15 @@ export class HeadGestureAnalyzer extends Analyzer {
      * @returns {Promise<void>}
      */
     async process(faceResult, timestamp) {
+        if (!this.enabled) {
+            return;
+        }
+
         if (!faceResult.faceLandmarks || !Array.isArray(faceResult.faceLandmarks)) {
+            // Debug: log occasionally when landmarks are missing
+            if (this.frameCount % 60 === 0) { // Log every ~2 seconds at 30fps
+                console.log('[HeadGestureAnalyzer] No face landmarks available');
+            }
             return;
         }
 
