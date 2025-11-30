@@ -16,6 +16,10 @@ export const DynamicEyeLogo = ({
     pupilDilation = 0.5, // 0-1, real-time pupil dilation ratio (0.5 = baseline)
     animationState = null // New: Optional animation state from synthesizer
 }) => {
+    // Meaning animation state
+    const [meaningBlinkState, setMeaningBlinkState] = React.useState({ isBlinking: false, count: 0, targetCount: 0 });
+    const meaningBlinkTimerRef = React.useRef(null);
+
     // If animationState is provided, use it to override individual props
     if (animationState && animationState.parameters) {
         const params = animationState.parameters;
@@ -28,6 +32,84 @@ export const DynamicEyeLogo = ({
         emotionActive = params.emotionActive !== undefined ? params.emotionActive : emotionActive;
         breathingPhase = params.breathingPhase !== undefined ? params.breathingPhase : breathingPhase;
         // Note: pupilDilation is derived from pupilScale in animationState
+    }
+
+    // Handle meaning animations (Layer 3 - head gesture responses)
+    React.useEffect(() => {
+        if (!animationState?.parameters) return;
+
+        const params = animationState.parameters;
+        const meaningAction = params.meaningAction;
+        const meaningActive = params.meaningActive;
+
+        if (!meaningActive || !meaningAction) {
+            // Clear any ongoing meaning animation
+            if (meaningBlinkTimerRef.current) {
+                clearTimeout(meaningBlinkTimerRef.current);
+                meaningBlinkTimerRef.current = null;
+            }
+            setMeaningBlinkState({ isBlinking: false, count: 0, targetCount: 0 });
+            return;
+        }
+
+        // Handle different meaning actions
+        if (meaningAction === 'blink' || meaningAction === 'quickBlink' || meaningAction === 'slowBlink') {
+            const blinkCount = params.blinkCount || 1;
+            const blinkDuration = params.blinkDuration || 400;
+            const blinkInterval = params.blinkInterval || 200;
+
+            // Start blink sequence
+            let currentCount = 0;
+            const performBlink = () => {
+                if (currentCount < blinkCount) {
+                    setMeaningBlinkState({ isBlinking: true, count: currentCount + 1, targetCount: blinkCount });
+                    currentCount++;
+
+                    // End blink after duration
+                    meaningBlinkTimerRef.current = setTimeout(() => {
+                        setMeaningBlinkState(prev => ({ ...prev, isBlinking: false }));
+
+                        // If more blinks needed, schedule next one
+                        if (currentCount < blinkCount) {
+                            meaningBlinkTimerRef.current = setTimeout(performBlink, blinkInterval);
+                        } else {
+                            // All blinks complete
+                            meaningBlinkTimerRef.current = null;
+                        }
+                    }, blinkDuration);
+                }
+            };
+
+            performBlink();
+        } else if (meaningAction === 'doubleBlink') {
+            // Double blink: two rapid blinks
+            setMeaningBlinkState({ isBlinking: true, count: 1, targetCount: 2 });
+            meaningBlinkTimerRef.current = setTimeout(() => {
+                setMeaningBlinkState({ isBlinking: false, count: 1, targetCount: 2 });
+                meaningBlinkTimerRef.current = setTimeout(() => {
+                    setMeaningBlinkState({ isBlinking: true, count: 2, targetCount: 2 });
+                    meaningBlinkTimerRef.current = setTimeout(() => {
+                        setMeaningBlinkState({ isBlinking: false, count: 2, targetCount: 2 });
+                        meaningBlinkTimerRef.current = null;
+                    }, 200);
+                }, 200);
+            }, 200);
+        } else if (meaningAction === 'eyeRoll') {
+            // Eye roll: temporary gaze offset
+            // This is handled via gazeX/gazeY offset in the component
+            // The offset is already applied via animationState parameters
+        }
+
+        return () => {
+            if (meaningBlinkTimerRef.current) {
+                clearTimeout(meaningBlinkTimerRef.current);
+            }
+        };
+    }, [animationState?.parameters?.meaningActive, animationState?.parameters?.meaningAction]);
+
+    // Apply meaning blink state to isBlinking
+    if (meaningBlinkState.isBlinking) {
+        isBlinking = true;
     }
     // Eye state: 0 = closed, 1 = open
     const eyeOpenAmount = (isOpen && isFocused && !isBlinking) ? 1 : 0;

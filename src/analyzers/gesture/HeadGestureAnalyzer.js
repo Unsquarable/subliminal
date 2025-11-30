@@ -65,14 +65,29 @@ export class HeadGestureAnalyzer extends Analyzer {
                 return;
             }
 
+            // Debug: log when gesture is detected (before filtering)
+            console.log('[HeadGestureAnalyzer] Raw gesture detected:', {
+                type: detectedGesture.type,
+                confidence: detectedGesture.confidence?.toFixed(2),
+                speed: detectedGesture.speed
+            });
+
             // Check cooldown to prevent duplicate detections
             const now = timestamp || performance.now();
             if (now - this.lastGestureTime < this.cooldown) {
+                console.log('[HeadGestureAnalyzer] Gesture skipped (cooldown):', {
+                    timeSinceLast: (now - this.lastGestureTime).toFixed(0) + 'ms',
+                    cooldown: this.cooldown + 'ms'
+                });
                 return;
             }
 
             // Check confidence threshold
             if (detectedGesture.confidence < this.minConfidence) {
+                console.log('[HeadGestureAnalyzer] Gesture skipped (low confidence):', {
+                    confidence: detectedGesture.confidence.toFixed(2),
+                    minRequired: this.minConfidence
+                });
                 return;
             }
 
@@ -80,6 +95,10 @@ export class HeadGestureAnalyzer extends Analyzer {
             const interpreted = this.culturalMapper.interpret(detectedGesture);
             
             if (!interpreted || !interpreted.meaning) {
+                console.log('[HeadGestureAnalyzer] Gesture skipped (no meaning):', {
+                    interpreted: interpreted ? 'exists' : 'null',
+                    meaning: interpreted?.meaning
+                });
                 return;
             }
 

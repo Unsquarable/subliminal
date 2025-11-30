@@ -200,6 +200,16 @@ export class LayeredEventSynthesizer {
         // Only activate if confidence is high enough and meaning is not null
         layer.active = layer.confidence >= 0.7 && layer.meaning !== null;
 
+        // Debug logging when meaning is active
+        if (layer.active) {
+            console.log('[LayeredEventSynthesizer] Layer 3 (Meaning) active:', {
+                meaning: layer.meaning,
+                gestureType: layer.gestureType,
+                confidence: layer.confidence.toFixed(2),
+                speed: layer.speed
+            });
+        }
+
         return layer;
     }
 
