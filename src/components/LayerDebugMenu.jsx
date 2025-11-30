@@ -50,7 +50,7 @@ export const LayerDebugMenu = ({
                             setManualEmotion('thinking');
                             setTimeout(() => setManualEmotion(null), 5000);
                         }}
-                        className="p-1.5 rounded-lg text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)] transition-all active:scale-95 text-xs"
+                        className="p-1.5 rounded-lg text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)] transition-all active:scale-95 text-xs flex items-center justify-center whitespace-nowrap"
                         title="Thinking - enlarged pupils"
                     >
                         *_*
@@ -60,7 +60,7 @@ export const LayerDebugMenu = ({
                             setManualEmotion('focused');
                             setTimeout(() => setManualEmotion(null), 5000);
                         }}
-                        className="p-1.5 rounded-lg text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)] transition-all active:scale-95 text-xs"
+                        className="p-1.5 rounded-lg text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)] transition-all active:scale-95 text-xs flex items-center justify-center whitespace-nowrap"
                         title="Focused - shrunken pupils"
                     >
                         •_•
@@ -89,47 +89,47 @@ export const LayerDebugMenu = ({
                 <div className="flex flex-col gap-1">
                     <button
                         onClick={() => setManualEmotion(null)}
-                        className="p-1.5 rounded-lg text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)] transition-all active:scale-95 text-xs"
+                        className="p-1.5 rounded-lg text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)] transition-all active:scale-95 text-xs flex items-center justify-center whitespace-nowrap"
                         title="Clear"
                     >
-                        :-|
+                        -_-
                     </button>
                     <button
                         onClick={() => {
                             setManualEmotion('happy');
                             setTimeout(() => setManualEmotion(null), 5000);
                         }}
-                        className="p-1.5 rounded-lg text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)] transition-all active:scale-95 text-xs"
+                        className="p-1.5 rounded-lg text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)] transition-all active:scale-95 text-xs flex items-center justify-center whitespace-nowrap"
                         title="Happy"
                     >
-                        :)
+                        ^_^
                     </button>
                     <button
                         onClick={() => {
                             setManualEmotion('sad');
                             setTimeout(() => setManualEmotion(null), 5000);
                         }}
-                        className="p-1.5 rounded-lg text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)] transition-all active:scale-95 text-xs"
+                        className="p-1.5 rounded-lg text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)] transition-all active:scale-95 text-xs flex items-center justify-center whitespace-nowrap"
                         title="Sad"
                     >
-                        :'(
+                        ;_;
                     </button>
                     <button
                         onClick={() => {
                             setManualEmotion('angry');
                             setTimeout(() => setManualEmotion(null), 5000);
                         }}
-                        className="p-1.5 rounded-lg text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)] transition-all active:scale-95 text-xs"
+                        className="p-1.5 rounded-lg text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)] transition-all active:scale-95 text-xs flex items-center justify-center whitespace-nowrap"
                         title="Angry"
                     >
-                        &gt;:(
+                        -_-"
                     </button>
                     <button
                         onClick={() => {
                             setManualEmotion('surprised');
                             setTimeout(() => setManualEmotion(null), 5000);
                         }}
-                        className="p-1.5 rounded-lg text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)] transition-all active:scale-95 text-xs"
+                        className="p-1.5 rounded-lg text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)] transition-all active:scale-95 text-xs flex items-center justify-center whitespace-nowrap"
                         title="Surprised"
                     >
                         O_O
@@ -191,7 +191,7 @@ export const LayerDebugMenu = ({
                                 }
                             }
                         }}
-                        className="p-1.5 rounded-lg text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)] transition-all active:scale-95 text-xs w-full"
+                        className="p-1.5 rounded-lg text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)] transition-all active:scale-95 text-xs w-full flex items-center justify-center whitespace-nowrap"
                         title="Blink - eye closure"
                     >
                         &gt;_&lt;
@@ -201,7 +201,7 @@ export const LayerDebugMenu = ({
                             setManualEmotion('disengaged');
                             setTimeout(() => setManualEmotion(null), 5000);
                         }}
-                        className="p-1.5 rounded-lg text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)] transition-all active:scale-95 text-xs w-full"
+                        className="p-1.5 rounded-lg text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)] transition-all active:scale-95 text-xs w-full flex items-center justify-center whitespace-nowrap"
                         title="Disengaged - wandering gaze"
                     >
                         &gt;_&gt;

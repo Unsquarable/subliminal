@@ -11,7 +11,7 @@ export const ControlMenu = ({
     return (
         <div
             id="control-menu-box"
-            className="fixed bottom-6 left-6 flex flex-row gap-3 z-50 bg-[var(--bg-secondary)] p-3 rounded-2xl shadow-xl border border-[var(--border)] backdrop-blur-sm bg-opacity-90"
+            className="fixed bottom-6 right-6 flex flex-row gap-3 z-50 bg-[var(--bg-secondary)] p-3 rounded-2xl shadow-xl border border-[var(--border)] backdrop-blur-sm bg-opacity-90"
         >
             {/* Camera Toggle */}
             <button
