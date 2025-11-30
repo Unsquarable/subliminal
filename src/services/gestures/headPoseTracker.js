@@ -27,14 +27,14 @@ export class HeadPoseTracker {
     extractPose(faceLandmarks) {
         // Check if we have landmarks
         if (!faceLandmarks || !Array.isArray(faceLandmarks)) {
-            console.warn('[HeadPoseTracker] Invalid faceLandmarks:', typeof faceLandmarks);
-            return null;
+            return null; // Silent return - no need to log every frame
         }
 
-        // We need at least the basic facial landmarks
-        // MediaPipe provides 478 face mesh landmarks
-        if (faceLandmarks.length < 200) {
-            console.warn('[HeadPoseTracker] Insufficient landmarks:', faceLandmarks.length);
+        // We only need a few key landmarks, not all 478
+        // During head movement, MediaPipe may return fewer landmarks temporarily
+        // Check if we have at least the critical landmarks we need
+        if (faceLandmarks.length < 10) {
+            // Too few landmarks - likely invalid or partial detection
             return null;
         }
 
@@ -49,9 +49,22 @@ export class HeadPoseTracker {
         const leftEye = faceLandmarks[33];       // Left eye outer corner
         const rightEye = faceLandmarks[263];     // Right eye outer corner
 
-        // Verify we have these critical landmarks
-        if (!noseTip || !forehead || !chin || !leftEye || !rightEye) {
-            console.warn('[HeadPoseTracker] Missing critical landmarks');
+        // Verify we have the critical landmarks needed for pose calculation
+        // During head movement, some landmarks (like ears) might be temporarily unavailable
+        // We need at minimum: nose, forehead/chin for pitch, and eyes for roll
+        const hasNose = noseTip && noseBase;
+        const hasVerticalRef = (forehead || chin); // Need at least one for pitch
+        const hasEyes = leftEye && rightEye; // Need both eyes for roll
+        
+        if (!hasNose || !hasVerticalRef || !hasEyes) {
+            // Missing critical landmarks - use previous pose if available for smoothing
+            if (this.previousPose) {
+                // Return previous pose to maintain continuity during brief landmark loss
+                return {
+                    ...this.previousPose,
+                    timestamp: performance.now()
+                };
+            }
             return null;
         }
 
