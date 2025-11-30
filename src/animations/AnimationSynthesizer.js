@@ -139,6 +139,35 @@ export class AnimationSynthesizer {
         // Apply animations in order, blending as needed
         animationsToApply.forEach(anim => {
             this.applyAnimation(finalParams, anim.definition, parameters);
+            
+            // For meaning animations, also copy meaningAction and related parameters
+            if (anim.id.startsWith('meaning:')) {
+                const meaningParams = anim.definition.parameters || {};
+                if (meaningParams.meaningAction) {
+                    finalParams.meaningAction = meaningParams.meaningAction;
+                    finalParams.meaningActive = true;
+                    // Copy blink parameters if present
+                    if (meaningParams.blinkCount !== undefined) {
+                        finalParams.blinkCount = meaningParams.blinkCount;
+                    }
+                    if (meaningParams.blinkDuration !== undefined) {
+                        finalParams.blinkDuration = meaningParams.blinkDuration;
+                    }
+                    if (meaningParams.blinkInterval !== undefined) {
+                        finalParams.blinkInterval = meaningParams.blinkInterval;
+                    }
+                    if (meaningParams.blinkIntensity !== undefined) {
+                        finalParams.blinkIntensity = meaningParams.blinkIntensity;
+                    }
+                    // Copy eye roll parameters if present
+                    if (meaningParams.pupilOffsetX !== undefined) {
+                        finalParams.pupilOffsetX = meaningParams.pupilOffsetX;
+                    }
+                    if (meaningParams.pupilOffsetY !== undefined) {
+                        finalParams.pupilOffsetY = meaningParams.pupilOffsetY;
+                    }
+                }
+            }
         });
 
         // Ensure gaze is always applied (continuous tracking)
