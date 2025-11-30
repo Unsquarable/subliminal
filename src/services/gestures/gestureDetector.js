@@ -29,7 +29,7 @@ export class GestureDetector {
                 maxFrequency: 3.0    // Hz
             },
             horizontalShake: {
-                minAmplitude: 3,     // degrees (lowered from 4 to match vertical nod sensitivity)
+                minAmplitude: 2.5,   // degrees (lowered from 3 to be more sensitive, matches natural head movement)
                 maxAmplitude: 50,
                 minOscillations: 1,
                 minFrequency: 0.5,
@@ -244,9 +244,18 @@ export class GestureDetector {
             });
         }
         
-        if (amplitude < threshold.minAmplitude) {
-            // Log occasionally when amplitude is too small
-            if (Math.random() < 0.1) {
+        // Use a slightly more lenient threshold (0.5 degrees tolerance) to account for timing differences
+        const effectiveThreshold = threshold.minAmplitude - 0.5;
+        if (amplitude < effectiveThreshold) {
+            // Log when amplitude is close to threshold (within 1 degree)
+            if (amplitude >= threshold.minAmplitude - 1.0) {
+                console.log('[GestureDetector] Shake amplitude too small (close to threshold):', {
+                    amplitude: amplitude.toFixed(2),
+                    minRequired: threshold.minAmplitude,
+                    effectiveThreshold: effectiveThreshold.toFixed(2),
+                    difference: (amplitude - threshold.minAmplitude).toFixed(2)
+                });
+            } else if (Math.random() < 0.1) {
                 console.log('[GestureDetector] Shake amplitude too small:', {
                     amplitude: amplitude.toFixed(1),
                     minRequired: threshold.minAmplitude
