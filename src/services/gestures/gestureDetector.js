@@ -266,16 +266,18 @@ export class GestureDetector {
 
         const oscillations = Math.min(peaks.length, troughs.length);
         if (oscillations < threshold.minOscillations) {
-            // Log occasionally to help debug
-            if (Math.random() < 0.1) {
-                console.log('[GestureDetector] Shake detection failed:', {
+            // Always log when amplitude is large (likely legitimate gesture)
+            if (amplitude > 20 || Math.random() < 0.1) {
+                console.log('[GestureDetector] Shake detection failed (oscillations):', {
                     windowSize: window.length,
                     amplitude: amplitude.toFixed(1),
                     peaks: peaks.length,
                     troughs: troughs.length,
                     oscillations,
+                    minRequired: threshold.minOscillations,
                     baseline: baseline.toFixed(1),
-                    relativeThreshold: relativeThreshold.toFixed(1)
+                    relativeThreshold: relativeThreshold.toFixed(1),
+                    yawValues: yawValues.slice(0, 10).map(v => v.toFixed(1)) // First 10 values for debugging
                 });
             }
             return null;
@@ -286,6 +288,16 @@ export class GestureDetector {
         const frequency = oscillations / duration;
 
         if (frequency < threshold.minFrequency || frequency > threshold.maxFrequency) {
+            // Always log when amplitude is large
+            if (amplitude > 20) {
+                console.log('[GestureDetector] Shake detection failed (frequency):', {
+                    frequency: frequency.toFixed(2),
+                    minRequired: threshold.minFrequency,
+                    maxAllowed: threshold.maxFrequency,
+                    oscillations,
+                    duration: duration.toFixed(2)
+                });
+            }
             return null;
         }
 
@@ -320,9 +332,22 @@ export class GestureDetector {
         if (frequency > 2.5) speed = 'quick';
         else if (frequency < 1.0) speed = 'slow';
 
+        const confidence = this.calculateConfidence(amplitude, frequency, oscillations);
+        
+        // Always log successful shake detection
+        console.log('[GestureDetector] ✅ Shake detected successfully:', {
+            amplitude: amplitude.toFixed(1),
+            oscillations,
+            frequency: frequency.toFixed(2),
+            speed,
+            confidence: confidence.toFixed(2),
+            peaks: peaks.length,
+            troughs: troughs.length
+        });
+
         return {
             type: 'horizontalShake',
-            confidence: this.calculateConfidence(amplitude, frequency, oscillations),
+            confidence,
             speed,
             oscillations,
             amplitude: Math.round(amplitude),
