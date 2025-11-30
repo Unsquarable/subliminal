@@ -29,7 +29,7 @@ export class GestureDetector {
                 maxFrequency: 3.0    // Hz
             },
             horizontalShake: {
-                minAmplitude: 4,     // degrees (lowered from 8 for natural movement)
+                minAmplitude: 3,     // degrees (lowered from 4 to match vertical nod sensitivity)
                 maxAmplitude: 50,
                 minOscillations: 1,
                 minFrequency: 0.5,
@@ -227,7 +227,31 @@ export class GestureDetector {
         
         // Calculate amplitude first
         const amplitude = Math.max(...yawValues) - Math.min(...yawValues);
+        
+        // Debug logging occasionally
+        const now = performance.now();
+        if (!this._lastShakeDebug || now - this._lastShakeDebug > 3000) {
+            this._lastShakeDebug = now;
+            console.log('🔍 [Shake Detection]', {
+                bufferSize: this.poseHistory.size(),
+                windowSize: window.length,
+                yawRange: window.length > 0 ? {
+                    min: Math.min(...yawValues).toFixed(1),
+                    max: Math.max(...yawValues).toFixed(1),
+                    amplitude: amplitude.toFixed(1),
+                    needsAtLeast: threshold.minAmplitude
+                } : 'N/A'
+            });
+        }
+        
         if (amplitude < threshold.minAmplitude) {
+            // Log occasionally when amplitude is too small
+            if (Math.random() < 0.1) {
+                console.log('[GestureDetector] Shake amplitude too small:', {
+                    amplitude: amplitude.toFixed(1),
+                    minRequired: threshold.minAmplitude
+                });
+            }
             return null;
         }
 
@@ -242,6 +266,18 @@ export class GestureDetector {
 
         const oscillations = Math.min(peaks.length, troughs.length);
         if (oscillations < threshold.minOscillations) {
+            // Log occasionally to help debug
+            if (Math.random() < 0.1) {
+                console.log('[GestureDetector] Shake detection failed:', {
+                    windowSize: window.length,
+                    amplitude: amplitude.toFixed(1),
+                    peaks: peaks.length,
+                    troughs: troughs.length,
+                    oscillations,
+                    baseline: baseline.toFixed(1),
+                    relativeThreshold: relativeThreshold.toFixed(1)
+                });
+            }
             return null;
         }
 
