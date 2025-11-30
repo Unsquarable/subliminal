@@ -124,28 +124,37 @@ export class HeadPoseTracker {
 
     /**
      * Calculate yaw angle (left/right rotation)
-     * Uses horizontal symmetry of ears/nose
+     * Uses horizontal symmetry of ears/nose, or falls back when ears unavailable
      */
     calculateYaw(leftEar, rightEar, noseTip, noseBase) {
-        // Ear positions
-        const leftEarX = leftEar.x;
-        const rightEarX = rightEar.x;
-        const earMidpoint = (leftEarX + rightEarX) / 2;
+        // Try to use ears if available (more accurate)
+        if (leftEar && rightEar) {
+            // Ear positions
+            const leftEarX = leftEar.x;
+            const rightEarX = rightEar.x;
+            const earMidpoint = (leftEarX + rightEarX) / 2;
 
-        // Nose position
-        const noseX = noseTip.x;
+            // Nose position
+            const noseX = noseTip.x;
 
-        // Face width
-        const faceWidth = Math.abs(rightEarX - leftEarX);
+            // Face width
+            const faceWidth = Math.abs(rightEarX - leftEarX);
+            
+            if (faceWidth > 0) {
+                // Nose offset from center
+                const noseOffset = noseX - earMidpoint;
 
-        // Nose offset from center
-        const noseOffset = noseX - earMidpoint;
-
-        // Convert to angle
-        // Positive offset = turned right, negative = turned left
-        const yawAngle = (noseOffset / faceWidth) * 90; // Scale to ~±45 degrees
-
-        return this.clampAngle(yawAngle);
+                // Convert to angle
+                // Positive offset = turned right, negative = turned left
+                const yawAngle = (noseOffset / faceWidth) * 90; // Scale to ~±45 degrees
+                return this.clampAngle(yawAngle);
+            }
+        }
+        
+        // Fallback: return neutral yaw when ears unavailable
+        // During head movement, ears may be temporarily lost
+        // The smoothing will help maintain continuity
+        return 0;
     }
 
     /**
