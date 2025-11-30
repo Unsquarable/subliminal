@@ -154,8 +154,8 @@ export const LayerDebugMenu = ({
                         disabled
                         className="sr-only peer"
                     />
-                    <div className="relative bg-gray-600 rounded-full peer peer-checked:bg-green-600 transition-colors duration-200 ease-in-out" style={{ width: '2.75rem', height: '1.5rem' }}>
-                        <div className="absolute top-[2px] left-[2px] bg-white border border-gray-300 rounded-full transition-transform duration-200 ease-in-out peer-checked:translate-x-5" style={{ width: '1.25rem', height: '1.25rem' }}></div>
+                    <div className="relative w-9 h-5 bg-gray-600 rounded-full peer peer-checked:bg-green-600 transition-colors duration-200 ease-in-out">
+                        <div className="absolute top-[2px] left-[2px] bg-white border border-gray-300 rounded-full h-4 w-4 transition-transform duration-200 ease-in-out peer-checked:translate-x-4"></div>
                     </div>
                 </label>
                 <div className="text-[9px] text-[var(--text-secondary)] text-center mt-2">Coming soon</div>
