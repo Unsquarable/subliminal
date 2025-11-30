@@ -417,6 +417,7 @@ export const useSubliminalRefactored = ({
         setShowGazePointer,
         videoRef,
         setManualEmotion,
+        analyzerManager: analyzerManagerRef.current, // Expose for layer toggling
         CALIBRATION_DOTS
     };
 };

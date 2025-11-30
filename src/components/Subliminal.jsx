@@ -2,7 +2,6 @@ import React from 'react';
 import { useSubliminal } from '../hooks/useSubliminal';
 import { SubliminalEye } from './SubliminalEye';
 import { ControlMenu } from './ControlMenu';
-import { EmotionDebugMenu } from './EmotionDebugMenu';
 
 const Subliminal = ({ isCameraOn: initialIsCameraOn = false, onCameraToggle, analysisFrequency = 30 }) => {
     const {
@@ -71,11 +70,6 @@ const Subliminal = ({ isCameraOn: initialIsCameraOn = false, onCameraToggle, ana
                 setIsCalibrating={setIsCalibrating}
                 toggleCamera={toggleCamera}
             />
-
-            {/* Emotion Debug Menu - Above Controls */}
-            {!isCalibrating && (
-                <EmotionDebugMenu setManualEmotion={setManualEmotion} />
-            )}
 
             {/* Controls Group - Bottom Left Menu Box */}
             {!isCalibrating && (
