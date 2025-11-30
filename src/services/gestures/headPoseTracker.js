@@ -65,6 +65,21 @@ export class HeadPoseTracker {
                     timestamp: performance.now()
                 };
             }
+            // Debug: log what's missing (but not too frequently)
+            if (Math.random() < 0.1) { // 10% chance to log
+                console.log('[HeadPoseTracker] Missing landmarks:', {
+                    hasNose: !!hasNose,
+                    hasVerticalRef: !!hasVerticalRef,
+                    hasEyes: !!hasEyes,
+                    noseTip: !!noseTip,
+                    noseBase: !!noseBase,
+                    forehead: !!forehead,
+                    chin: !!chin,
+                    leftEye: !!leftEye,
+                    rightEye: !!rightEye,
+                    landmarkCount: faceLandmarks.length
+                });
+            }
             return null;
         }
 

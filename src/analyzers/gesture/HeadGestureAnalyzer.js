@@ -71,10 +71,9 @@ export class HeadGestureAnalyzer extends Analyzer {
             // Extract head pose from landmarks
             const pose = this.headPoseTracker.extractPose(faceResult.faceLandmarks);
             if (!pose) {
-                // Debug: log when pose extraction fails (but not too frequently)
-                if (this.frameCount % 30 === 0) { // Log every ~1 second at 30fps
-                    console.log('[HeadGestureAnalyzer] Pose extraction failed - no pose returned');
-                }
+                // Pose extraction failed - this is normal during head movement
+                // Don't log too frequently to avoid spam
+                // The HeadPoseTracker will log details if needed
                 return;
             }
 
@@ -206,6 +205,11 @@ export class HeadGestureAnalyzer extends Analyzer {
      * @param {string} meaning - 'yes', 'no', 'uncertain', 'greeting', 'respect'
      */
     triggerMeaning(meaning) {
+        if (!this.enabled) {
+            console.warn('[HeadGestureAnalyzer] Cannot trigger meaning - analyzer is disabled');
+            return;
+        }
+
         const now = performance.now();
         
         // Map meaning to gesture type for consistency
@@ -219,27 +223,37 @@ export class HeadGestureAnalyzer extends Analyzer {
 
         const gestureType = meaningToGestureType[meaning] || 'verticalNod';
 
-        console.log('[HeadGestureAnalyzer] Manual meaning trigger:', { meaning, gestureType });
-
-        // Emit meaning event directly
-        this.emitEvent({
-            type: 'meaning',
-            timestamp: now,
-            data: {
-                meaning: meaning,
-                gestureType: gestureType,
-                confidence: 1.0, // Manual trigger = full confidence
-                ambiguous: false,
-                alternativeMeaning: null,
-                speed: 'normal',
-                culturalContext: 'neutral',
-                gestureData: {
-                    manual: true // Flag to indicate manual trigger
-                }
-            },
-            confidence: 1.0,
-            priority: this.defaultPriority
+        console.log('[HeadGestureAnalyzer] Manual meaning trigger:', { 
+            meaning, 
+            gestureType,
+            enabled: this.enabled,
+            eventSubject: !!this.eventSubject
         });
+
+        // Emit meaning event directly (bypasses pose extraction and gesture detection)
+        try {
+            this.emitEvent({
+                type: 'meaning',
+                timestamp: now,
+                data: {
+                    meaning: meaning,
+                    gestureType: gestureType,
+                    confidence: 1.0, // Manual trigger = full confidence
+                    ambiguous: false,
+                    alternativeMeaning: null,
+                    speed: 'normal',
+                    culturalContext: 'neutral',
+                    gestureData: {
+                        manual: true // Flag to indicate manual trigger
+                    }
+                },
+                confidence: 1.0,
+                priority: this.defaultPriority
+            });
+            console.log('[HeadGestureAnalyzer] Meaning event emitted successfully');
+        } catch (error) {
+            console.error('[HeadGestureAnalyzer] Error emitting meaning event:', error);
+        }
     }
 }
 
