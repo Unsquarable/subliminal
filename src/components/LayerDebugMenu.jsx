@@ -37,8 +37,8 @@ export const LayerDebugMenu = ({
                         onChange={() => toggleLayerEnabled('layer0')}
                         className="sr-only peer"
                     />
-                    <div className="relative w-11 h-6 bg-gray-600 rounded-full peer peer-checked:bg-green-600 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-green-500 peer-focus:ring-offset-2 transition-colors duration-200 ease-in-out">
-                        <div className="absolute top-[2px] left-[2px] bg-white border border-gray-300 rounded-full h-5 w-5 transition-transform duration-200 ease-in-out peer-checked:translate-x-5"></div>
+                    <div className="relative bg-gray-600 rounded-full peer peer-checked:bg-green-600 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-green-500 peer-focus:ring-offset-2 transition-colors duration-200 ease-in-out" style={{ width: '2.75rem', height: '1.5rem' }}>
+                        <div className="absolute top-[2px] left-[2px] bg-white border border-gray-300 rounded-full transition-transform duration-200 ease-in-out peer-checked:translate-x-5" style={{ width: '1.25rem', height: '1.25rem' }}></div>
                     </div>
                 </label>
                 {/* Thinking and Focused buttons (pupil size) - stacked */}
@@ -79,8 +79,8 @@ export const LayerDebugMenu = ({
                         onChange={() => toggleLayerEnabled('layer1')}
                         className="sr-only peer"
                     />
-                    <div className="relative w-11 h-6 bg-gray-600 rounded-full peer peer-checked:bg-green-600 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-green-500 peer-focus:ring-offset-2 transition-colors duration-200 ease-in-out">
-                        <div className="absolute top-[2px] left-[2px] bg-white border border-gray-300 rounded-full h-5 w-5 transition-transform duration-200 ease-in-out peer-checked:translate-x-5"></div>
+                    <div className="relative bg-gray-600 rounded-full peer peer-checked:bg-green-600 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-green-500 peer-focus:ring-offset-2 transition-colors duration-200 ease-in-out" style={{ width: '2.75rem', height: '1.5rem' }}>
+                        <div className="absolute top-[2px] left-[2px] bg-white border border-gray-300 rounded-full transition-transform duration-200 ease-in-out peer-checked:translate-x-5" style={{ width: '1.25rem', height: '1.25rem' }}></div>
                     </div>
                 </label>
                 {/* Emotion buttons - stacked vertically */}
@@ -169,8 +169,8 @@ export const LayerDebugMenu = ({
                         onChange={() => toggleLayerEnabled('layer4')}
                         className="sr-only peer"
                     />
-                    <div className="relative w-11 h-6 bg-gray-600 rounded-full peer peer-checked:bg-green-600 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-green-500 peer-focus:ring-offset-2 transition-colors duration-200 ease-in-out">
-                        <div className="absolute top-[2px] left-[2px] bg-white border border-gray-300 rounded-full h-5 w-5 transition-transform duration-200 ease-in-out peer-checked:translate-x-5"></div>
+                    <div className="relative bg-gray-600 rounded-full peer peer-checked:bg-green-600 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-green-500 peer-focus:ring-offset-2 transition-colors duration-200 ease-in-out" style={{ width: '2.75rem', height: '1.5rem' }}>
+                        <div className="absolute top-[2px] left-[2px] bg-white border border-gray-300 rounded-full transition-transform duration-200 ease-in-out peer-checked:translate-x-5" style={{ width: '1.25rem', height: '1.25rem' }}></div>
                     </div>
                 </label>
                 {/* Blink and Disengaged buttons - stacked */}
