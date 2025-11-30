@@ -30,14 +30,16 @@ export const LayerDebugMenu = ({
                     <div className="text-xs font-semibold text-[var(--text-primary)] mb-1">Layer 0</div>
                     <div className="text-[10px] text-[var(--text-secondary)]">Mirroring</div>
                 </div>
-                <label className="relative inline-flex items-center cursor-pointer justify-center mb-2">
+                <label className="relative inline-flex items-center cursor-pointer justify-center mb-2 w-full">
                     <input
                         type="checkbox"
                         checked={layersEnabled.layer0}
                         onChange={() => toggleLayerEnabled('layer0')}
                         className="sr-only peer"
                     />
-                    <div className="relative w-11 h-6 bg-gray-600 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-green-500 peer-focus:ring-offset-2 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-green-600"></div>
+                    <div className="relative w-11 h-6 bg-gray-600 rounded-full peer peer-checked:bg-green-600 transition-colors duration-200 ease-in-out peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-green-500 peer-focus:ring-offset-2">
+                        <span className={`absolute top-[2px] left-[2px] bg-white rounded-full h-5 w-5 transition-transform duration-200 ease-in-out ${layersEnabled.layer0 ? 'translate-x-5' : 'translate-x-0'}`}></span>
+                    </div>
                 </label>
                 {/* Thinking and Focused buttons (pupil size) - stacked */}
                 <div className="flex flex-col gap-1">
@@ -70,14 +72,16 @@ export const LayerDebugMenu = ({
                     <div className="text-xs font-semibold text-[var(--text-primary)] mb-1">Layer 1</div>
                     <div className="text-[10px] text-[var(--text-secondary)]">Emotions</div>
                 </div>
-                <label className="relative inline-flex items-center cursor-pointer justify-center mb-2">
+                <label className="relative inline-flex items-center cursor-pointer justify-center mb-2 w-full">
                     <input
                         type="checkbox"
                         checked={layersEnabled.layer1}
                         onChange={() => toggleLayerEnabled('layer1')}
                         className="sr-only peer"
                     />
-                    <div className="relative w-11 h-6 bg-gray-600 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-green-500 peer-focus:ring-offset-2 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-green-600"></div>
+                    <div className="relative w-11 h-6 bg-gray-600 rounded-full peer peer-checked:bg-green-600 transition-colors duration-200 ease-in-out peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-green-500 peer-focus:ring-offset-2">
+                        <span className={`absolute top-[2px] left-[2px] bg-white rounded-full h-5 w-5 transition-transform duration-200 ease-in-out ${layersEnabled.layer1 ? 'translate-x-5' : 'translate-x-0'}`}></span>
+                    </div>
                 </label>
                 {/* Emotion buttons - stacked vertically */}
                 <div className="flex flex-col gap-1">
@@ -137,7 +141,7 @@ export const LayerDebugMenu = ({
                     <div className="text-xs font-semibold text-[var(--text-primary)] mb-1">Layer 3</div>
                     <div className="text-[10px] text-[var(--text-secondary)]">Meaning</div>
                 </div>
-                <label className="relative inline-flex items-center cursor-not-allowed justify-center opacity-50">
+                <label className="relative inline-flex items-center cursor-not-allowed justify-center opacity-50 w-full">
                     <input
                         type="checkbox"
                         checked={layersEnabled.layer3}
@@ -145,7 +149,9 @@ export const LayerDebugMenu = ({
                         disabled
                         className="sr-only peer"
                     />
-                    <div className="relative w-11 h-6 bg-gray-600 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-green-600"></div>
+                    <div className="relative w-11 h-6 bg-gray-600 rounded-full peer peer-checked:bg-green-600 transition-colors duration-200 ease-in-out">
+                        <span className={`absolute top-[2px] left-[2px] bg-white rounded-full h-5 w-5 transition-transform duration-200 ease-in-out ${layersEnabled.layer3 ? 'translate-x-5' : 'translate-x-0'}`}></span>
+                    </div>
                 </label>
                 <div className="text-[9px] text-[var(--text-secondary)] text-center mt-2">Coming soon</div>
             </div>
@@ -156,14 +162,16 @@ export const LayerDebugMenu = ({
                     <div className="text-xs font-semibold text-[var(--text-primary)] mb-1">Layer 4</div>
                     <div className="text-[10px] text-[var(--text-secondary)]">States</div>
                 </div>
-                <label className="relative inline-flex items-center cursor-pointer justify-center mb-2">
+                <label className="relative inline-flex items-center cursor-pointer justify-center mb-2 w-full">
                     <input
                         type="checkbox"
                         checked={layersEnabled.layer4}
                         onChange={() => toggleLayerEnabled('layer4')}
                         className="sr-only peer"
                     />
-                    <div className="relative w-11 h-6 bg-gray-600 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-green-500 peer-focus:ring-offset-2 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-green-600"></div>
+                    <div className="relative w-11 h-6 bg-gray-600 rounded-full peer peer-checked:bg-green-600 transition-colors duration-200 ease-in-out peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-green-500 peer-focus:ring-offset-2">
+                        <span className={`absolute top-[2px] left-[2px] bg-white rounded-full h-5 w-5 transition-transform duration-200 ease-in-out ${layersEnabled.layer4 ? 'translate-x-5' : 'translate-x-0'}`}></span>
+                    </div>
                 </label>
                 {/* Blink and Disengaged buttons - stacked */}
                 <div className="flex flex-col gap-1">
