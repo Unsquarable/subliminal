@@ -4,6 +4,14 @@ A React library for non-verbal communication through dynamic eye visualization a
 
 ## Features
 
+### Layer 3: Head Gesture Recognition
+- **Yes (Nod)**: Single blink animation
+- **No (Shake)**: Double blink animation
+- Real-time detection from head pose tracking
+- Cultural context support (see `LAYER3_MEANING.md`)
+
+## Features
+
 - **Dynamic Eye Visualization**: A responsive, animated eye that reacts to user metrics with hierarchical animation layers.
 - **Modular Analyzer System**: Independent analyzers for emotion, gaze, blink, pupil, breathing, and attention detection.
 - **RxJS Event Orchestration**: Time-window buffering and event synthesis for smooth, responsive animations.
