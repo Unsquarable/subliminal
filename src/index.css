@@ -55,7 +55,7 @@ a:hover {
   color: var(--accent-hover);
 }
 
-button {
+button:not([role="switch"]) {
   border-radius: 8px;
   border: 1px solid transparent;
   padding: 0.6em 1.2em;
@@ -68,13 +68,13 @@ button {
   transition: border-color 0.25s, background-color 0.25s;
 }
 
-button:hover {
+button:not([role="switch"]):hover {
   border-color: var(--accent);
   background-color: var(--bg-secondary);
 }
 
-button:focus,
-button:focus-visible {
+button:not([role="switch"]):focus,
+button:not([role="switch"]):focus-visible {
   outline: 4px auto -webkit-focus-ring-color;
 }
 
