@@ -495,17 +495,24 @@ export class GestureDetector {
      * Calculate confidence score
      */
     calculateConfidence(amplitude, frequency, oscillations) {
-        // Higher amplitude = higher confidence
-        let conf = Math.min(0.95, amplitude / 30);
+        // Base confidence from amplitude (more lenient scaling)
+        // Use a sigmoid-like curve: smaller gestures get reasonable confidence
+        // amplitude 3-5 degrees should give ~0.3-0.4, 10+ degrees gives ~0.7+
+        let conf = Math.min(0.9, 0.2 + (amplitude / 20) * 0.5);
 
-        // More oscillations = higher confidence
-        if (oscillations > 1) {
-            conf = Math.min(0.95, conf + 0.1);
+        // More oscillations = significantly higher confidence (indicates intentional gesture)
+        if (oscillations >= 1) {
+            conf = Math.min(0.95, conf + 0.15 * oscillations);
         }
 
         // Frequency in optimal range = higher confidence
-        if (frequency >= 1.0 && frequency <= 2.5) {
-            conf = Math.min(0.95, conf + 0.05);
+        if (frequency >= 0.8 && frequency <= 3.0) {
+            conf = Math.min(0.95, conf + 0.1);
+        }
+
+        // Minimum confidence floor: if we detected oscillations, it's at least somewhat confident
+        if (oscillations >= 1) {
+            conf = Math.max(0.3, conf);
         }
 
         return Math.round(conf * 100) / 100;

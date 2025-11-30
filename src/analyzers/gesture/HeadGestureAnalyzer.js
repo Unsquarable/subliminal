@@ -15,7 +15,7 @@ export class HeadGestureAnalyzer extends Analyzer {
             priority: options.priority || 60 // Higher than emotions (50) but lower than states (100)
         });
 
-        this.minConfidence = options.minConfidence || 0.5; // Lowered from 0.7 for better detection
+        this.minConfidence = options.minConfidence || 0.3; // Lowered from 0.5 to 0.3 for better detection of subtle gestures
         this.cooldown = options.cooldown || 800; // Increased from 500ms to prevent duplicate detections
         this.sensitivity = options.sensitivity || 0.7;
 
