@@ -4,6 +4,17 @@ export default {
         "./index.html",
         "./src/**/*.{js,ts,jsx,tsx}",
     ],
+    safelist: [
+        'w-11',
+        'h-6',
+        'h-5',
+        'w-5',
+        'translate-x-5',
+        'peer-checked:translate-x-5',
+        'peer-checked:bg-green-600',
+        'peer-focus:ring-2',
+        'peer-focus:ring-green-500',
+    ],
     theme: {
         extend: {
             colors: {
