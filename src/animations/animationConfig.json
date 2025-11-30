@@ -113,7 +113,7 @@
     "meaning": {
       "yes": {
         "priority": 60,
-        "minConfidence": 0.7,
+        "minConfidence": 0.3,
         "duration": 800,
         "parameters": {
           "meaningAction": "blink",
@@ -125,7 +125,7 @@
       },
       "no": {
         "priority": 60,
-        "minConfidence": 0.7,
+        "minConfidence": 0.3,
         "duration": 1000,
         "parameters": {
           "meaningAction": "doubleBlink",

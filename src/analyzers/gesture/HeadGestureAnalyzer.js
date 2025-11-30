@@ -16,7 +16,7 @@ export class HeadGestureAnalyzer extends Analyzer {
         });
 
         this.minConfidence = options.minConfidence || 0.3; // Lowered from 0.5 to 0.3 for better detection of subtle gestures
-        this.cooldown = options.cooldown || 800; // Increased from 500ms to prevent duplicate detections
+        this.cooldown = options.cooldown || 400; // Reduced from 800ms to 400ms to allow rapid gestures
         this.sensitivity = options.sensitivity || 0.7;
 
         // Initialize gesture detection components

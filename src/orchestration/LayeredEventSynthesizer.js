@@ -201,7 +201,8 @@ export class LayeredEventSynthesizer {
         layer.speed = meaningData.speed || 'normal';
 
         // Only activate if confidence is high enough and meaning is not null
-        layer.active = layer.confidence >= 0.7 && layer.meaning !== null;
+        // Use gesture's own confidence (already validated by HeadGestureAnalyzer)
+        layer.active = layer.confidence >= 0.3 && layer.meaning !== null;
 
         // Debug logging when meaning is active
         if (layer.active) {

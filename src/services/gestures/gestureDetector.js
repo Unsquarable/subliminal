@@ -258,6 +258,15 @@ export class GestureDetector {
             return null;
         }
 
+        // Additional validation for shake: require at least 2 oscillations for a clear shake gesture
+        // This helps reduce false positives from natural head movement
+        if (oscillations < 2) {
+            // Only reject if amplitude is also small (subtle movements might be accidental)
+            if (amplitude < threshold.minAmplitude * 1.5) {
+                return null;
+            }
+        }
+
         let speed = 'normal';
         if (frequency > 2.5) speed = 'quick';
         else if (frequency < 1.0) speed = 'slow';
