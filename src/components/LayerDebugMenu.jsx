@@ -164,9 +164,22 @@ export const LayerDebugMenu = ({
                             // Trigger meaning event through analyzer
                             if (analyzerManager) {
                                 const gestureAnalyzer = analyzerManager.getAnalyzer('gesture');
-                                if (gestureAnalyzer && gestureAnalyzer.triggerMeaning) {
-                                    gestureAnalyzer.triggerMeaning('yes');
+                                if (gestureAnalyzer) {
+                                    console.log('[LayerDebugMenu] Yes button clicked, triggering meaning:', {
+                                        analyzer: !!gestureAnalyzer,
+                                        hasTriggerMethod: !!gestureAnalyzer.triggerMeaning,
+                                        enabled: gestureAnalyzer.isEnabled()
+                                    });
+                                    if (gestureAnalyzer.triggerMeaning) {
+                                        gestureAnalyzer.triggerMeaning('yes');
+                                    } else {
+                                        console.error('[LayerDebugMenu] triggerMeaning method not found on gesture analyzer');
+                                    }
+                                } else {
+                                    console.error('[LayerDebugMenu] Gesture analyzer not found');
                                 }
+                            } else {
+                                console.error('[LayerDebugMenu] AnalyzerManager not available');
                             }
                         }}
                         className="p-1.5 rounded-lg text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)] transition-all active:scale-95 text-xs flex items-center justify-center whitespace-nowrap"
@@ -179,9 +192,22 @@ export const LayerDebugMenu = ({
                             // Trigger meaning event through analyzer
                             if (analyzerManager) {
                                 const gestureAnalyzer = analyzerManager.getAnalyzer('gesture');
-                                if (gestureAnalyzer && gestureAnalyzer.triggerMeaning) {
-                                    gestureAnalyzer.triggerMeaning('no');
+                                if (gestureAnalyzer) {
+                                    console.log('[LayerDebugMenu] No button clicked, triggering meaning:', {
+                                        analyzer: !!gestureAnalyzer,
+                                        hasTriggerMethod: !!gestureAnalyzer.triggerMeaning,
+                                        enabled: gestureAnalyzer.isEnabled()
+                                    });
+                                    if (gestureAnalyzer.triggerMeaning) {
+                                        gestureAnalyzer.triggerMeaning('no');
+                                    } else {
+                                        console.error('[LayerDebugMenu] triggerMeaning method not found on gesture analyzer');
+                                    }
+                                } else {
+                                    console.error('[LayerDebugMenu] Gesture analyzer not found');
                                 }
+                            } else {
+                                console.error('[LayerDebugMenu] AnalyzerManager not available');
                             }
                         }}
                         className="p-1.5 rounded-lg text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)] transition-all active:scale-95 text-xs flex items-center justify-center whitespace-nowrap"
