@@ -35,10 +35,11 @@ export const LayerDebugMenu = ({
                     role="switch"
                     aria-checked={layersEnabled.layer0}
                     onClick={() => toggleLayerEnabled('layer0')}
-                    className="relative inline-flex items-center justify-center mb-2 w-full focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2 rounded-full"
+                    className="relative inline-flex items-center justify-center mb-2 w-full h-6 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2 rounded-full p-0 border-0 bg-transparent"
+                    style={{ padding: 0, border: 'none', background: 'transparent' }}
                 >
-                    <div className={`relative w-11 h-6 rounded-full transition-colors duration-200 ease-in-out ${layersEnabled.layer0 ? 'bg-green-600' : 'bg-gray-600'}`}>
-                        <span className={`absolute top-[2px] left-[2px] bg-white rounded-full h-5 w-5 transition-transform duration-200 ease-in-out ${layersEnabled.layer0 ? 'translate-x-5' : 'translate-x-0'}`}></span>
+                    <div className={`relative w-11 h-6 rounded-full transition-colors duration-200 ease-in-out flex-shrink-0 ${layersEnabled.layer0 ? 'bg-green-600' : 'bg-gray-600'}`}>
+                        <span className={`absolute top-[2px] left-[2px] bg-white rounded-full h-5 w-5 transition-transform duration-200 ease-in-out block ${layersEnabled.layer0 ? 'translate-x-5' : 'translate-x-0'}`}></span>
                     </div>
                 </button>
                 {/* Thinking and Focused buttons (pupil size) - stacked */}
@@ -77,10 +78,11 @@ export const LayerDebugMenu = ({
                     role="switch"
                     aria-checked={layersEnabled.layer1}
                     onClick={() => toggleLayerEnabled('layer1')}
-                    className="relative inline-flex items-center justify-center mb-2 w-full focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2 rounded-full"
+                    className="relative inline-flex items-center justify-center mb-2 w-full h-6 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2 rounded-full p-0 border-0 bg-transparent"
+                    style={{ padding: 0, border: 'none', background: 'transparent' }}
                 >
-                    <div className={`relative w-11 h-6 rounded-full transition-colors duration-200 ease-in-out ${layersEnabled.layer1 ? 'bg-green-600' : 'bg-gray-600'}`}>
-                        <span className={`absolute top-[2px] left-[2px] bg-white rounded-full h-5 w-5 transition-transform duration-200 ease-in-out ${layersEnabled.layer1 ? 'translate-x-5' : 'translate-x-0'}`}></span>
+                    <div className={`relative w-11 h-6 rounded-full transition-colors duration-200 ease-in-out flex-shrink-0 ${layersEnabled.layer1 ? 'bg-green-600' : 'bg-gray-600'}`}>
+                        <span className={`absolute top-[2px] left-[2px] bg-white rounded-full h-5 w-5 transition-transform duration-200 ease-in-out block ${layersEnabled.layer1 ? 'translate-x-5' : 'translate-x-0'}`}></span>
                     </div>
                 </button>
                 {/* Emotion buttons - stacked vertically */}
@@ -147,10 +149,11 @@ export const LayerDebugMenu = ({
                     aria-checked={layersEnabled.layer3}
                     onClick={() => toggleLayerEnabled('layer3')}
                     disabled
-                    className="relative inline-flex items-center justify-center opacity-50 cursor-not-allowed w-full focus:outline-none rounded-full"
+                    className="relative inline-flex items-center justify-center opacity-50 cursor-not-allowed w-full h-6 focus:outline-none rounded-full p-0 border-0 bg-transparent"
+                    style={{ padding: 0, border: 'none', background: 'transparent' }}
                 >
-                    <div className={`relative w-11 h-6 rounded-full transition-colors duration-200 ease-in-out ${layersEnabled.layer3 ? 'bg-green-600' : 'bg-gray-600'}`}>
-                        <span className={`absolute top-[2px] left-[2px] bg-white rounded-full h-5 w-5 transition-transform duration-200 ease-in-out ${layersEnabled.layer3 ? 'translate-x-5' : 'translate-x-0'}`}></span>
+                    <div className={`relative w-11 h-6 rounded-full transition-colors duration-200 ease-in-out flex-shrink-0 ${layersEnabled.layer3 ? 'bg-green-600' : 'bg-gray-600'}`}>
+                        <span className={`absolute top-[2px] left-[2px] bg-white rounded-full h-5 w-5 transition-transform duration-200 ease-in-out block ${layersEnabled.layer3 ? 'translate-x-5' : 'translate-x-0'}`}></span>
                     </div>
                 </button>
                 <div className="text-[9px] text-[var(--text-secondary)] text-center mt-2">Coming soon</div>
@@ -167,10 +170,11 @@ export const LayerDebugMenu = ({
                     role="switch"
                     aria-checked={layersEnabled.layer4}
                     onClick={() => toggleLayerEnabled('layer4')}
-                    className="relative inline-flex items-center justify-center mb-2 w-full focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2 rounded-full"
+                    className="relative inline-flex items-center justify-center mb-2 w-full h-6 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2 rounded-full p-0 border-0 bg-transparent"
+                    style={{ padding: 0, border: 'none', background: 'transparent' }}
                 >
-                    <div className={`relative w-11 h-6 rounded-full transition-colors duration-200 ease-in-out ${layersEnabled.layer4 ? 'bg-green-600' : 'bg-gray-600'}`}>
-                        <span className={`absolute top-[2px] left-[2px] bg-white rounded-full h-5 w-5 transition-transform duration-200 ease-in-out ${layersEnabled.layer4 ? 'translate-x-5' : 'translate-x-0'}`}></span>
+                    <div className={`relative w-11 h-6 rounded-full transition-colors duration-200 ease-in-out flex-shrink-0 ${layersEnabled.layer4 ? 'bg-green-600' : 'bg-gray-600'}`}>
+                        <span className={`absolute top-[2px] left-[2px] bg-white rounded-full h-5 w-5 transition-transform duration-200 ease-in-out block ${layersEnabled.layer4 ? 'translate-x-5' : 'translate-x-0'}`}></span>
                     </div>
                 </button>
                 {/* Blink and Disengaged buttons - stacked */}
