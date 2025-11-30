@@ -23,9 +23,11 @@ export const LayerDebugMenu = ({
     };
 
     return (
-        <div className="fixed top-6 right-6 flex flex-col gap-4 z-50">
-            {/* Layer 0: Mirroring */}
-            <div className="bg-[var(--bg-secondary)] p-3 rounded-2xl shadow-xl border border-[var(--border)] backdrop-blur-sm bg-opacity-90 w-20">
+        <>
+            {/* Left side: Layer 0 and 1 */}
+            <div className="fixed top-6 left-6 flex flex-col gap-4 z-50">
+                {/* Layer 0: Mirroring */}
+                <div className="bg-[var(--bg-secondary)] p-3 rounded-2xl shadow-xl border border-[var(--border)] backdrop-blur-sm bg-opacity-90 w-20">
                 <div className="text-center mb-2">
                     <div className="text-xs font-semibold text-[var(--text-primary)] mb-1">Layer 0</div>
                     <div className="text-[10px] text-[var(--text-secondary)]">Mirroring</div>
@@ -37,8 +39,8 @@ export const LayerDebugMenu = ({
                         onChange={() => toggleLayerEnabled('layer0')}
                         className="sr-only peer"
                     />
-                    <div className="relative w-11 h-6 bg-gray-600 rounded-full peer peer-checked:bg-green-600 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-green-500 peer-focus:ring-offset-2 transition-colors duration-200 ease-in-out">
-                        <div className="absolute top-[2px] left-[2px] bg-white border border-gray-300 rounded-full h-5 w-5 transition-transform duration-200 ease-in-out peer-checked:translate-x-5"></div>
+                    <div className="relative w-9 h-5 bg-gray-600 rounded-full peer peer-checked:bg-green-600 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-green-500 peer-focus:ring-offset-2 transition-colors duration-200 ease-in-out">
+                        <div className="absolute top-[2px] left-[2px] bg-white border border-gray-300 rounded-full h-4 w-4 transition-transform duration-200 ease-in-out peer-checked:translate-x-4"></div>
                     </div>
                 </label>
                 {/* Thinking and Focused buttons (pupil size) - stacked */}
@@ -79,8 +81,8 @@ export const LayerDebugMenu = ({
                         onChange={() => toggleLayerEnabled('layer1')}
                         className="sr-only peer"
                     />
-                    <div className="relative w-11 h-6 bg-gray-600 rounded-full peer peer-checked:bg-green-600 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-green-500 peer-focus:ring-offset-2 transition-colors duration-200 ease-in-out">
-                        <div className="absolute top-[2px] left-[2px] bg-white border border-gray-300 rounded-full h-5 w-5 transition-transform duration-200 ease-in-out peer-checked:translate-x-5"></div>
+                    <div className="relative w-9 h-5 bg-gray-600 rounded-full peer peer-checked:bg-green-600 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-green-500 peer-focus:ring-offset-2 transition-colors duration-200 ease-in-out">
+                        <div className="absolute top-[2px] left-[2px] bg-white border border-gray-300 rounded-full h-4 w-4 transition-transform duration-200 ease-in-out peer-checked:translate-x-4"></div>
                     </div>
                 </label>
                 {/* Emotion buttons - stacked vertically */}
@@ -133,10 +135,13 @@ export const LayerDebugMenu = ({
                         O_O
                     </button>
                 </div>
+                </div>
             </div>
 
-            {/* Layer 3: Meaning (Placeholder) */}
-            <div className="bg-[var(--bg-secondary)] p-3 rounded-2xl shadow-xl border border-[var(--border)] backdrop-blur-sm bg-opacity-90 w-20 opacity-60">
+            {/* Right side: Layer 3 and 4 */}
+            <div className="fixed top-6 right-6 flex flex-col gap-4 z-50">
+                {/* Layer 3: Meaning (Placeholder) */}
+                <div className="bg-[var(--bg-secondary)] p-3 rounded-2xl shadow-xl border border-[var(--border)] backdrop-blur-sm bg-opacity-90 w-20 opacity-60">
                 <div className="text-center mb-2">
                     <div className="text-xs font-semibold text-[var(--text-primary)] mb-1">Layer 3</div>
                     <div className="text-[10px] text-[var(--text-secondary)]">Meaning</div>
@@ -169,8 +174,8 @@ export const LayerDebugMenu = ({
                         onChange={() => toggleLayerEnabled('layer4')}
                         className="sr-only peer"
                     />
-                    <div className="relative w-11 h-6 bg-gray-600 rounded-full peer peer-checked:bg-green-600 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-green-500 peer-focus:ring-offset-2 transition-colors duration-200 ease-in-out">
-                        <div className="absolute top-[2px] left-[2px] bg-white border border-gray-300 rounded-full h-5 w-5 transition-transform duration-200 ease-in-out peer-checked:translate-x-5"></div>
+                    <div className="relative w-9 h-5 bg-gray-600 rounded-full peer peer-checked:bg-green-600 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-green-500 peer-focus:ring-offset-2 transition-colors duration-200 ease-in-out">
+                        <div className="absolute top-[2px] left-[2px] bg-white border border-gray-300 rounded-full h-4 w-4 transition-transform duration-200 ease-in-out peer-checked:translate-x-4"></div>
                     </div>
                 </label>
                 {/* Blink and Disengaged buttons - stacked */}
@@ -203,6 +208,6 @@ export const LayerDebugMenu = ({
                     </button>
                 </div>
             </div>
-        </div>
+        </>
     );
 };
