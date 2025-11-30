@@ -146,9 +146,17 @@ export class GestureDetector {
             return null;
         }
 
-        // Find peaks and troughs
-        const peaks = this.findPeaks(pitchValues, threshold.minAmplitude * 0.7); // Lower threshold for peak detection
-        const troughs = this.findTroughs(pitchValues, threshold.minAmplitude * 0.7);
+        // Calculate baseline (median is more robust than mean for noisy data)
+        const sortedValues = [...pitchValues].sort((a, b) => a - b);
+        const baseline = sortedValues[Math.floor(sortedValues.length / 2)];
+        
+        // Use relative thresholds: peaks should be above baseline, troughs below
+        // The threshold is relative to the amplitude, not absolute
+        const relativeThreshold = amplitude * 0.3; // 30% of amplitude
+        
+        // Find peaks and troughs using relative thresholds
+        const peaks = this.findPeaksRelative(pitchValues, baseline, relativeThreshold);
+        const troughs = this.findTroughsRelative(pitchValues, baseline, relativeThreshold);
 
         // Need at least one complete oscillation
         const oscillations = Math.min(peaks.length, troughs.length);
@@ -372,7 +380,7 @@ export class GestureDetector {
     }
 
     /**
-     * Find peaks in signal (local maxima)
+     * Find peaks in signal (local maxima) using relative threshold
      */
     findPeaks(values, minAmplitude) {
         const peaks = [];
@@ -387,13 +395,47 @@ export class GestureDetector {
     }
 
     /**
-     * Find troughs in signal (local minima)
+     * Find peaks using relative threshold (above baseline)
+     */
+    findPeaksRelative(values, baseline, threshold) {
+        const peaks = [];
+        for (let i = 1; i < values.length - 1; i++) {
+            // Local maximum
+            if (values[i] > values[i - 1] && values[i] > values[i + 1]) {
+                // Peak must be above baseline + threshold
+                if (values[i] > baseline + threshold) {
+                    peaks.push(i);
+                }
+            }
+        }
+        return peaks;
+    }
+
+    /**
+     * Find troughs in signal (local minima) using relative threshold
      */
     findTroughs(values, minAmplitude) {
         const troughs = [];
         for (let i = 1; i < values.length - 1; i++) {
             if (values[i] < values[i - 1] && values[i] < values[i + 1]) {
                 if (values[i] < -minAmplitude) {
+                    troughs.push(i);
+                }
+            }
+        }
+        return troughs;
+    }
+
+    /**
+     * Find troughs using relative threshold (below baseline)
+     */
+    findTroughsRelative(values, baseline, threshold) {
+        const troughs = [];
+        for (let i = 1; i < values.length - 1; i++) {
+            // Local minimum
+            if (values[i] < values[i - 1] && values[i] < values[i + 1]) {
+                // Trough must be below baseline - threshold
+                if (values[i] < baseline - threshold) {
                     troughs.push(i);
                 }
             }
