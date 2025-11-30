@@ -48,10 +48,15 @@ const SubliminalRefactored = ({ isCameraOn: initialIsCameraOn = false, onCameraT
     }, [initialIsCameraOn]);
 
     const handleLayerToggle = (layerId, enabled) => {
-        setLayersEnabled(prev => ({
-            ...prev,
-            [layerId]: enabled
-        }));
+        setLayersEnabled(prev => {
+            const newState = {
+                ...prev,
+                [layerId]: enabled
+            };
+            // Persist to localStorage
+            localStorage.setItem('subliminal_layers_enabled', JSON.stringify(newState));
+            return newState;
+        });
 
         // Filter events from RxJS streams via orchestrator
         // This is the main filtering mechanism - events are filtered before processing
