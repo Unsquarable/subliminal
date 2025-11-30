@@ -81,8 +81,8 @@ export const LayerDebugMenu = ({
                         onChange={() => toggleLayerEnabled('layer1')}
                         className="sr-only peer"
                     />
-                    <div className={`relative w-9 h-5 rounded-full peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-green-500 peer-focus:ring-offset-2 transition-colors duration-200 ease-in-out ${layersEnabled.layer0 ? 'bg-green-600' : 'bg-gray-600'}`}>
-                        <div className={`absolute top-[2px] left-[2px] bg-white border border-gray-300 rounded-full h-4 w-4 transition-transform duration-200 ease-in-out ${layersEnabled.layer0 ? 'translate-x-4' : 'translate-x-0'}`}></div>
+                    <div className={`relative w-9 h-5 rounded-full peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-green-500 peer-focus:ring-offset-2 transition-colors duration-200 ease-in-out ${layersEnabled.layer1 ? 'bg-green-600' : 'bg-gray-600'}`}>
+                        <div className={`absolute top-[2px] left-[2px] bg-white border border-gray-300 rounded-full h-4 w-4 transition-transform duration-200 ease-in-out ${layersEnabled.layer1 ? 'translate-x-4' : 'translate-x-0'}`}></div>
                     </div>
                 </label>
                 {/* Emotion buttons - stacked vertically */}
@@ -174,8 +174,8 @@ export const LayerDebugMenu = ({
                         onChange={() => toggleLayerEnabled('layer4')}
                         className="sr-only peer"
                     />
-                    <div className={`relative w-9 h-5 rounded-full peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-green-500 peer-focus:ring-offset-2 transition-colors duration-200 ease-in-out ${layersEnabled.layer0 ? 'bg-green-600' : 'bg-gray-600'}`}>
-                        <div className={`absolute top-[2px] left-[2px] bg-white border border-gray-300 rounded-full h-4 w-4 transition-transform duration-200 ease-in-out ${layersEnabled.layer0 ? 'translate-x-4' : 'translate-x-0'}`}></div>
+                    <div className={`relative w-9 h-5 rounded-full peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-green-500 peer-focus:ring-offset-2 transition-colors duration-200 ease-in-out ${layersEnabled.layer4 ? 'bg-green-600' : 'bg-gray-600'}`}>
+                        <div className={`absolute top-[2px] left-[2px] bg-white border border-gray-300 rounded-full h-4 w-4 transition-transform duration-200 ease-in-out ${layersEnabled.layer4 ? 'translate-x-4' : 'translate-x-0'}`}></div>
                     </div>
                 </label>
                 {/* Blink and Disengaged buttons - stacked */}
