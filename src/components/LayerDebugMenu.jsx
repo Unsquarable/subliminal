@@ -190,7 +190,7 @@ export const LayerDebugMenu = ({
                         className="p-1.5 rounded-lg text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)] transition-all active:scale-95 text-xs w-full"
                         title="Disengaged - wandering gaze"
                     >
-                        -_-
+                        &gt;_&gt;
                     </button>
                 </div>
             </div>
