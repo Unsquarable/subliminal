@@ -42,6 +42,13 @@ export const DynamicEyeLogo = ({
         const meaningAction = params.meaningAction;
         const meaningActive = params.meaningActive;
 
+        console.log('[DynamicEyeLogo] Meaning animation effect:', {
+            meaningActive,
+            meaningAction,
+            meaning: params.meaning,
+            hasParams: !!params
+        });
+
         if (!meaningActive || !meaningAction) {
             // Clear any ongoing meaning animation
             if (meaningBlinkTimerRef.current) {
@@ -52,16 +59,23 @@ export const DynamicEyeLogo = ({
             return;
         }
 
+        console.log('[DynamicEyeLogo] Starting meaning animation:', {
+            action: meaningAction,
+            blinkCount: params.blinkCount,
+            blinkDuration: params.blinkDuration
+        });
+
         // Handle different meaning actions
         if (meaningAction === 'blink' || meaningAction === 'quickBlink' || meaningAction === 'slowBlink') {
             const blinkCount = params.blinkCount || 1;
-            const blinkDuration = params.blinkDuration || 400;
-            const blinkInterval = params.blinkInterval || 200;
+            const blinkDuration = params.blinkDuration || 600;
+            const blinkInterval = params.blinkInterval || 300;
 
             // Start blink sequence
             let currentCount = 0;
             const performBlink = () => {
                 if (currentCount < blinkCount) {
+                    console.log('[DynamicEyeLogo] Performing blink:', { currentCount: currentCount + 1, blinkDuration });
                     setMeaningBlinkState({ isBlinking: true, count: currentCount + 1, targetCount: blinkCount });
                     currentCount++;
 
@@ -74,6 +88,7 @@ export const DynamicEyeLogo = ({
                             meaningBlinkTimerRef.current = setTimeout(performBlink, blinkInterval);
                         } else {
                             // All blinks complete
+                            console.log('[DynamicEyeLogo] Blink sequence complete');
                             meaningBlinkTimerRef.current = null;
                         }
                     }, blinkDuration);
@@ -83,6 +98,10 @@ export const DynamicEyeLogo = ({
             performBlink();
         } else if (meaningAction === 'doubleBlink') {
             // Double blink: two rapid blinks
+            const blinkDuration = params.blinkDuration || 300;
+            const blinkInterval = params.blinkInterval || 300;
+            
+            console.log('[DynamicEyeLogo] Starting double blink:', { blinkDuration, blinkInterval });
             setMeaningBlinkState({ isBlinking: true, count: 1, targetCount: 2 });
             meaningBlinkTimerRef.current = setTimeout(() => {
                 setMeaningBlinkState({ isBlinking: false, count: 1, targetCount: 2 });
@@ -90,14 +109,19 @@ export const DynamicEyeLogo = ({
                     setMeaningBlinkState({ isBlinking: true, count: 2, targetCount: 2 });
                     meaningBlinkTimerRef.current = setTimeout(() => {
                         setMeaningBlinkState({ isBlinking: false, count: 2, targetCount: 2 });
+                        console.log('[DynamicEyeLogo] Double blink complete');
                         meaningBlinkTimerRef.current = null;
-                    }, 200);
-                }, 200);
-            }, 200);
+                    }, blinkDuration);
+                }, blinkInterval);
+            }, blinkDuration);
         } else if (meaningAction === 'eyeRoll') {
             // Eye roll: temporary gaze offset
             // This is handled via gazeX/gazeY offset in the component
             // The offset is already applied via animationState parameters
+            console.log('[DynamicEyeLogo] Eye roll:', {
+                pupilOffsetX: params.pupilOffsetX,
+                pupilOffsetY: params.pupilOffsetY
+            });
         }
 
         return () => {
@@ -105,14 +129,13 @@ export const DynamicEyeLogo = ({
                 clearTimeout(meaningBlinkTimerRef.current);
             }
         };
-    }, [animationState?.parameters?.meaningActive, animationState?.parameters?.meaningAction]);
+    }, [animationState?.parameters?.meaningActive, animationState?.parameters?.meaningAction, animationState?.parameters?.meaning]);
 
-    // Apply meaning blink state to isBlinking
-    if (meaningBlinkState.isBlinking) {
-        isBlinking = true;
-    }
+    // Apply meaning blink state to isBlinking (must be after state is set)
+    const effectiveIsBlinking = meaningBlinkState.isBlinking || isBlinking;
     // Eye state: 0 = closed, 1 = open
-    const eyeOpenAmount = (isOpen && isFocused && !isBlinking) ? 1 : 0;
+    // Use effectiveIsBlinking which includes meaning animations
+    const eyeOpenAmount = (isOpen && isFocused && !effectiveIsBlinking) ? 1 : 0;
 
     // Emotion-to-eyelid mapping (upper and lower positions: 0-1 range)
     // Enhanced ranges for more dramatic expressions
