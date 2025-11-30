@@ -135,7 +135,7 @@ export const LayerDebugMenu = ({
                         O_O
                     </button>
                 </div>
-                </div>
+            </div>
             </div>
 
             {/* Right side: Layer 3 and 4 */}
@@ -159,7 +159,7 @@ export const LayerDebugMenu = ({
                     </div>
                 </label>
                 <div className="text-[9px] text-[var(--text-secondary)] text-center mt-2">Coming soon</div>
-            </div>
+                </div>
 
             {/* Layer 4: States */}
             <div className="bg-[var(--bg-secondary)] p-3 rounded-2xl shadow-xl border border-[var(--border)] backdrop-blur-sm bg-opacity-90 w-20">
@@ -207,6 +207,7 @@ export const LayerDebugMenu = ({
                         &gt;_&gt;
                     </button>
                 </div>
+            </div>
             </div>
         </>
     );
