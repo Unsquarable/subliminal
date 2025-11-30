@@ -19,6 +19,7 @@ export const DynamicEyeLogo = ({
     // Meaning animation state
     const [meaningBlinkState, setMeaningBlinkState] = React.useState({ isBlinking: false, count: 0, targetCount: 0 });
     const meaningBlinkTimerRef = React.useRef(null);
+    const isAnimatingRef = React.useRef(false); // Prevent effect from re-running during animation
 
     // If animationState is provided, use it to override individual props
     if (animationState && animationState.parameters) {
@@ -46,16 +47,25 @@ export const DynamicEyeLogo = ({
             meaningActive,
             meaningAction,
             meaning: params.meaning,
-            hasParams: !!params
+            hasParams: !!params,
+            isAnimating: isAnimatingRef.current
         });
 
+        // If already animating, don't restart (prevents re-running during animation)
+        if (isAnimatingRef.current) {
+            console.log('[DynamicEyeLogo] Animation already in progress, skipping');
+            return;
+        }
+
         if (!meaningActive || !meaningAction) {
-            // Clear any ongoing meaning animation
-            if (meaningBlinkTimerRef.current) {
-                clearTimeout(meaningBlinkTimerRef.current);
-                meaningBlinkTimerRef.current = null;
+            // Clear any ongoing meaning animation only if not currently animating
+            if (!isAnimatingRef.current) {
+                if (meaningBlinkTimerRef.current) {
+                    clearTimeout(meaningBlinkTimerRef.current);
+                    meaningBlinkTimerRef.current = null;
+                }
+                setMeaningBlinkState({ isBlinking: false, count: 0, targetCount: 0 });
             }
-            setMeaningBlinkState({ isBlinking: false, count: 0, targetCount: 0 });
             return;
         }
 
@@ -68,8 +78,11 @@ export const DynamicEyeLogo = ({
         // Handle different meaning actions
         if (meaningAction === 'blink' || meaningAction === 'quickBlink' || meaningAction === 'slowBlink') {
             const blinkCount = params.blinkCount || 1;
-            const blinkDuration = params.blinkDuration || 600;
+            const blinkDuration = params.blinkDuration || 800;
             const blinkInterval = params.blinkInterval || 300;
+
+            // Mark as animating
+            isAnimatingRef.current = true;
 
             // Start blink sequence
             let currentCount = 0;
@@ -90,6 +103,7 @@ export const DynamicEyeLogo = ({
                             // All blinks complete
                             console.log('[DynamicEyeLogo] Blink sequence complete');
                             meaningBlinkTimerRef.current = null;
+                            isAnimatingRef.current = false;
                         }
                     }, blinkDuration);
                 }
@@ -101,6 +115,9 @@ export const DynamicEyeLogo = ({
             const blinkDuration = params.blinkDuration || 400;
             const blinkInterval = params.blinkInterval || 400;
             
+            // Mark as animating
+            isAnimatingRef.current = true;
+            
             console.log('[DynamicEyeLogo] Starting double blink:', { blinkDuration, blinkInterval });
             
             // First blink
@@ -108,9 +125,11 @@ export const DynamicEyeLogo = ({
             meaningBlinkTimerRef.current = setTimeout(() => {
                 // End first blink
                 setMeaningBlinkState({ isBlinking: false, count: 1, targetCount: 2 });
+                console.log('[DynamicEyeLogo] First blink complete, waiting for interval');
                 
                 // Wait for interval, then start second blink
                 meaningBlinkTimerRef.current = setTimeout(() => {
+                    console.log('[DynamicEyeLogo] Starting second blink');
                     setMeaningBlinkState({ isBlinking: true, count: 2, targetCount: 2 });
                     
                     // End second blink
@@ -118,6 +137,7 @@ export const DynamicEyeLogo = ({
                         setMeaningBlinkState({ isBlinking: false, count: 2, targetCount: 2 });
                         console.log('[DynamicEyeLogo] Double blink complete');
                         meaningBlinkTimerRef.current = null;
+                        isAnimatingRef.current = false;
                     }, blinkDuration);
                 }, blinkInterval);
             }, blinkDuration);
@@ -132,8 +152,10 @@ export const DynamicEyeLogo = ({
         }
 
         return () => {
-            if (meaningBlinkTimerRef.current) {
+            // Only cleanup if not currently animating (to prevent interrupting active animations)
+            if (!isAnimatingRef.current && meaningBlinkTimerRef.current) {
                 clearTimeout(meaningBlinkTimerRef.current);
+                meaningBlinkTimerRef.current = null;
             }
         };
     }, [animationState?.parameters?.meaningActive, animationState?.parameters?.meaningAction, animationState?.parameters?.meaning]);
