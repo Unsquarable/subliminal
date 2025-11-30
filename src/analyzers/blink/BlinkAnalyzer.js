@@ -125,12 +125,12 @@ export class BlinkAnalyzer extends Analyzer {
 
     /**
      * Manually trigger a blink event (for testing/debugging)
-     * @param {number} [duration=150] - Blink duration in milliseconds
+     * @param {number} [duration=300] - Blink duration in milliseconds
      */
-    triggerBlink(duration = 150) {
+    triggerBlink(duration = 300) {
         const timestamp = Date.now();
         
-        // Emit blink start state
+        // Emit blink start state immediately
         this.emitEvent({
             type: 'blink_state',
             timestamp,
@@ -145,8 +145,35 @@ export class BlinkAnalyzer extends Analyzer {
             priority: this.defaultPriority
         });
 
+        // Emit intermediate blink_state events to keep the blink visible during the duration
+        // This ensures the blink state is maintained even with buffering
+        const interval = 50; // Emit every 50ms (matches EventOrchestrator buffer window)
+        const intervals = Math.floor(duration / interval);
+        let intervalCount = 0;
+        
+        const intervalId = setInterval(() => {
+            intervalCount++;
+            if (intervalCount < intervals) {
+                // Keep emitting blink_state during the blink
+                this.emitEvent({
+                    type: 'blink_state',
+                    timestamp: Date.now(),
+                    data: {
+                        isBlinking: true,
+                        blinkScore: 1.0,
+                        eyelidOpenness: 0.0,
+                        blinkRatePerMin: this.getBlinkRate(),
+                        blinkCount: this.blinkCount
+                    },
+                    confidence: 1.0,
+                    priority: this.defaultPriority
+                });
+            }
+        }, interval);
+
         // After duration, emit blink end
         setTimeout(() => {
+            clearInterval(intervalId);
             const endTimestamp = Date.now();
             this.blinkCount++;
             this.lastBlinkTime = endTimestamp;

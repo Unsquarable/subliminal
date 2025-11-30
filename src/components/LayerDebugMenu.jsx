@@ -181,7 +181,8 @@ export const LayerDebugMenu = ({
                             if (analyzerManager) {
                                 const blinkAnalyzer = analyzerManager.getAnalyzer('blink');
                                 if (blinkAnalyzer && blinkAnalyzer.triggerBlink) {
-                                    blinkAnalyzer.triggerBlink(150);
+                                    // Use 300ms for a more visible blink (longer than animation config 200ms for better visibility)
+                                    blinkAnalyzer.triggerBlink(300);
                                 }
                             }
                         }}
