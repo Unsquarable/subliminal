@@ -92,7 +92,7 @@ export const LayerDebugMenu = ({
                         className="p-1.5 rounded-lg text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)] transition-all active:scale-95 text-xs flex items-center justify-center whitespace-nowrap"
                         title="Clear"
                     >
-                        •.• 
+                        •_• 
                     </button>
                     <button
                         onClick={() => {
@@ -122,7 +122,7 @@ export const LayerDebugMenu = ({
                         className="p-1.5 rounded-lg text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)] transition-all active:scale-95 text-xs flex items-center justify-center whitespace-nowrap"
                         title="Angry"
                     >
-                        •.•"
+                        •_•"
                     </button>
                     <button
                         onClick={() => {
