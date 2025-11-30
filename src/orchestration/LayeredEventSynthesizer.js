@@ -35,12 +35,15 @@ export class LayeredEventSynthesizer {
         });
 
         // Initialize layered state
+        // Note: states layer needs layers object, so we initialize it after creating the object
         const layers = {
             mirroring: this.getMirroringLayer(eventsByType, timestamp),
             emotions: this.getEmotionsLayer(eventsByType, timestamp),
-            meaning: this.getMeaningLayer(eventsByType, timestamp), // Future
-            states: this.getStatesLayer(eventsByType, timestamp, layers)
+            meaning: this.getMeaningLayer(eventsByType, timestamp)
         };
+        
+        // Add states layer after layers object is created (it needs reference to layers)
+        layers.states = this.getStatesLayer(eventsByType, timestamp, layers);
 
         // Combine layers into final parameters
         const finalParams = this.combineLayers(layers, timestamp);
