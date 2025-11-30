@@ -99,29 +99,9 @@ export class HeadGestureAnalyzer extends Analyzer {
             const detectedGesture = this.gestureDetector.processFrame(pose);
             
             if (!detectedGesture) {
-                // Log occasionally to see if gestures are being detected but filtered
-                if (this.frameCount % 90 === 0) { // Every ~3 seconds
-                    const poseHistorySize = this.gestureDetector.poseHistory.size();
-                    console.log('[HeadGestureAnalyzer] No gesture detected:', {
-                        poseHistorySize,
-                        hasPose: !!pose,
-                        pitch: pose?.pitch?.toFixed(1),
-                        yaw: pose?.yaw?.toFixed(1),
-                        roll: pose?.roll?.toFixed(1)
-                    });
-                }
                 return;
             }
 
-            // Debug: log when gesture is detected (before filtering)
-            console.log('[HeadGestureAnalyzer] Raw gesture detected:', {
-                type: detectedGesture.type,
-                confidence: detectedGesture.confidence?.toFixed(2),
-                speed: detectedGesture.speed,
-                amplitude: detectedGesture.amplitude,
-                oscillations: detectedGesture.oscillations,
-                frequency: detectedGesture.frequency
-            });
 
             // Check cooldown to prevent duplicate detections
             const now = timestamp || performance.now();
@@ -135,15 +115,6 @@ export class HeadGestureAnalyzer extends Analyzer {
 
             // Check confidence threshold
             if (detectedGesture.confidence < this.minConfidence) {
-                // Log all low confidence detections to help tune threshold
-                console.log('[HeadGestureAnalyzer] Gesture skipped (low confidence):', {
-                    type: detectedGesture.type,
-                    confidence: detectedGesture.confidence.toFixed(2),
-                    minRequired: this.minConfidence,
-                    amplitude: detectedGesture.amplitude,
-                    oscillations: detectedGesture.oscillations,
-                    frequency: detectedGesture.frequency
-                });
                 return;
             }
 
@@ -151,10 +122,6 @@ export class HeadGestureAnalyzer extends Analyzer {
             const interpreted = this.culturalMapper.interpret(detectedGesture);
             
             if (!interpreted || !interpreted.meaning) {
-                console.log('[HeadGestureAnalyzer] Gesture skipped (no meaning):', {
-                    interpreted: interpreted ? 'exists' : 'null',
-                    meaning: interpreted?.meaning
-                });
                 return;
             }
 
@@ -162,11 +129,6 @@ export class HeadGestureAnalyzer extends Analyzer {
             this.lastGestureTime = now;
 
             // Emit meaning event
-            console.log('[HeadGestureAnalyzer] Emitting meaning event:', {
-                meaning: interpreted.meaning,
-                gestureType: detectedGesture.type,
-                confidence: interpreted.confidence?.toFixed(2)
-            });
             this.emitEvent({
                 type: 'meaning',
                 timestamp: now,

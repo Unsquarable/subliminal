@@ -113,21 +113,6 @@ export class GestureDetector {
     detectVerticalNod() {
         const window = this.poseHistory.getWindow(2000); // Last 2 seconds
 
-        // Debug logging every 3 seconds
-        const now = performance.now();
-        if (!this._lastNodDebug || now - this._lastNodDebug > 3000) {
-            this._lastNodDebug = now;
-            console.log('🔍 [Nod Detection]', {
-                bufferSize: this.poseHistory.size(),
-                windowSize: window.length,
-                needsAtLeast: 15,
-                pitchRange: window.length > 0 ? {
-                    min: Math.min(...window.map(p => p.pitch)).toFixed(1),
-                    max: Math.max(...window.map(p => p.pitch)).toFixed(1),
-                    amplitude: (Math.max(...window.map(p => p.pitch)) - Math.min(...window.map(p => p.pitch))).toFixed(1)
-                } : 'N/A'
-            });
-        }
 
         if (window.length < 10) { // Reduced from 15 to 10 for faster detection
             return null;
@@ -161,16 +146,6 @@ export class GestureDetector {
         // Need at least one complete oscillation
         const oscillations = Math.min(peaks.length, troughs.length);
         if (oscillations < threshold.minOscillations) {
-            // Log occasionally to help debug
-            if (Math.random() < 0.1) {
-                console.log('[GestureDetector] Nod detection failed:', {
-                    windowSize: window.length,
-                    amplitude: amplitude.toFixed(1),
-                    peaks: peaks.length,
-                    troughs: troughs.length,
-                    oscillations
-                });
-            }
             return null;
         }
 
@@ -178,15 +153,8 @@ export class GestureDetector {
         const duration = (window[window.length - 1].timestamp - window[0].timestamp) / 1000;
         const frequency = oscillations / duration;
 
-        // Check frequency range (more lenient)
+        // Check frequency range
         if (frequency < threshold.minFrequency || frequency > threshold.maxFrequency) {
-            if (Math.random() < 0.1) {
-                console.log('[GestureDetector] Nod frequency out of range:', {
-                    frequency: frequency.toFixed(2),
-                    min: threshold.minFrequency,
-                    max: threshold.maxFrequency
-                });
-            }
             return null;
         }
 
@@ -228,39 +196,10 @@ export class GestureDetector {
         // Calculate amplitude first
         const amplitude = Math.max(...yawValues) - Math.min(...yawValues);
         
-        // Debug logging occasionally
-        const now = performance.now();
-        if (!this._lastShakeDebug || now - this._lastShakeDebug > 3000) {
-            this._lastShakeDebug = now;
-            console.log('🔍 [Shake Detection]', {
-                bufferSize: this.poseHistory.size(),
-                windowSize: window.length,
-                yawRange: window.length > 0 ? {
-                    min: Math.min(...yawValues).toFixed(1),
-                    max: Math.max(...yawValues).toFixed(1),
-                    amplitude: amplitude.toFixed(1),
-                    needsAtLeast: threshold.minAmplitude
-                } : 'N/A'
-            });
-        }
         
         // Use a slightly more lenient threshold (0.5 degrees tolerance) to account for timing differences
         const effectiveThreshold = threshold.minAmplitude - 0.5;
         if (amplitude < effectiveThreshold) {
-            // Log when amplitude is close to threshold (within 1 degree)
-            if (amplitude >= threshold.minAmplitude - 1.0) {
-                console.log('[GestureDetector] Shake amplitude too small (close to threshold):', {
-                    amplitude: amplitude.toFixed(2),
-                    minRequired: threshold.minAmplitude,
-                    effectiveThreshold: effectiveThreshold.toFixed(2),
-                    difference: (amplitude - threshold.minAmplitude).toFixed(2)
-                });
-            } else if (Math.random() < 0.1) {
-                console.log('[GestureDetector] Shake amplitude too small:', {
-                    amplitude: amplitude.toFixed(1),
-                    minRequired: threshold.minAmplitude
-                });
-            }
             return null;
         }
 
@@ -275,20 +214,6 @@ export class GestureDetector {
 
         const oscillations = Math.min(peaks.length, troughs.length);
         if (oscillations < threshold.minOscillations) {
-            // Always log when amplitude is large (likely legitimate gesture)
-            if (amplitude > 20 || Math.random() < 0.1) {
-                console.log('[GestureDetector] Shake detection failed (oscillations):', {
-                    windowSize: window.length,
-                    amplitude: amplitude.toFixed(1),
-                    peaks: peaks.length,
-                    troughs: troughs.length,
-                    oscillations,
-                    minRequired: threshold.minOscillations,
-                    baseline: baseline.toFixed(1),
-                    relativeThreshold: relativeThreshold.toFixed(1),
-                    yawValues: yawValues.slice(0, 10).map(v => v.toFixed(1)) // First 10 values for debugging
-                });
-            }
             return null;
         }
 
@@ -297,16 +222,6 @@ export class GestureDetector {
         const frequency = oscillations / duration;
 
         if (frequency < threshold.minFrequency || frequency > threshold.maxFrequency) {
-            // Always log when amplitude is large
-            if (amplitude > 20) {
-                console.log('[GestureDetector] Shake detection failed (frequency):', {
-                    frequency: frequency.toFixed(2),
-                    minRequired: threshold.minFrequency,
-                    maxAllowed: threshold.maxFrequency,
-                    oscillations,
-                    duration: duration.toFixed(2)
-                });
-            }
             return null;
         }
 
@@ -317,24 +232,9 @@ export class GestureDetector {
 
         // Additional validation for shake: require at least 2 oscillations for a clear shake gesture
         // This helps reduce false positives from natural head movement
-        // BUT: if amplitude is very large (like 59.5 degrees), it's clearly intentional
-        if (oscillations < 2) {
-            // Only reject if amplitude is also small (subtle movements might be accidental)
-            // Large amplitudes (20+ degrees) are clearly intentional gestures
-            if (amplitude < 20) {
-                console.log('[GestureDetector] Shake rejected: insufficient oscillations for small amplitude:', {
-                    oscillations,
-                    amplitude: amplitude.toFixed(1),
-                    threshold: 20
-                });
-                return null;
-            } else {
-                // Large amplitude with 1 oscillation is still valid (might be a single strong shake)
-                console.log('[GestureDetector] Shake accepted: large amplitude compensates for single oscillation:', {
-                    oscillations,
-                    amplitude: amplitude.toFixed(1)
-                });
-            }
+        // BUT: if amplitude is very large (20+ degrees), it's clearly intentional
+        if (oscillations < 2 && amplitude < 20) {
+            return null;
         }
 
         let speed = 'normal';
@@ -342,17 +242,6 @@ export class GestureDetector {
         else if (frequency < 1.0) speed = 'slow';
 
         const confidence = this.calculateConfidence(amplitude, frequency, oscillations);
-        
-        // Always log successful shake detection
-        console.log('[GestureDetector] ✅ Shake detected successfully:', {
-            amplitude: amplitude.toFixed(1),
-            oscillations,
-            frequency: frequency.toFixed(2),
-            speed,
-            confidence: confidence.toFixed(2),
-            peaks: peaks.length,
-            troughs: troughs.length
-        });
 
         return {
             type: 'horizontalShake',
