@@ -2,7 +2,7 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 import { createFaceLandmarker, detectFace } from '../services/vision/faceLandmarker';
 import { AnalyzerManager } from '../analyzers/AnalyzerManager.js';
 import { EventOrchestrator } from '../orchestration/EventOrchestrator.js';
-import { EventSynthesizer } from '../orchestration/EventSynthesizer.js';
+import { LayeredEventSynthesizer } from '../orchestration/LayeredEventSynthesizer.js';
 import { AnimationSynthesizer } from '../animations/AnimationSynthesizer.js';
 
 /**
@@ -113,14 +113,33 @@ export const useSubliminal = ({
                 orchestrator.start();
 
                 // Initialize synthesizers
-                const eventSynthesizer = new EventSynthesizer();
+                const eventSynthesizer = new LayeredEventSynthesizer();
                 const animationSynthesizer = new AnimationSynthesizer();
                 eventSynthesizerRef.current = eventSynthesizer;
                 animationSynthesizerRef.current = animationSynthesizer;
 
                 // Subscribe to synthesized events
                 orchestrator.getSynthesizedStream().subscribe(synthesizedEvent => {
+                    // Check for meaning events in the synthesized event
+                    const meaningEvents = synthesizedEvent.events?.filter(e => e.type === 'meaning') || [];
+                    if (meaningEvents.length > 0) {
+                        console.log('[useSubliminal] Received synthesized event with meaning:', {
+                            count: meaningEvents.length,
+                            meanings: meaningEvents.map(e => e.data?.meaning)
+                        });
+                    }
+
                     const synthesized = eventSynthesizer.synthesize(synthesizedEvent);
+                    
+                    // Check if meaning is in the synthesized result
+                    if (synthesized.parameters?.meaningActive) {
+                        console.log('[useSubliminal] Synthesized result has meaning:', {
+                            meaning: synthesized.parameters.meaning,
+                            active: synthesized.parameters.meaningActive,
+                            action: synthesized.parameters.meaningAction
+                        });
+                    }
+
                     const animationState = animationSynthesizer.synthesize(synthesized);
 
                     // Apply manual emotion override if set

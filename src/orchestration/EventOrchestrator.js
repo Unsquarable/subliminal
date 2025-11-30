@@ -88,6 +88,13 @@ export class EventOrchestrator {
 
         // Subscribe to analyzer events and forward to combined stream
         const subscription = stream.subscribe(event => {
+            if (event.type === 'meaning') {
+                console.log('[EventOrchestrator] Received meaning event from analyzer:', {
+                    analyzerId: analyzer.getId(),
+                    eventType: event.type,
+                    meaning: event.data?.meaning
+                });
+            }
             this.combinedStream.next(event);
         });
 
@@ -133,8 +140,22 @@ export class EventOrchestrator {
         // Set up filtering subscription (if not already set up)
         if (!this.filteringSubscription) {
             this.filteringSubscription = this.combinedStream.subscribe(event => {
+                if (event.type === 'meaning') {
+                    console.log('[EventOrchestrator] Processing meaning event in combined stream:', {
+                        eventType: event.type,
+                        meaning: event.data?.meaning,
+                        allowed: this.shouldAllowEvent(event)
+                    });
+                }
                 if (this.shouldAllowEvent(event)) {
+                    if (event.type === 'meaning') {
+                        console.log('[EventOrchestrator] Meaning event passed filter, forwarding to buffered stream');
+                    }
                     this.filteredStream.next(event);
+                } else {
+                    if (event.type === 'meaning') {
+                        console.log('[EventOrchestrator] Meaning event filtered out (layer disabled)');
+                    }
                 }
             });
             this.subscriptions.push(this.filteringSubscription);
@@ -148,6 +169,15 @@ export class EventOrchestrator {
         // Subscribe to buffered events
         const subscription = bufferedStream.subscribe(events => {
             if (events.length === 0) return;
+
+            // Check if there are meaning events
+            const meaningEvents = events.filter(e => e.type === 'meaning');
+            if (meaningEvents.length > 0) {
+                console.log('[EventOrchestrator] Buffered meaning events:', {
+                    count: meaningEvents.length,
+                    meanings: meaningEvents.map(e => e.data?.meaning)
+                });
+            }
 
             // Create synthesized event
             const synthesized = {
@@ -164,6 +194,9 @@ export class EventOrchestrator {
             });
 
             // Emit synthesized event
+            if (meaningEvents.length > 0) {
+                console.log('[EventOrchestrator] Emitting synthesized event with meaning events');
+            }
             this.synthesizedStream.next(synthesized);
         });
 
