@@ -55,11 +55,17 @@ export class HeadGestureAnalyzer extends Analyzer {
             return;
         }
 
-        if (!faceResult.faceLandmarks || !Array.isArray(faceResult.faceLandmarks)) {
+        if (!faceResult.faceLandmarks || !Array.isArray(faceResult.faceLandmarks) || faceResult.faceLandmarks.length === 0) {
             // Debug: log occasionally when landmarks are missing
             if (this.frameCount % 60 === 0) { // Log every ~2 seconds at 30fps
                 console.log('[HeadGestureAnalyzer] No face landmarks available');
             }
+            return;
+        }
+
+        // Get the first face's landmarks (MediaPipe returns array of faces)
+        const landmarks = faceResult.faceLandmarks[0];
+        if (!landmarks || !Array.isArray(landmarks)) {
             return;
         }
 
@@ -72,7 +78,7 @@ export class HeadGestureAnalyzer extends Analyzer {
         try {
             // Extract head pose from landmarks
             this.poseExtractionCount++;
-            const pose = this.headPoseTracker.extractPose(faceResult.faceLandmarks);
+            const pose = this.headPoseTracker.extractPose(landmarks);
             if (!pose) {
                 this.poseExtractionFailures++;
                 // Log pose extraction failure rate occasionally
