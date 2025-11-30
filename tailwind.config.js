@@ -14,6 +14,12 @@ export default {
                 'accent-hover': '#E8DEF8',
                 'on-accent': '#381E72',
             },
+            width: {
+                '11': '2.75rem', // 44px - ensure w-11 is available
+            },
+            height: {
+                '6': '1.5rem', // 24px - ensure h-6 is available
+            },
         },
     },
     plugins: [],
