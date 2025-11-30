@@ -22,24 +22,25 @@ export const LayerDebugMenu = ({
     };
 
     return (
-        <div className="fixed top-6 right-6 flex flex-col gap-3 z-50">
+        <div className="fixed top-6 right-6 flex flex-col gap-4 z-50">
             {/* Layer 0: Mirroring */}
             <div className="bg-[var(--bg-secondary)] p-3 rounded-2xl shadow-xl border border-[var(--border)] backdrop-blur-sm bg-opacity-90 w-20">
                 <div className="text-center mb-2">
                     <div className="text-xs font-semibold text-[var(--text-primary)] mb-1">Layer 0</div>
                     <div className="text-[10px] text-[var(--text-secondary)]">Mirroring</div>
                 </div>
-                <label className="relative inline-flex items-center cursor-pointer w-full justify-center mb-2">
-                    <input
-                        type="checkbox"
-                        checked={layersEnabled.layer0}
-                        onChange={() => toggleLayerEnabled('layer0')}
-                        className="sr-only peer"
-                    />
-                    <div className="relative w-11 h-6 bg-gray-600 rounded-full peer peer-checked:bg-green-600 transition-colors">
-                        <div className={`absolute top-[2px] left-[2px] w-5 h-5 bg-white rounded-full transition-transform ${layersEnabled.layer0 ? 'translate-x-full' : 'translate-x-0'}`}></div>
-                    </div>
-                </label>
+                <div className="flex items-center justify-center mb-2">
+                    <button
+                        onClick={() => toggleLayerEnabled('layer0')}
+                        className="relative w-11 h-6 rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500"
+                        style={{ backgroundColor: layersEnabled.layer0 ? '#16a34a' : '#4b5563' }}
+                    >
+                        <div 
+                            className="absolute top-[2px] left-[2px] w-5 h-5 bg-white rounded-full shadow-md transition-transform duration-200 ease-in-out"
+                            style={{ transform: layersEnabled.layer0 ? 'translateX(20px)' : 'translateX(0px)' }}
+                        ></div>
+                    </button>
+                </div>
                 {/* Thinking and Focused buttons (pupil size) - stacked */}
                 <div className="flex flex-col gap-1">
                     <button
@@ -71,17 +72,18 @@ export const LayerDebugMenu = ({
                     <div className="text-xs font-semibold text-[var(--text-primary)] mb-1">Layer 1</div>
                     <div className="text-[10px] text-[var(--text-secondary)]">Emotions</div>
                 </div>
-                <label className="relative inline-flex items-center cursor-pointer w-full justify-center mb-2">
-                    <input
-                        type="checkbox"
-                        checked={layersEnabled.layer1}
-                        onChange={() => toggleLayerEnabled('layer1')}
-                        className="sr-only peer"
-                    />
-                    <div className="relative w-11 h-6 bg-gray-600 rounded-full peer peer-checked:bg-green-600 transition-colors">
-                        <div className={`absolute top-[2px] left-[2px] w-5 h-5 bg-white rounded-full transition-transform ${layersEnabled.layer1 ? 'translate-x-full' : 'translate-x-0'}`}></div>
-                    </div>
-                </label>
+                <div className="flex items-center justify-center mb-2">
+                    <button
+                        onClick={() => toggleLayerEnabled('layer1')}
+                        className="relative w-11 h-6 rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500"
+                        style={{ backgroundColor: layersEnabled.layer1 ? '#16a34a' : '#4b5563' }}
+                    >
+                        <div 
+                            className="absolute top-[2px] left-[2px] w-5 h-5 bg-white rounded-full shadow-md transition-transform duration-200 ease-in-out"
+                            style={{ transform: layersEnabled.layer1 ? 'translateX(20px)' : 'translateX(0px)' }}
+                        ></div>
+                    </button>
+                </div>
                 {/* Emotion buttons - stacked vertically */}
                 <div className="flex flex-col gap-1">
                     <button
@@ -140,18 +142,19 @@ export const LayerDebugMenu = ({
                     <div className="text-xs font-semibold text-[var(--text-primary)] mb-1">Layer 3</div>
                     <div className="text-[10px] text-[var(--text-secondary)]">Meaning</div>
                 </div>
-                <label className="relative inline-flex items-center cursor-pointer w-full justify-center">
-                    <input
-                        type="checkbox"
-                        checked={layersEnabled.layer3}
-                        onChange={() => toggleLayerEnabled('layer3')}
-                        className="sr-only peer"
+                <div className="flex items-center justify-center">
+                    <button
+                        onClick={() => toggleLayerEnabled('layer3')}
                         disabled
-                    />
-                    <div className="relative w-11 h-6 bg-gray-600 rounded-full opacity-50">
-                        <div className={`absolute top-[2px] left-[2px] w-5 h-5 bg-white rounded-full transition-transform ${layersEnabled.layer3 ? 'translate-x-full' : 'translate-x-0'}`}></div>
-                    </div>
-                </label>
+                        className="relative w-11 h-6 rounded-full opacity-50 cursor-not-allowed"
+                        style={{ backgroundColor: layersEnabled.layer3 ? '#16a34a' : '#4b5563' }}
+                    >
+                        <div 
+                            className="absolute top-[2px] left-[2px] w-5 h-5 bg-white rounded-full shadow-md transition-transform duration-200 ease-in-out"
+                            style={{ transform: layersEnabled.layer3 ? 'translateX(20px)' : 'translateX(0px)' }}
+                        ></div>
+                    </button>
+                </div>
                 <div className="text-[9px] text-[var(--text-secondary)] text-center mt-2">Coming soon</div>
             </div>
 
@@ -161,28 +164,41 @@ export const LayerDebugMenu = ({
                     <div className="text-xs font-semibold text-[var(--text-primary)] mb-1">Layer 4</div>
                     <div className="text-[10px] text-[var(--text-secondary)]">States</div>
                 </div>
-                <label className="relative inline-flex items-center cursor-pointer w-full justify-center mb-2">
-                    <input
-                        type="checkbox"
-                        checked={layersEnabled.layer4}
-                        onChange={() => toggleLayerEnabled('layer4')}
-                        className="sr-only peer"
-                    />
-                    <div className="relative w-11 h-6 bg-gray-600 rounded-full peer peer-checked:bg-green-600 transition-colors">
-                        <div className={`absolute top-[2px] left-[2px] w-5 h-5 bg-white rounded-full transition-transform ${layersEnabled.layer4 ? 'translate-x-full' : 'translate-x-0'}`}></div>
-                    </div>
-                </label>
-                {/* Disengaged button */}
-                <button
-                    onClick={() => {
-                        setManualEmotion('disengaged');
-                        setTimeout(() => setManualEmotion(null), 5000);
-                    }}
-                    className="p-1.5 rounded-lg text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)] transition-all active:scale-95 text-xs w-full"
-                    title="Disengaged - wandering gaze"
-                >
-                    -_-
-                </button>
+                <div className="flex items-center justify-center mb-2">
+                    <button
+                        onClick={() => toggleLayerEnabled('layer4')}
+                        className="relative w-11 h-6 rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500"
+                        style={{ backgroundColor: layersEnabled.layer4 ? '#16a34a' : '#4b5563' }}
+                    >
+                        <div 
+                            className="absolute top-[2px] left-[2px] w-5 h-5 bg-white rounded-full shadow-md transition-transform duration-200 ease-in-out"
+                            style={{ transform: layersEnabled.layer4 ? 'translateX(20px)' : 'translateX(0px)' }}
+                        ></div>
+                    </button>
+                </div>
+                {/* Blink and Disengaged buttons - stacked */}
+                <div className="flex flex-col gap-1">
+                    <button
+                        onClick={() => {
+                            setManualEmotion('blink');
+                            setTimeout(() => setManualEmotion(null), 200);
+                        }}
+                        className="p-1.5 rounded-lg text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)] transition-all active:scale-95 text-xs w-full"
+                        title="Blink - eye closure"
+                    >
+                        &gt;_&lt;
+                    </button>
+                    <button
+                        onClick={() => {
+                            setManualEmotion('disengaged');
+                            setTimeout(() => setManualEmotion(null), 5000);
+                        }}
+                        className="p-1.5 rounded-lg text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)] transition-all active:scale-95 text-xs w-full"
+                        title="Disengaged - wandering gaze"
+                    >
+                        -_-
+                    </button>
+                </div>
             </div>
         </div>
     );

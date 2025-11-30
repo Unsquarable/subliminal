@@ -123,9 +123,15 @@ export const useSubliminalRefactored = ({
 
                     // Apply manual emotion override if set
                     if (manualEmotionRef.current !== null) {
-                        animationState.parameters.emotion = manualEmotionRef.current;
-                        animationState.parameters.emotionConfidence = 1.0;
-                        animationState.parameters.emotionActive = true;
+                        // Special handling for 'blink' - it's a state, not an emotion
+                        if (manualEmotionRef.current === 'blink') {
+                            animationState.parameters.isBlinking = true;
+                            animationState.parameters.eyelidOpenness = 0.0;
+                        } else {
+                            animationState.parameters.emotion = manualEmotionRef.current;
+                            animationState.parameters.emotionConfidence = 1.0;
+                            animationState.parameters.emotionActive = true;
+                        }
                     }
 
                     setAnimationState(animationState);
