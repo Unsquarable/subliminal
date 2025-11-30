@@ -140,25 +140,56 @@ export const LayerDebugMenu = ({
 
             {/* Right side: Layer 3 and 4 */}
             <div className="fixed right-6 top-1/2 -translate-y-1/2 flex flex-col gap-4 z-50">
-                {/* Layer 3: Meaning (Placeholder) */}
-                <div className="bg-[var(--bg-secondary)] p-3 rounded-2xl shadow-xl border border-[var(--border)] backdrop-blur-sm bg-opacity-90 w-20 opacity-60">
+                {/* Layer 3: Meaning */}
+                <div className="bg-[var(--bg-secondary)] p-3 rounded-2xl shadow-xl border border-[var(--border)] backdrop-blur-sm bg-opacity-90 w-20">
                 <div className="text-center mb-2">
                     <div className="text-xs font-semibold text-[var(--text-primary)] mb-1">Layer 3</div>
                     <div className="text-[10px] text-[var(--text-secondary)]">Meaning</div>
                 </div>
-                <label className="relative inline-flex items-center cursor-not-allowed justify-center opacity-50 w-full">
+                <label className="relative inline-flex items-center cursor-pointer justify-center mb-2 w-full">
                     <input
                         type="checkbox"
                         checked={layersEnabled.layer3}
                         onChange={() => toggleLayerEnabled('layer3')}
-                        disabled
                         className="sr-only peer"
                     />
-                    <div className={`relative w-9 h-5 rounded-full transition-colors duration-200 ease-in-out ${layersEnabled.layer3 ? 'bg-green-600' : 'bg-gray-600'}`}>
+                    <div className={`relative w-9 h-5 rounded-full peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-green-500 peer-focus:ring-offset-2 transition-colors duration-200 ease-in-out ${layersEnabled.layer3 ? 'bg-green-600' : 'bg-gray-600'}`}>
                         <div className={`absolute top-[2px] left-[2px] bg-white border border-gray-300 rounded-full h-4 w-4 transition-transform duration-200 ease-in-out ${layersEnabled.layer3 ? 'translate-x-4' : 'translate-x-0'}`}></div>
                     </div>
                 </label>
-                <div className="text-[9px] text-[var(--text-secondary)] text-center mt-2">Coming soon</div>
+                {/* Yes and No buttons - stacked */}
+                <div className="flex flex-col gap-1">
+                    <button
+                        onClick={() => {
+                            // Trigger meaning event through analyzer
+                            if (analyzerManager) {
+                                const gestureAnalyzer = analyzerManager.getAnalyzer('gesture');
+                                if (gestureAnalyzer && gestureAnalyzer.triggerMeaning) {
+                                    gestureAnalyzer.triggerMeaning('yes');
+                                }
+                            }
+                        }}
+                        className="p-1.5 rounded-lg text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)] transition-all active:scale-95 text-xs flex items-center justify-center whitespace-nowrap"
+                        title="Yes - single blink"
+                    >
+                        Yes
+                    </button>
+                    <button
+                        onClick={() => {
+                            // Trigger meaning event through analyzer
+                            if (analyzerManager) {
+                                const gestureAnalyzer = analyzerManager.getAnalyzer('gesture');
+                                if (gestureAnalyzer && gestureAnalyzer.triggerMeaning) {
+                                    gestureAnalyzer.triggerMeaning('no');
+                                }
+                            }
+                        }}
+                        className="p-1.5 rounded-lg text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)] transition-all active:scale-95 text-xs flex items-center justify-center whitespace-nowrap"
+                        title="No - double blink"
+                    >
+                        No
+                    </button>
+                </div>
                 </div>
 
             {/* Layer 4: States */}

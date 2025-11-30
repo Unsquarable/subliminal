@@ -55,6 +55,10 @@ export class HeadGestureAnalyzer extends Analyzer {
             // Extract head pose from landmarks
             const pose = this.headPoseTracker.extractPose(faceResult.faceLandmarks);
             if (!pose) {
+                // Debug: log when pose extraction fails (but not too frequently)
+                if (this.frameCount % 30 === 0) { // Log every ~1 second at 30fps
+                    console.log('[HeadGestureAnalyzer] Pose extraction failed - no pose returned');
+                }
                 return;
             }
 
@@ -179,6 +183,47 @@ export class HeadGestureAnalyzer extends Analyzer {
      */
     getCulturalContext() {
         return this.culturalMapper.getInferredContext();
+    }
+
+    /**
+     * Manually trigger a meaning event (for testing/debugging)
+     * @param {string} meaning - 'yes', 'no', 'uncertain', 'greeting', 'respect'
+     */
+    triggerMeaning(meaning) {
+        const now = performance.now();
+        
+        // Map meaning to gesture type for consistency
+        const meaningToGestureType = {
+            'yes': 'verticalNod',
+            'no': 'horizontalShake',
+            'uncertain': 'headTilt',
+            'greeting': 'upwardNod',
+            'respect': 'headBow'
+        };
+
+        const gestureType = meaningToGestureType[meaning] || 'verticalNod';
+
+        console.log('[HeadGestureAnalyzer] Manual meaning trigger:', { meaning, gestureType });
+
+        // Emit meaning event directly
+        this.emitEvent({
+            type: 'meaning',
+            timestamp: now,
+            data: {
+                meaning: meaning,
+                gestureType: gestureType,
+                confidence: 1.0, // Manual trigger = full confidence
+                ambiguous: false,
+                alternativeMeaning: null,
+                speed: 'normal',
+                culturalContext: 'neutral',
+                gestureData: {
+                    manual: true // Flag to indicate manual trigger
+                }
+            },
+            confidence: 1.0,
+            priority: this.defaultPriority
+        });
     }
 }
 
