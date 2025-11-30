@@ -296,10 +296,23 @@ export class GestureDetector {
 
         // Additional validation for shake: require at least 2 oscillations for a clear shake gesture
         // This helps reduce false positives from natural head movement
+        // BUT: if amplitude is very large (like 59.5 degrees), it's clearly intentional
         if (oscillations < 2) {
             // Only reject if amplitude is also small (subtle movements might be accidental)
-            if (amplitude < threshold.minAmplitude * 1.5) {
+            // Large amplitudes (20+ degrees) are clearly intentional gestures
+            if (amplitude < 20) {
+                console.log('[GestureDetector] Shake rejected: insufficient oscillations for small amplitude:', {
+                    oscillations,
+                    amplitude: amplitude.toFixed(1),
+                    threshold: 20
+                });
                 return null;
+            } else {
+                // Large amplitude with 1 oscillation is still valid (might be a single strong shake)
+                console.log('[GestureDetector] Shake accepted: large amplitude compensates for single oscillation:', {
+                    oscillations,
+                    amplitude: amplitude.toFixed(1)
+                });
             }
         }
 

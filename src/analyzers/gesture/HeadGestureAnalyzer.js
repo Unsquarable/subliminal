@@ -117,7 +117,10 @@ export class HeadGestureAnalyzer extends Analyzer {
             console.log('[HeadGestureAnalyzer] Raw gesture detected:', {
                 type: detectedGesture.type,
                 confidence: detectedGesture.confidence?.toFixed(2),
-                speed: detectedGesture.speed
+                speed: detectedGesture.speed,
+                amplitude: detectedGesture.amplitude,
+                oscillations: detectedGesture.oscillations,
+                frequency: detectedGesture.frequency
             });
 
             // Check cooldown to prevent duplicate detections
@@ -159,6 +162,11 @@ export class HeadGestureAnalyzer extends Analyzer {
             this.lastGestureTime = now;
 
             // Emit meaning event
+            console.log('[HeadGestureAnalyzer] Emitting meaning event:', {
+                meaning: interpreted.meaning,
+                gestureType: detectedGesture.type,
+                confidence: interpreted.confidence?.toFixed(2)
+            });
             this.emitEvent({
                 type: 'meaning',
                 timestamp: now,
