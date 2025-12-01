@@ -876,6 +876,23 @@ The eye's gesture responses should **complement, not conflict with** existing em
     - Working for `yes` and `no` in neutral Western context.
     - Long-gesture semantics (acknowledgment, strong-no) are planned but not yet mapped to dedicated meanings.
 
+### Engagement Context and Response Policy (Design)
+
+Head gesture detection (Layer 3 – Meaning) is **decoupled** from whether the eye should visibly respond:
+
+- Detection:
+  - `HeadGestureAnalyzer` + `GestureDetector` always detect YES/NO (and future gestures) when motion matches thresholds.
+  - Emit `meaning` events with rich metadata (short/long, begin/end, duration, microCount).
+- Response:
+  - A separate **response policy** considers:
+    - **Layer 4 – States** (`engaged` / `disengaged`),
+    - **AttentionAnalyzer`** (`attentionScore`, `focusState`),
+    - User-configurable rules (per-meaning policies).
+  - Example rule: ignore YES/NO gestures when `disengaged === true` so that:
+    - A user looking away or with no face detected does not trigger head-gesture animations.
+
+This design keeps gesture recognition pure and allows contextual behavior (when to animate) to evolve independently.
+
 ### ❌ Dropped Features
 
 *No head gesture features have been explicitly dropped yet. This section will document gestures that were attempted but not feasible.*

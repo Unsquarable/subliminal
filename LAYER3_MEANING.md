@@ -313,6 +313,64 @@ This metadata allows:
   - Begin/end phases for long-running animations.
 - The Finetuning Workbench to visualize and tune thresholds using real gesture statistics.
 
+## Engagement-aware Response Policy (Design)
+
+Gesture detection in Layer 3 is designed to be **context-agnostic**:  
+`HeadGestureAnalyzer` always reports what it sees (YES, NO, etc.) with rich metadata.  
+Whether those gestures should actually **drive animations** depends on the user's **engagement state**.
+
+### Engagement Context
+
+Engagement is derived from other layers/analyzers:
+
+- **Layer 4 – States**:
+  - `engaged` / `disengaged` based on face detection and eye state.
+- **AttentionAnalyzer**:
+  - `attentionScore`, `focusState` (Focused / Distracted).
+
+In the orchestration layer, each synthesized event can be extended with:
+
+```js
+engagement: {
+  hasFace: boolean,
+  engaged: boolean,
+  disengaged: boolean,
+  attentionScore: number,
+  focusState: string,
+}
+```
+
+### Response Policy (when gestures should trigger animations)
+
+Instead of hardcoding engagement logic in the analyzer, a **response policy** can be applied in or just before `LayeredEventSynthesizer` / `AnimationSynthesizer`:
+
+```js
+const meaningPolicies = {
+  yes: {
+    requiresEngaged: true,
+    minAttentionScore: 50,
+  },
+  no: {
+    requiresEngaged: true,
+  },
+  // future: acknowledgment, strong_no, etc.
+};
+
+function shouldAnimateMeaning(meaningEvent, engagement) {
+  const policy = meaningPolicies[meaningEvent.data.meaning] || {};
+  if (policy.requiresEngaged && !engagement.engaged) return false;
+  if (policy.minAttentionScore !== undefined &&
+      engagement.attentionScore < policy.minAttentionScore) return false;
+  return true;
+}
+```
+
+This policy:
+
+- Keeps Layer 3 detection pure and reusable.
+- Ensures gestures like YES/NO are **ignored when the user is disengaged** (no face, wandering eye).
+- Can be extended to other meanings and conditions without changing analyzers.
+
 ## Performance
 
 - **Pose tracking**: Every frame (30fps)

@@ -108,6 +108,59 @@ Each analyzer processes face detection results and emits events:
   }
   ```
 
+## Stage 3.5: Engagement-aware Response Policy (Design)
+
+Before animations are applied, the system can take into account the user's **engagement state** to decide which events should actually drive visual responses.
+
+### Engagement Context
+
+Derived from:
+
+- **Layer 4 – States**: engaged / disengaged, blinking, wandering gaze.
+- **AttentionAnalyzer**: attention score, focus state.
+
+The orchestrator can attach an `engagement` snapshot to each synthesized event:
+
+```js
+{
+  events: [...],
+  timestamp,
+  context: {
+    videoElement,
+    canvasCtx,
+    engagement: {
+      hasFace: boolean,
+      engaged: boolean,
+      disengaged: boolean,
+      attentionScore: number,
+      focusState: string,
+    },
+  },
+}
+```
+
+### Response Policy for Meanings
+
+Meanings (YES, NO, future acknowledgments) from Layer 3 are filtered through a **response policy**:
+
+```js
+const meaningPolicies = {
+  yes: { requiresEngaged: true, minAttentionScore: 50 },
+  no:  { requiresEngaged: true },
+  // acknowledgment, strong_no, etc. can add their own rules
+};
+
+function shouldAnimateMeaning(meaningEvent, engagement) {
+  const policy = meaningPolicies[meaningEvent.data.meaning] || {};
+  if (policy.requiresEngaged && !engagement.engaged) return false;
+  if (policy.minAttentionScore !== undefined &&
+      engagement.attentionScore < policy.minAttentionScore) return false;
+  return true;
+}
+```
+
+Only meanings that pass this policy are forwarded to `LayeredEventSynthesizer` / `AnimationSynthesizer` to influence the final eye animation. This ensures, for example, that head gestures made while **disengaged** do not trigger YES/NO animations.
+
 ## Stage 4: AnimationSynthesizer
 
 - **Interprets animation configuration** from `animationConfig.json`
