@@ -591,6 +591,15 @@ export const layer4Config = ${JSON.stringify(layer4Config, null, 2)};
 
                     {/* Gesture detector thresholds (subset for yes/no) */}
                     <div className="mt-2 border-t border-[var(--border)] pt-2 space-y-2">
+                        {/*
+                          Gesture-level toggles should clearly reflect when the whole layer is off.
+                          If Layer 3 is not active (in focus mode or test mode), these toggles are
+                          visually disabled and do not change analyzer state.
+                        */}
+                        {(() => {
+                            const layer3Active = isTestMode ? layerStates.layer3 : focusedLayer === 'layer3';
+                            return (
+                                <>
                         <div className="flex items-center justify-between">
                             <div className="text-[10px] font-semibold">Vertical Nod (Yes)</div>
                             <label className="relative inline-flex items-center cursor-pointer">
@@ -598,9 +607,10 @@ export const layer4Config = ${JSON.stringify(layer4Config, null, 2)};
                                     type="checkbox"
                                     className="sr-only peer"
                                     checked={gestureToggles.verticalNod}
-                                    onChange={() => handleGestureToggle('verticalNod')}
+                                    disabled={!layer3Active}
+                                    onChange={() => layer3Active && handleGestureToggle('verticalNod')}
                                 />
-                                <div className="w-7 h-3.5 bg-gray-600 peer-focus:outline-none peer-focus:ring-1 peer-focus:ring-green-500 rounded-full peer-checked:bg-green-600 transition-colors duration-200 ease-in-out">
+                                <div className={`w-7 h-3.5 ${layer3Active ? 'bg-gray-600 peer-checked:bg-green-600' : 'bg-gray-700 opacity-60'} peer-focus:outline-none peer-focus:ring-1 peer-focus:ring-green-500 rounded-full transition-colors duration-200 ease-in-out`}>
                                     <div className={`h-2.5 w-2.5 bg-white rounded-full border border-gray-300 transform transition-transform duration-200 ease-in-out translate-y-0.5 ${
                                         gestureToggles.verticalNod ? 'translate-x-3.5' : 'translate-x-0.5'
                                     }`} />
@@ -644,15 +654,19 @@ export const layer4Config = ${JSON.stringify(layer4Config, null, 2)};
                                     type="checkbox"
                                     className="sr-only peer"
                                     checked={gestureToggles.horizontalShake}
-                                    onChange={() => handleGestureToggle('horizontalShake')}
+                                    disabled={!layer3Active}
+                                    onChange={() => layer3Active && handleGestureToggle('horizontalShake')}
                                 />
-                                <div className="w-7 h-3.5 bg-gray-600 peer-focus:outline-none peer-focus:ring-1 peer-focus:ring-green-500 rounded-full peer-checked:bg-green-600 transition-colors duration-200 ease-in-out">
+                                <div className={`w-7 h-3.5 ${layer3Active ? 'bg-gray-600 peer-checked:bg-green-600' : 'bg-gray-700 opacity-60'} peer-focus:outline-none peer-focus:ring-1 peer-focus:ring-green-500 rounded-full transition-colors duration-200 ease-in-out`}>
                                     <div className={`h-2.5 w-2.5 bg-white rounded-full border border-gray-300 transform transition-transform duration-200 ease-in-out translate-y-0.5 ${
                                         gestureToggles.horizontalShake ? 'translate-x-3.5' : 'translate-x-0.5'
                                     }`} />
                                 </div>
                             </label>
                         </div>
+                                </>
+                            );
+                        })()}
                         <div className="grid grid-cols-3 gap-2">
                             <div className="flex flex-col gap-1">
                                 <label className="text-[10px] text-[var(--text-secondary)]">Min amplitude (°)</label>
