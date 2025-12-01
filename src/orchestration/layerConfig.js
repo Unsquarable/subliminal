@@ -7,7 +7,9 @@ export const layerConfig = {
     layer0: {
         name: 'Mirroring',
         description: 'Base layer - eye landmarks, pupil, gaze, breathing',
-        eventTypes: ['blink', 'blink_state', 'gaze', 'pupil_dilation', 'breathing']
+        // Note: Blinking belongs strictly to Layer 4 (States).
+        // Layer 0 consumes blink_state for eyelid openness, but mapping ownership is Layer 4 only.
+        eventTypes: ['gaze', 'pupil_dilation', 'breathing']
     },
     layer1: {
         name: 'Emotions',
