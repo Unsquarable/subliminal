@@ -1,4 +1,5 @@
 import { Analyzer } from '../base/Analyzer.js';
+import { layer4Config } from '../../config/layerBehaviorConfig.js';
 
 /**
  * Blink Analyzer
@@ -11,9 +12,10 @@ export class BlinkAnalyzer extends Analyzer {
             priority: options.priority || 100 // High priority - blinks are important
         });
 
-        this.blinkThreshold = options.blinkThreshold || 0.5;
-        this.blinkWindowMs = options.blinkWindowMs || 60000; // 1 minute for rate calculation
-        this.maxHistorySize = options.maxHistorySize || 100;
+        // Centralized blink thresholds (Layer 4 - States)
+        this.blinkThreshold = options.blinkThreshold || layer4Config.blink.blinkThreshold;
+        this.blinkWindowMs = options.blinkWindowMs || layer4Config.blink.blinkWindowMs; // 1 minute for rate calculation
+        this.maxHistorySize = options.maxHistorySize || layer4Config.blink.maxHistorySize;
 
         // State tracking
         this.isBlinking = false;

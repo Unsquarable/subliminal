@@ -8,6 +8,7 @@
  */
 
 import { CircularBuffer } from './CircularBuffer.js';
+import { layer3Config } from '../../config/layerBehaviorConfig.js';
 
 export class GestureDetector {
     constructor(config = {}) {
@@ -20,35 +21,39 @@ export class GestureDetector {
         this.gestureCooldown = 500; // ms between gestures
 
         // Detection thresholds
+        // Centralized gesture thresholds from layerBehaviorConfig (Layer 3)
+        const det = layer3Config.gestures.detector;
         this.thresholds = {
             verticalNod: {
-                minAmplitude: 3,     // degrees (lowered from 5 for natural movement)
-                maxAmplitude: 40,    // degrees
-                minOscillations: 1,
-                minFrequency: 0.5,   // Hz
-                maxFrequency: 3.0    // Hz
+                minAmplitude: det.verticalNod.minAmplitude,
+                maxAmplitude: det.verticalNod.maxAmplitude,
+                minOscillations: det.verticalNod.minOscillations,
+                minFrequency: det.verticalNod.minFrequency,
+                maxFrequency: det.verticalNod.maxFrequency,
             },
             horizontalShake: {
-                minAmplitude: 2.5,   // degrees (lowered from 3 to be more sensitive, matches natural head movement)
-                maxAmplitude: 50,
-                minOscillations: 1,
-                minFrequency: 0.5,
-                maxFrequency: 4.0
+                minAmplitude: det.horizontalShake.minAmplitude,
+                maxAmplitude: det.horizontalShake.maxAmplitude,
+                minOscillations: det.horizontalShake.minOscillations,
+                minFrequency: det.horizontalShake.minFrequency,
+                maxFrequency: det.horizontalShake.maxFrequency,
+                largeAmplitudeThreshold: det.horizontalShake.largeAmplitudeThreshold,
+                amplitudeTolerance: det.horizontalShake.amplitudeTolerance,
             },
             headTilt: {
-                minAngle: 15,
-                sustainedDuration: 300 // ms
+                minAngle: det.headTilt.minAngle,
+                sustainedDuration: det.headTilt.sustainedDurationMs,
             },
             upwardNod: {
-                minAngle: 10,
-                quick: true // Single quick motion
+                minAngle: det.upwardNod.minAngle,
+                quick: det.upwardNod.quick,
             },
             headWobble: {
-                minAmplitude: 5,
-                maxAmplitude: 15,
-                minOscillations: 2,
-                smoothness: 0.6 // Ratio of smooth to jerky motion
-            }
+                minAmplitude: det.headWobble.minAmplitude,
+                maxAmplitude: det.headWobble.maxAmplitude,
+                minOscillations: det.headWobble.minOscillations,
+                smoothness: det.headWobble.smoothness,
+            },
         };
     }
 

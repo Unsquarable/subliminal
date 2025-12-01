@@ -2,6 +2,7 @@ import { Analyzer } from '../base/Analyzer.js';
 import { HeadPoseTracker } from '../../services/gestures/headPoseTracker.js';
 import { GestureDetector } from '../../services/gestures/gestureDetector.js';
 import { CulturalMapper } from '../../services/gestures/culturalMapper.js';
+import { layer3Config } from '../../config/layerBehaviorConfig.js';
 
 /**
  * Head Gesture Analyzer
@@ -15,22 +16,23 @@ export class HeadGestureAnalyzer extends Analyzer {
             priority: options.priority || 60 // Higher than emotions (50) but lower than states (100)
         });
 
-        this.minConfidence = options.minConfidence || 0.3; // Lowered from 0.5 to 0.3 for better detection of subtle gestures
-        this.cooldown = options.cooldown || 400; // Reduced from 800ms to 400ms to allow rapid gestures
-        this.sensitivity = options.sensitivity || 0.7;
+        // Centralized gesture analyzer thresholds (Layer 3 - Meaning)
+        this.minConfidence = options.minConfidence || layer3Config.gestures.analyzer.minConfidence;
+        this.cooldown = options.cooldown || layer3Config.gestures.analyzer.cooldownMs;
+        this.sensitivity = options.sensitivity || layer3Config.gestures.analyzer.sensitivity;
 
         // Initialize gesture detection components
         this.headPoseTracker = new HeadPoseTracker();
         this.gestureDetector = new GestureDetector({
             sensitivity: this.sensitivity,
-            minDuration: 200 // Reduced from 300ms for faster detection
+            minDuration: layer3Config.gestures.analyzer.gestureMinDurationMs,
         });
         this.culturalMapper = new CulturalMapper();
 
         // State tracking
         this.lastGestureTime = 0;
         this.lastPoseTime = 0;
-        this.poseTrackingInterval = 1; // Track pose every frame for better gesture detection (was 2)
+        this.poseTrackingInterval = layer3Config.gestures.analyzer.poseTrackingInterval;
         this.frameCount = 0;
         this.poseExtractionCount = 0;
         this.poseExtractionFailures = 0;

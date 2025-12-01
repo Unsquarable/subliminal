@@ -4,6 +4,7 @@ import { AnalyzerManager } from '../analyzers/AnalyzerManager.js';
 import { EventOrchestrator } from '../orchestration/EventOrchestrator.js';
 import { LayeredEventSynthesizer } from '../orchestration/LayeredEventSynthesizer.js';
 import { AnimationSynthesizer } from '../animations/AnimationSynthesizer.js';
+import { layer4Config } from '../config/layerBehaviorConfig.js';
 
 /**
  * Refactored useSubliminal hook using modular analyzer system
@@ -330,10 +331,10 @@ export const useSubliminal = ({
                 }
             }
         } else {
-            // No face detected - set to "disengaged" state after 1 second
+            // No face detected - set to "disengaged" state after configured timeout
             setHasFace(false);
             const timeSinceLastFace = startTimeMs - lastFaceDetectedTimeRef.current;
-            if (timeSinceLastFace > 1000 && manualEmotionRef.current === null) {
+            if (timeSinceLastFace > layer4Config.states.disengagedTimeoutMs && manualEmotionRef.current === null) {
                 setAnimationState(prev => ({
                     ...prev,
                     parameters: {

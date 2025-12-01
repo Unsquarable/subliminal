@@ -1,4 +1,5 @@
 import { Analyzer } from '../base/Analyzer.js';
+import { layer0Config } from '../../config/layerBehaviorConfig.js';
 
 /**
  * Gaze Analyzer
@@ -11,11 +12,12 @@ export class GazeAnalyzer extends Analyzer {
             priority: options.priority || 30 // Lower priority - continuous tracking
         });
 
-        this.sensitivity = options.sensitivity || 4.0;
-        this.centerX = options.centerX || 0.5;
-        this.centerY = options.centerY || 0.4;
-        this.smoothingAlpha = options.smoothingAlpha || 0.2;
-        this.logInterval = options.logInterval || 1000; // Log warnings every second
+        // Centralized gaze behavior for Layer 0 (Mirroring)
+        this.sensitivity = options.sensitivity || layer0Config.gaze.sensitivity;
+        this.centerX = options.centerX || layer0Config.gaze.centerX;
+        this.centerY = options.centerY || layer0Config.gaze.centerY;
+        this.smoothingAlpha = options.smoothingAlpha || layer0Config.gaze.smoothingAlpha;
+        this.logInterval = options.logInterval || layer0Config.gaze.logIntervalMs; // Log warnings every second
 
         // State tracking
         this.rawGazeX = 0.5;

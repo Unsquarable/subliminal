@@ -1,4 +1,5 @@
 import { Analyzer } from '../base/Analyzer.js';
+import { layer0Config } from '../../config/layerBehaviorConfig.js';
 
 /**
  * Breathing Analyzer
@@ -11,14 +12,15 @@ export class BreathingAnalyzer extends Analyzer {
             priority: options.priority || 20 // Lower priority - subtle effect
         });
 
-        this.historyWindowMs = options.historyWindowMs || 15000; // 15 seconds
-        this.minHistorySize = options.minHistorySize || 180; // ~3 seconds at 60fps
-        this.analysisWindowSize = options.analysisWindowSize || 600; // 10 seconds at 60fps
-        this.minAnalysisSize = options.minAnalysisSize || 60; // 1 second minimum
-        this.smoothingWindow = options.smoothingWindow || 10;
-        this.peakThreshold = options.peakThreshold || 0.001;
-        this.minBreathingRate = options.minBreathingRate || 8; // BPM
-        this.maxBreathingRate = options.maxBreathingRate || 30; // BPM
+        // Centralized breathing behavior (Layer 0 - Mirroring)
+        this.historyWindowMs = options.historyWindowMs || layer0Config.breathing.historyWindowMs; // 15 seconds
+        this.minHistorySize = options.minHistorySize || layer0Config.breathing.minHistorySize; // ~3 seconds at 60fps
+        this.analysisWindowSize = options.analysisWindowSize || layer0Config.breathing.analysisWindowSize; // 10 seconds at 60fps
+        this.minAnalysisSize = options.minAnalysisSize || layer0Config.breathing.minAnalysisSize; // 1 second minimum
+        this.smoothingWindow = options.smoothingWindow || layer0Config.breathing.smoothingWindow;
+        this.peakThreshold = options.peakThreshold || layer0Config.breathing.peakThreshold;
+        this.minBreathingRate = options.minBreathingRate || layer0Config.breathing.minBreathingRate; // BPM
+        this.maxBreathingRate = options.maxBreathingRate || layer0Config.breathing.maxBreathingRate; // BPM
 
         // State tracking
         this.breathingHistory = [];

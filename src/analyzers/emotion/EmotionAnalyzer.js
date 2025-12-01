@@ -1,4 +1,5 @@
 import { Analyzer } from '../base/Analyzer.js';
+import { layer1Config } from '../../config/layerBehaviorConfig.js';
 
 /**
  * Emotion Analyzer
@@ -11,9 +12,10 @@ export class EmotionAnalyzer extends Analyzer {
             priority: options.priority || 50
         });
 
-        this.neutralThreshold = options.neutralThreshold || 0.3;
-        this.confidenceSmoothing = options.confidenceSmoothing || 0.7;
-        this.maxHistorySize = options.maxHistorySize || 100;
+        // Use centralized defaults from layerBehaviorConfig so they can be tuned
+        this.neutralThreshold = options.neutralThreshold || layer1Config.emotions.neutralThreshold;
+        this.confidenceSmoothing = options.confidenceSmoothing || layer1Config.emotions.confidenceSmoothing;
+        this.maxHistorySize = options.maxHistorySize || layer1Config.emotions.maxHistorySize;
 
         // State tracking
         this.currentEmotion = 'neutral';

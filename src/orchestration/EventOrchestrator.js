@@ -1,5 +1,6 @@
 import { Subject, merge, bufferTime, filter } from 'rxjs';
 import { layerConfig, getAllLayerIds } from './layerConfig.js';
+import { orchestratorConfig } from '../config/layerBehaviorConfig.js';
 // Note: JSDoc types are used instead of TypeScript type imports
 
 /**
@@ -12,9 +13,10 @@ export class EventOrchestrator {
      */
     constructor(config = {}) {
         this.config = {
-            timeWindow: config.timeWindow || 50, // ms - Reduced for faster mirroring (Layer 0)
-            priorityOrder: config.priorityOrder || ['blink', 'emotion', 'gaze', 'breathing', 'pupil'],
-            enableBlending: config.enableBlending !== false
+            // Use centralized defaults from layerBehaviorConfig, allow per-instance override
+            timeWindow: config.timeWindow || orchestratorConfig.timeWindowMs,
+            priorityOrder: config.priorityOrder || orchestratorConfig.priorityOrder,
+            enableBlending: config.enableBlending !== false && orchestratorConfig.enableBlending
         };
 
         // Event streams

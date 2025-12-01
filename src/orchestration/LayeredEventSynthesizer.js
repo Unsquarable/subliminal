@@ -1,3 +1,5 @@
+import { layer1Config } from '../config/layerBehaviorConfig.js';
+
 /**
  * Layered Event Synthesizer
  * Implements hierarchical animation layers:
@@ -8,8 +10,9 @@
  */
 export class LayeredEventSynthesizer {
     constructor(config = {}) {
-        this.emotionMinDuration = config.emotionMinDuration || 1000; // 1 second minimum
-        this.emotionMinConfidence = config.emotionMinConfidence || 0.6;
+        // Use centralized emotion gating thresholds, allow per-instance overrides
+        this.emotionMinDuration = config.emotionMinDuration || layer1Config.emotions.minDurationMs;
+        this.emotionMinConfidence = config.emotionMinConfidence || layer1Config.emotions.minConfidence;
     }
 
     /**
