@@ -46,6 +46,9 @@ export class HeadGestureAnalyzer extends Analyzer {
             headWobble: true,
         };
 
+        // Gesture instance tracking (group micro-events into short/long gestures)
+        this.gestureInstances = {};
+
         console.log('[HeadGestureAnalyzer] Initialized:', {
             enabled: this.enabled,
             priority: this.defaultPriority,
@@ -270,6 +273,8 @@ export class HeadGestureAnalyzer extends Analyzer {
      */
     checkForCompletedInstances(now) {
         const instCfg = layer3Config.gestures.instanceConfig;
+        if (!this.gestureInstances || !instCfg) return;
+
         Object.keys(this.gestureInstances).forEach(type => {
             const inst = this.gestureInstances[type];
             const cfg = instCfg[type];
