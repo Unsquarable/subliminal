@@ -832,21 +832,53 @@ The eye's gesture responses should **complement, not conflict with** existing em
 
 ## Implementation Status
 
-### ✅ Implemented & Stable
+### ✅ Implemented & Stable (Phase 1)
 
-*No gestures implemented yet. This section will be updated as features are developed.*
+- **Vertical Nod (Yes)**  
+  - Detector: `GestureDetector.detectVerticalNod()`  
+  - Analyzer: `HeadGestureAnalyzer` (Layer 3 – Meaning)  
+  - Behavior:
+    - Groups multiple micro nod detections into a single **gesture instance** (short vs long).
+    - Short nods (few oscillations, short duration) → meaning `yes` (single blink animation).
+    - Long nod sequences (many oscillations, longer duration) are classified as long gestures (future: acknowledgment).
 
----
+- **Horizontal Shake (No)**  
+  - Detector: `GestureDetector.detectHorizontalShake()`  
+  - Analyzer: `HeadGestureAnalyzer` (Layer 3 – Meaning)  
+  - Behavior:
+    - Groups multiple shake micro-events into a single **gesture instance**.
+    - Short shakes → meaning `no` (double blink animation).
+    - Long shakes are classified as long gestures (future: strong no / repeated disagreement).
 
-### ⚠️ Implemented & Unstable
+### ⚠️ Implemented & Unstable (Experimental)
 
-*No gestures implemented yet. This section will be updated as features are developed.*
-
----
+- **Short vs Long Gesture Classification (Layer 3 – Meaning)**  
+  - Instance grouping:
+    - Micro-events from `GestureDetector` are accumulated in `HeadGestureAnalyzer` as instances:
+      - `microCount`, `durationMs`, `avgInterEventMs`, `amplitudeMax`, `oscillationsTotal`.
+    - An instance closes when:
+      - No new micro-events arrive for `inactivityMs` (e.g. 300ms), or  
+      - A hard `maxDurationMs` is exceeded.
+  - Classification:
+    - **Short**: typical YES/NO gestures
+      - Config: `short.maxDurationMs`, `short.maxMicroCount` (per gesture type).
+      - Emits a single `meaning` event with `category: 'short'`, `phase: 'instant'`.
+    - **Long**: continuous nodding/shaking (acknowledgment / strong gestures)
+      - Config: `long.minDurationMs`, `long.minMicroCount`, `long.maxDurationMs`.
+      - Emits:
+        - `phase: 'begin'` when thresholds are crossed,
+        - `phase: 'end'` when motion stops or `maxDurationMs` is reached.
+  - Meaning mapping:
+    - Implemented in `CulturalMapper`:
+      - `verticalNod` → `meaning: 'yes'` (short), long variants ready for remapping.
+      - `horizontalShake` → `meaning: 'no'` (short), long variants ready for remapping.
+  - Status:
+    - Working for `yes` and `no` in neutral Western context.
+    - Long-gesture semantics (acknowledgment, strong-no) are planned but not yet mapped to dedicated meanings.
 
 ### ❌ Dropped Features
 
-*No features dropped yet. This section will document gestures that were attempted but not feasible.*
+*No head gesture features have been explicitly dropped yet. This section will document gestures that were attempted but not feasible.*
 
 ---
 

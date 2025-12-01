@@ -166,6 +166,153 @@ The `CulturalMapper` handles cultural variations in gesture interpretation:
 
 The mapper uses **behavioral observation** (which gestures are used) rather than appearance-based assumptions. Users can manually set cultural context if needed.
 
+## Gesture Instance-level Behavior
+
+The system groups individual micro-detections from `GestureDetector` into higher-level gesture **instances** that represent meaningful user actions.
+
+### Micro-detections
+
+`GestureDetector.processFrame(pose)` produces per-frame micro-detections:
+
+```js
+{
+  type: 'verticalNod' | 'horizontalShake' | 'headTilt' | 'upwardNod' | 'headWobble',
+  amplitude: number,       // degrees
+  oscillations: number,    // per-window oscillation count
+  frequency: number,       // Hz
+  confidence: number,      // 0-1
+  speed: 'quick' | 'normal' | 'slow',
+  timestamp: number        // ms
+}
+```
+
+### Instance aggregation (HeadGestureAnalyzer)
+
+`HeadGestureAnalyzer` does not emit a `meaning` event for every micro-detection. Instead, it:
+
+1. Maintains per-type instances in memory:
+   ```js
+   this.gestureInstances[type] = {
+     active: true,
+     isLong: false,
+     emittedBegin: false,
+     type,
+     startTime,
+     lastTime,
+     prevTime,
+     microCount,
+     amplitudeMax,
+     oscillationsTotal,
+     intervalSum,
+     intervalCount,
+     confidenceMax,
+   };
+   ```
+
+2. On each micro-detection:
+   - Starts a new instance if none is active.
+   - Updates `microCount`, `amplitudeMax`, `oscillationsTotal`, and timing stats.
+   - Promotes the instance to **long** when configured `long.minDurationMs` / `long.minMicroCount` are exceeded.
+   - May emit a **`phase: 'begin'`** event for long gestures as soon as thresholds are crossed.
+
+3. Closes instances when:
+   - No new micro-detections arrive for `inactivityMs` (e.g. 300ms), or
+   - `long.maxDurationMs` is exceeded.
+
+### Short vs Long Gestures
+
+Instance behavior is configured per gesture type in `layerBehaviorConfig.layer3Config.gestures.instanceConfig`:
+
+```js
+instanceConfig: {
+  verticalNod: {
+    inactivityMs: 300,
+    short: { maxDurationMs: 800, maxMicroCount: 3 },
+    long:  { minDurationMs: 800, minMicroCount: 3, maxDurationMs: 4000 },
+  },
+  horizontalShake: {
+    inactivityMs: 300,
+    short: { maxDurationMs: 800, maxMicroCount: 3 },
+    long:  { minDurationMs: 800, minMicroCount: 3, maxDurationMs: 4000 },
+  },
+}
+```
+
+**Short gestures** (YES / NO):
+
+- Typical single nod / shake.
+- Classification:
+  - `durationMs <= short.maxDurationMs`
+  - `microCount <= short.maxMicroCount`
+- Emission:
+  - Single `meaning` event with:
+    - `category: 'short'`
+    - `phase: 'instant'`
+
+**Long gestures** (continuous nodding/shaking – e.g. acknowledgment):
+
+- Many nods / shakes over a longer period.
+- Classification:
+  - `durationMs >= long.minDurationMs`
+  - `microCount >= long.minMicroCount`
+- Emission:
+  - `phase: 'begin'` (when thresholds crossed) – to start a long-running animation.
+  - `phase: 'end'` (on inactivity / max duration) – to end the animation.
+
+### Meaning Events with Instance Metadata
+
+For each completed instance, `HeadGestureAnalyzer` constructs a gesture summary:
+
+```js
+{
+  type,                 // gesture type
+  amplitude,            // max amplitude
+  oscillations,         // total oscillations
+  frequency,            // last/avg frequency
+  confidence,           // max confidence across micros
+  microCount,           // number of micro-events
+  durationMs,           // from first to last micro
+  avgInterEventMs,      // timing between micros
+  category: 'short' | 'long',
+  phase: 'instant' | 'begin' | 'end',
+}
+```
+
+This object is passed to `CulturalMapper.interpret()`, which returns an enriched structure including `meaning`, `ambiguous`, `alternativeMeaning`, and cultural context. A `meaning` event is then emitted with:
+
+```js
+{
+  type: 'meaning',
+  timestamp,
+  data: {
+    meaning,
+    gestureType: interpreted.type,
+    confidence,
+    ambiguous,
+    alternativeMeaning,
+    speed,
+    culturalContext,
+    category,       // 'short' | 'long'
+    phase,          // 'instant' | 'begin' | 'end'
+    microCount,
+    durationMs,
+    avgInterEventMs,
+    gestureData: {
+      amplitude,
+      oscillations,
+      frequency,
+    },
+  },
+}
+```
+
+This metadata allows:
+
+- Layer 3 → LayeredEventSynthesizer → AnimationSynthesizer to distinguish:
+  - Short YES/NO blinks from long acknowledgments.
+  - Begin/end phases for long-running animations.
+- The Finetuning Workbench to visualize and tune thresholds using real gesture statistics.
+
 ## Performance
 
 - **Pose tracking**: Every frame (30fps)
