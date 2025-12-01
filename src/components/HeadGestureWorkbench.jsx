@@ -64,6 +64,7 @@ export const HeadGestureWorkbench = () => {
 
     // Live log of recent meaning events (for visual feedback)
     const [eventLog, setEventLog] = React.useState([]);
+    const [selectedEvent, setSelectedEvent] = React.useState(null);
 
     // Keep orchestrator layers in sync with workbench focus state
     React.useEffect(() => {
@@ -236,6 +237,7 @@ export const layer4Config = ${JSON.stringify(layer4Config, null, 2)};
                 gestureType: data.gestureType,
                 confidence: data.confidence,
                 speed: data.speed,
+                raw: data,
             };
 
             setEventLog(prev => {
@@ -268,25 +270,35 @@ export const layer4Config = ${JSON.stringify(layer4Config, null, 2)};
                     toggleCamera={toggleCamera}
                     scale={3}
                 />
-                {/* Visual feedback: latest meaning events */}
-                <div className="absolute bottom-20 left-1/2 -translate-x-1/2 w-64 max-h-40 overflow-y-auto rounded-lg bg-[var(--bg-secondary)] bg-opacity-90 border border-[var(--border)] text-[10px] p-2">
-                    <div className="text-[10px] font-semibold mb-1">Latest meanings</div>
+                {/* Visual feedback: latest meaning events (stacked list) */}
+                <div className="absolute bottom-6 left-1/2 -translate-x-1/2 w-72 max-h-64 overflow-y-auto text-[10px]">
                     {eventLog.length === 0 ? (
-                        <div className="text-[10px] text-[var(--text-secondary)]">No gestures detected yet.</div>
+                        <div className="text-[10px] text-[var(--text-secondary)] text-center">
+                            No gestures detected yet.
+                        </div>
                     ) : (
-                        <ul className="space-y-1">
+                        <ul className="space-y-0.5">
                             {eventLog.map((e, idx) => (
                                 <li
                                     key={e.id}
-                                    className={idx === 0 ? 'text-[11px]' : 'text-[9px] opacity-70'}
+                                    className={`cursor-pointer px-2 py-0.5 rounded ${
+                                        idx === 0
+                                            ? 'text-[11px]'
+                                            : 'text-[9px] opacity-70'
+                                    } ${
+                                        selectedEvent && selectedEvent.id === e.id
+                                            ? 'bg-[var(--bg-secondary)] bg-opacity-70'
+                                            : 'hover:bg-[var(--bg-secondary)] hover:bg-opacity-40'
+                                    }`}
+                                    onClick={() => setSelectedEvent(e)}
                                 >
                                     <span className="font-mono">
                                         {e.meaning || '—'}{' '}
                                         {e.gestureType ? `(${e.gestureType})` : ''}
                                     </span>
-                                    {e.confidence !== undefined && (
+                                    {e.confidence !== undefined && e.confidence !== null && (
                                         <span className="ml-1 text-[var(--text-secondary)]">
-                                            {e.confidence.toFixed
+                                            {typeof e.confidence === 'number'
                                                 ? `· ${(e.confidence * 100).toFixed(0)}%`
                                                 : ''}
                                         </span>
@@ -296,6 +308,56 @@ export const layer4Config = ${JSON.stringify(layer4Config, null, 2)};
                         </ul>
                     )}
                 </div>
+
+                {/* Overlay with selected event details */}
+                {selectedEvent && (
+                    <div className="absolute top-20 left-4 w-64 max-h-64 overflow-y-auto rounded-lg bg-[var(--bg-secondary)] bg-opacity-95 border border-[var(--border)] text-[10px] p-2">
+                        <div className="flex items-center justify-between mb-1">
+                            <div className="text-[10px] font-semibold">
+                                Event details
+                            </div>
+                            <button
+                                type="button"
+                                onClick={() => setSelectedEvent(null)}
+                                className="text-[10px] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                            >
+                                ✕
+                            </button>
+                        </div>
+                        <div className="space-y-1">
+                            <div>
+                                <span className="font-semibold">Meaning:</span>{' '}
+                                <span className="font-mono">{selectedEvent.meaning || '—'}</span>
+                            </div>
+                            <div>
+                                <span className="font-semibold">Gesture:</span>{' '}
+                                <span className="font-mono">{selectedEvent.gestureType || '—'}</span>
+                            </div>
+                            {selectedEvent.confidence !== undefined && (
+                                <div>
+                                    <span className="font-semibold">Confidence:</span>{' '}
+                                    <span className="font-mono">
+                                        {typeof selectedEvent.confidence === 'number'
+                                            ? selectedEvent.confidence.toFixed(2)
+                                            : selectedEvent.confidence}
+                                    </span>
+                                </div>
+                            )}
+                            {selectedEvent.speed && (
+                                <div>
+                                    <span className="font-semibold">Speed:</span>{' '}
+                                    <span className="font-mono">{selectedEvent.speed}</span>
+                                </div>
+                            )}
+                            <div className="mt-1">
+                                <span className="font-semibold">Raw:</span>
+                                <pre className="mt-0.5 text-[9px] font-mono whitespace-pre-wrap bg-[var(--bg-primary)] bg-opacity-90 border border-[var(--border)] rounded px-1 py-0.5 max-h-32 overflow-y-auto">
+                                    {JSON.stringify(selectedEvent.raw, null, 2)}
+                                </pre>
+                            </div>
+                        </div>
+                    </div>
+                )}
                 <div className="absolute bottom-4 left-4 text-[10px] text-[var(--text-secondary)] space-x-3">
                     <button
                         onClick={resetCalibration}
