@@ -143,6 +143,18 @@ export class HeadGestureAnalyzer extends Analyzer {
                 return;
             }
 
+            // Debug: log raw micro-detection occasionally
+            if (micro.type === 'verticalNod' || micro.type === 'horizontalShake') {
+                console.log('[HeadGestureAnalyzer] Micro gesture detected:', {
+                    type: micro.type,
+                    amplitude: micro.amplitude,
+                    oscillations: micro.oscillations,
+                    frequency: micro.frequency,
+                    confidence: micro.confidence,
+                    timestamp: micro.timestamp,
+                });
+            }
+
             // Update gesture instance state with this micro-event
             this.updateGestureInstance(micro, now);
 
@@ -298,12 +310,30 @@ export class HeadGestureAnalyzer extends Analyzer {
 
         // Apply confidence and cooldown at instance level
         const instanceConfidence = inst.confidenceMax || 0;
-        if (instanceConfidence < this.minConfidence) {
+
+        // For short gestures (yes/no), be more permissive: rely mainly on detector thresholds.
+        // Only enforce a very low floor to avoid pure noise.
+        const minInstanceConfidence = category === 'short' ? Math.min(this.minConfidence, 0.2) : this.minConfidence;
+        if (instanceConfidence < minInstanceConfidence) {
+            console.log('[HeadGestureAnalyzer] Instance dropped (low confidence):', {
+                type,
+                category,
+                instanceConfidence: instanceConfidence.toFixed(2),
+                minRequired: minInstanceConfidence.toFixed(2),
+                microCount: inst.microCount,
+                durationMs,
+            });
             inst.active = false;
             return;
         }
 
         if (now - this.lastGestureTime < this.cooldown) {
+            console.log('[HeadGestureAnalyzer] Instance dropped (cooldown):', {
+                type,
+                category,
+                timeSinceLast: (now - this.lastGestureTime).toFixed(0) + 'ms',
+                cooldown: this.cooldown + 'ms',
+            });
             inst.active = false;
             return;
         }
@@ -370,12 +400,19 @@ export class HeadGestureAnalyzer extends Analyzer {
         // Interpret gesture meaning using cultural mapper
         const interpreted = this.culturalMapper.interpret(gestureForMapping);
         if (!interpreted || !interpreted.meaning) {
+            console.log('[HeadGestureAnalyzer] Gesture instance has no meaning:', {
+                type,
+                category: meta.category,
+                phase: meta.phase,
+                microCount: meta.microCount,
+                durationMs: meta.durationMs,
+            });
             return;
         }
 
         const now = performance.now();
 
-        this.emitEvent({
+        const eventPayload = {
             type: 'meaning',
             timestamp: now,
             data: {
@@ -399,7 +436,19 @@ export class HeadGestureAnalyzer extends Analyzer {
             },
             confidence: interpreted.confidence || confidence,
             priority: this.defaultPriority,
+        };
+
+        console.log('[HeadGestureAnalyzer] Emitting meaning event:', {
+            meaning: eventPayload.data.meaning,
+            gestureType: eventPayload.data.gestureType,
+            category: eventPayload.data.category,
+            phase: eventPayload.data.phase,
+            microCount: eventPayload.data.microCount,
+            durationMs: eventPayload.data.durationMs,
+            confidence: eventPayload.data.confidence,
         });
+
+        this.emitEvent(eventPayload);
     }
 
     /**
