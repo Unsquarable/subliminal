@@ -95,6 +95,33 @@ export const layer3Config = {
         smoothness: 0.6,
       },
     },
+    // Gesture instance-level behavior (grouping micro-events into short/long gestures)
+    instanceConfig: {
+      verticalNod: {
+        inactivityMs: 300, // gap after last micro-event to close instance
+        short: {
+          maxDurationMs: 800,
+          maxMicroCount: 3,
+        },
+        long: {
+          minDurationMs: 800,
+          minMicroCount: 3,
+          maxDurationMs: 4000,
+        },
+      },
+      horizontalShake: {
+        inactivityMs: 300,
+        short: {
+          maxDurationMs: 800,
+          maxMicroCount: 3,
+        },
+        long: {
+          minDurationMs: 800,
+          minMicroCount: 3,
+          maxDurationMs: 4000,
+        },
+      },
+    },
   },
 };
 

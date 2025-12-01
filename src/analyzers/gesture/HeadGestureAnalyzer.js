@@ -107,6 +107,11 @@ export class HeadGestureAnalyzer extends Analyzer {
         }
 
         try {
+            const now = timestamp || performance.now();
+
+            // First, check if any active gesture instances should be closed due to inactivity
+            this.checkForCompletedInstances(now);
+
             // Extract head pose from landmarks
             this.poseExtractionCount++;
             const pose = this.headPoseTracker.extractPose(landmarks);
@@ -126,76 +131,20 @@ export class HeadGestureAnalyzer extends Analyzer {
                 return;
             }
 
-            // Process pose through gesture detector
-            const detectedGesture = this.gestureDetector.processFrame(pose);
+            // Process pose through gesture detector (micro-event)
+            const micro = this.gestureDetector.processFrame(pose);
             
-            if (!detectedGesture) {
+            if (!micro) {
                 return;
             }
 
             // Respect per-gesture enablement (for fine-tuning)
-            if (this.enabledGestures && this.enabledGestures[detectedGesture.type] === false) {
+            if (this.enabledGestures && this.enabledGestures[micro.type] === false) {
                 return;
             }
 
-
-            // Check cooldown to prevent duplicate detections
-            const now = timestamp || performance.now();
-            if (now - this.lastGestureTime < this.cooldown) {
-                console.log('[HeadGestureAnalyzer] Gesture skipped (cooldown):', {
-                    timeSinceLast: (now - this.lastGestureTime).toFixed(0) + 'ms',
-                    cooldown: this.cooldown + 'ms'
-                });
-                return;
-            }
-
-            // Check confidence threshold
-            if (detectedGesture.confidence < this.minConfidence) {
-                return;
-            }
-
-            // Interpret gesture meaning using cultural mapper
-            const interpreted = this.culturalMapper.interpret(detectedGesture);
-            
-            if (!interpreted || !interpreted.meaning) {
-                return;
-            }
-
-            // Update last gesture time
-            this.lastGestureTime = now;
-
-            // Emit meaning event
-            this.emitEvent({
-                type: 'meaning',
-                timestamp: now,
-                data: {
-                    meaning: interpreted.meaning,
-                    gestureType: interpreted.type,
-                    confidence: interpreted.confidence || detectedGesture.confidence,
-                    ambiguous: interpreted.ambiguous || false,
-                    alternativeMeaning: interpreted.alternativeMeaning || null,
-                    speed: detectedGesture.speed || 'normal',
-                    culturalContext: interpreted.culturalContext || 'neutral',
-                    gestureData: {
-                        amplitude: detectedGesture.amplitude,
-                        oscillations: detectedGesture.oscillations,
-                        frequency: detectedGesture.frequency,
-                        direction: detectedGesture.direction,
-                        angle: detectedGesture.angle
-                    }
-                },
-                confidence: interpreted.confidence || detectedGesture.confidence,
-                priority: this.defaultPriority
-            });
-
-            // Debug logging (only on gesture detection)
-            console.log('[HeadGestureAnalyzer] Gesture Detected:', {
-                gestureType: interpreted.type,
-                meaning: interpreted.meaning,
-                confidence: interpreted.confidence.toFixed(2),
-                ambiguous: interpreted.ambiguous,
-                speed: detectedGesture.speed
-            });
+            // Update gesture instance state with this micro-event
+            this.updateGestureInstance(micro, now);
 
         } catch (error) {
             // Graceful error handling - don't crash the system
@@ -215,6 +164,242 @@ export class HeadGestureAnalyzer extends Analyzer {
         this.lastPoseTime = 0;
         this.frameCount = 0;
         super.reset();
+    }
+
+    /**
+     * Update gesture instance state with a new micro-detection.
+     * Groups multiple micro-events into a single short/long gesture instance.
+     * @param {Object} micro - Micro detection from GestureDetector
+     * @param {number} now - Current timestamp
+     */
+    updateGestureInstance(micro, now) {
+        const type = micro.type;
+        const cfg = layer3Config.gestures.instanceConfig[type];
+        if (!cfg) {
+            // Fallback: treat each micro as its own short instance
+            this.emitGestureInstance(micro, {
+                category: 'short',
+                phase: 'instant',
+                microCount: 1,
+                durationMs: 0,
+                avgInterEventMs: 0,
+            });
+            return;
+        }
+
+        let inst = this.gestureInstances[type];
+        if (!inst || !inst.active) {
+            inst = {
+                active: true,
+                isLong: false,
+                emittedBegin: false,
+                type,
+                startTime: now,
+                lastTime: now,
+                prevTime: now,
+                microCount: 1,
+                amplitudeMax: micro.amplitude || 0,
+                oscillationsTotal: micro.oscillations || 0,
+                intervalSum: 0,
+                intervalCount: 0,
+                confidenceMax: micro.confidence || 0,
+            };
+            this.gestureInstances[type] = inst;
+        } else {
+            inst.microCount += 1;
+            inst.amplitudeMax = Math.max(inst.amplitudeMax, micro.amplitude || 0);
+            inst.oscillationsTotal = Math.max(
+                inst.oscillationsTotal,
+                micro.oscillations || inst.oscillationsTotal
+            );
+            const interval = now - (inst.prevTime || now);
+            inst.prevTime = now;
+            if (interval > 0) {
+                inst.intervalSum += interval;
+                inst.intervalCount += 1;
+            }
+            inst.lastTime = now;
+            inst.confidenceMax = Math.max(inst.confidenceMax, micro.confidence || 0);
+        }
+
+        const durationMs = inst.lastTime - inst.startTime;
+
+        // Promote to long gesture if thresholds exceeded
+        if (!inst.isLong &&
+            durationMs >= cfg.long.minDurationMs &&
+            inst.microCount >= cfg.long.minMicroCount) {
+            inst.isLong = true;
+
+            // For long gestures, we may emit a 'begin' event early
+            const avgInterEventMs = inst.intervalCount > 0
+                ? inst.intervalSum / inst.intervalCount
+                : 0;
+
+            this.emitGestureInstance(inst, {
+                category: 'long',
+                phase: 'begin',
+                microCount: inst.microCount,
+                durationMs,
+                avgInterEventMs,
+            });
+            inst.emittedBegin = true;
+            // Do not close instance yet; we'll wait for inactivity or max duration
+        }
+
+        // If duration exceeds hard max, close instance now
+        if (cfg.long.maxDurationMs && durationMs >= cfg.long.maxDurationMs) {
+            this.finalizeInstance(type, now, { forced: true });
+        }
+    }
+
+    /**
+     * Check for gesture instances that should be completed due to inactivity.
+     * @param {number} now
+     */
+    checkForCompletedInstances(now) {
+        const instCfg = layer3Config.gestures.instanceConfig;
+        Object.keys(this.gestureInstances).forEach(type => {
+            const inst = this.gestureInstances[type];
+            const cfg = instCfg[type];
+            if (!inst || !inst.active || !cfg) return;
+
+            const inactivityMs = cfg.inactivityMs || 300;
+            const sinceLast = now - inst.lastTime;
+            if (sinceLast >= inactivityMs) {
+                this.finalizeInstance(type, now, { forced: false });
+            }
+        });
+    }
+
+    /**
+     * Finalize a gesture instance and emit appropriate short/long events.
+     * @param {string} type
+     * @param {number} now
+     * @param {{forced: boolean}} options
+     */
+    finalizeInstance(type, now, { forced }) {
+        const inst = this.gestureInstances[type];
+        const cfg = layer3Config.gestures.instanceConfig[type];
+        if (!inst || !inst.active || !cfg) return;
+
+        const durationMs = inst.lastTime - inst.startTime;
+        const avgInterEventMs = inst.intervalCount > 0
+            ? inst.intervalSum / inst.intervalCount
+            : 0;
+
+        // Determine short vs long category for final instance
+        let category = 'short';
+        if (
+            durationMs >= cfg.long.minDurationMs &&
+            inst.microCount >= cfg.long.minMicroCount
+        ) {
+            category = 'long';
+        }
+
+        // Apply confidence and cooldown at instance level
+        const instanceConfidence = inst.confidenceMax || 0;
+        if (instanceConfidence < this.minConfidence) {
+            inst.active = false;
+            return;
+        }
+
+        if (now - this.lastGestureTime < this.cooldown) {
+            inst.active = false;
+            return;
+        }
+
+        if (category === 'short') {
+            // Single instant event at end of gesture
+            this.emitGestureInstance(inst, {
+                category: 'short',
+                phase: 'instant',
+                microCount: inst.microCount,
+                durationMs,
+                avgInterEventMs,
+            });
+        } else {
+            // Long gesture: ensure we have a begin and end
+            if (!inst.emittedBegin) {
+                this.emitGestureInstance(inst, {
+                    category: 'long',
+                    phase: 'begin',
+                    microCount: inst.microCount,
+                    durationMs,
+                    avgInterEventMs,
+                });
+            }
+
+            this.emitGestureInstance(inst, {
+                category: 'long',
+                phase: 'end',
+                microCount: inst.microCount,
+                durationMs,
+                avgInterEventMs,
+            });
+        }
+
+        inst.active = false;
+        this.lastGestureTime = now;
+    }
+
+    /**
+     * Emit a meaning event for a completed gesture instance.
+     * @param {Object} instOrMicro - gesture instance or micro event
+     * @param {Object} meta - { category, phase, microCount, durationMs, avgInterEventMs }
+     */
+    emitGestureInstance(instOrMicro, meta) {
+        const type = instOrMicro.type;
+        const amplitude = instOrMicro.amplitudeMax || instOrMicro.amplitude || 0;
+        const oscillations = instOrMicro.oscillationsTotal || instOrMicro.oscillations || 0;
+        const frequency = instOrMicro.frequency || 0;
+        const confidence = instOrMicro.confidenceMax || instOrMicro.confidence || 0;
+
+        const gestureForMapping = {
+            type,
+            amplitude,
+            oscillations,
+            frequency,
+            confidence,
+            microCount: meta.microCount,
+            durationMs: meta.durationMs,
+            avgInterEventMs: meta.avgInterEventMs,
+            category: meta.category,
+            phase: meta.phase,
+        };
+
+        // Interpret gesture meaning using cultural mapper
+        const interpreted = this.culturalMapper.interpret(gestureForMapping);
+        if (!interpreted || !interpreted.meaning) {
+            return;
+        }
+
+        const now = performance.now();
+
+        this.emitEvent({
+            type: 'meaning',
+            timestamp: now,
+            data: {
+                meaning: interpreted.meaning,
+                gestureType: interpreted.type,
+                confidence: interpreted.confidence || confidence,
+                ambiguous: interpreted.ambiguous || false,
+                alternativeMeaning: interpreted.alternativeMeaning || null,
+                speed: interpreted.speed || gestureForMapping.speed || 'normal',
+                culturalContext: interpreted.culturalContext || 'neutral',
+                category: meta.category,
+                phase: meta.phase,
+                microCount: meta.microCount,
+                durationMs: meta.durationMs,
+                avgInterEventMs: meta.avgInterEventMs,
+                gestureData: {
+                    amplitude,
+                    oscillations,
+                    frequency,
+                },
+            },
+            confidence: interpreted.confidence || confidence,
+            priority: this.defaultPriority,
+        });
     }
 
     /**
