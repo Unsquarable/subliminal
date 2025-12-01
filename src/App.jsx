@@ -4,14 +4,14 @@ import { HeadGestureWorkbench } from './components/HeadGestureWorkbench';
 
 function App() {
     // Lightweight routing without react-router:
-    // - '/'  → main Subliminal view
-    // - '/workbench/head-gestures' → head gesture workbench
+    // - '/'           → main Subliminal view
+    // - '/finetuning' → Finetuning Workbench
     let pathname = '/';
     if (typeof window !== 'undefined') {
         pathname = window.location.pathname || '/';
     }
 
-    if (pathname.startsWith('/workbench/head-gestures')) {
+    if (pathname.startsWith('/finetuning')) {
         return <HeadGestureWorkbench />;
     }
 

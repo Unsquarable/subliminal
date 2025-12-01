@@ -56,6 +56,15 @@ export const HeadGestureWorkbench = () => {
     });
     const savedLayerStatesRef = React.useRef(null);
 
+    // Per-gesture toggles for Layer 3 (Meaning)
+    const [gestureToggles, setGestureToggles] = React.useState({
+        verticalNod: true,
+        horizontalShake: true,
+    });
+
+    // Live log of recent meaning events (for visual feedback)
+    const [eventLog, setEventLog] = React.useState([]);
+
     // Keep orchestrator layers in sync with workbench focus state
     React.useEffect(() => {
         if (!orchestrator) return;
@@ -152,6 +161,38 @@ export const HeadGestureWorkbench = () => {
         );
     };
 
+    // Sync gesture toggles with analyzer (if available)
+    React.useEffect(() => {
+        if (!analyzerManager) return;
+        const gestureAnalyzer = analyzerManager.getAnalyzer
+            ? analyzerManager.getAnalyzer('gesture')
+            : null;
+        if (gestureAnalyzer && gestureAnalyzer.getEnabledGestures) {
+            const enabled = gestureAnalyzer.getEnabledGestures();
+            setGestureToggles(prev => ({
+                ...prev,
+                verticalNod: enabled.verticalNod !== undefined ? enabled.verticalNod : prev.verticalNod,
+                horizontalShake: enabled.horizontalShake !== undefined ? enabled.horizontalShake : prev.horizontalShake,
+            }));
+        }
+    }, [analyzerManager]);
+
+    const handleGestureToggle = (gestureType) => {
+        setGestureToggles(prev => {
+            const nextEnabled = !prev[gestureType];
+            const next = { ...prev, [gestureType]: nextEnabled };
+
+            if (analyzerManager?.getAnalyzer) {
+                const gestureAnalyzer = analyzerManager.getAnalyzer('gesture');
+                if (gestureAnalyzer && gestureAnalyzer.setGestureEnabled) {
+                    gestureAnalyzer.setGestureEnabled(gestureType, nextEnabled);
+                }
+            }
+
+            return next;
+        });
+    };
+
     const handleExportConfig = () => {
         const content =
 `// Tuned layer behavior configuration
@@ -179,6 +220,32 @@ export const layer4Config = ${JSON.stringify(layer4Config, null, 2)};
         URL.revokeObjectURL(url);
     };
 
+    // Subscribe to orchestrator stream for visual feedback of latest meaning events
+    React.useEffect(() => {
+        if (!orchestrator) return;
+        const sub = orchestrator.getSynthesizedStream().subscribe(synthesized => {
+            const meaningEvents = (synthesized.events || []).filter(e => e.type === 'meaning');
+            if (meaningEvents.length === 0) return;
+            const latest = meaningEvents[meaningEvents.length - 1];
+            const data = latest.data || {};
+
+            const entry = {
+                id: `${synthesized.timestamp}:${data.meaning || ''}:${data.gestureType || ''}`,
+                timestamp: synthesized.timestamp,
+                meaning: data.meaning,
+                gestureType: data.gestureType,
+                confidence: data.confidence,
+                speed: data.speed,
+            };
+
+            setEventLog(prev => {
+                const updated = [entry, ...prev];
+                return updated.slice(0, 10);
+            });
+        });
+        return () => sub.unsubscribe();
+    }, [orchestrator]);
+
     return (
         <div className="flex h-screen bg-[var(--bg-primary)] text-[var(--text-primary)] overflow-hidden">
             {/* Left: Live eye + camera */}
@@ -201,6 +268,34 @@ export const layer4Config = ${JSON.stringify(layer4Config, null, 2)};
                     toggleCamera={toggleCamera}
                     scale={3}
                 />
+                {/* Visual feedback: latest meaning events */}
+                <div className="absolute bottom-20 left-1/2 -translate-x-1/2 w-64 max-h-40 overflow-y-auto rounded-lg bg-[var(--bg-secondary)] bg-opacity-90 border border-[var(--border)] text-[10px] p-2">
+                    <div className="text-[10px] font-semibold mb-1">Latest meanings</div>
+                    {eventLog.length === 0 ? (
+                        <div className="text-[10px] text-[var(--text-secondary)]">No gestures detected yet.</div>
+                    ) : (
+                        <ul className="space-y-1">
+                            {eventLog.map((e, idx) => (
+                                <li
+                                    key={e.id}
+                                    className={idx === 0 ? 'text-[11px]' : 'text-[9px] opacity-70'}
+                                >
+                                    <span className="font-mono">
+                                        {e.meaning || '—'}{' '}
+                                        {e.gestureType ? `(${e.gestureType})` : ''}
+                                    </span>
+                                    {e.confidence !== undefined && (
+                                        <span className="ml-1 text-[var(--text-secondary)]">
+                                            {e.confidence.toFixed
+                                                ? `· ${(e.confidence * 100).toFixed(0)}%`
+                                                : ''}
+                                        </span>
+                                    )}
+                                </li>
+                            ))}
+                        </ul>
+                    )}
+                </div>
                 <div className="absolute bottom-4 left-4 text-[10px] text-[var(--text-secondary)] space-x-3">
                     <button
                         onClick={resetCalibration}
@@ -496,7 +591,22 @@ export const layer4Config = ${JSON.stringify(layer4Config, null, 2)};
 
                     {/* Gesture detector thresholds (subset for yes/no) */}
                     <div className="mt-2 border-t border-[var(--border)] pt-2 space-y-2">
-                        <div className="text-[10px] font-semibold">Vertical Nod (Yes)</div>
+                        <div className="flex items-center justify-between">
+                            <div className="text-[10px] font-semibold">Vertical Nod (Yes)</div>
+                            <label className="relative inline-flex items-center cursor-pointer">
+                                <input
+                                    type="checkbox"
+                                    className="sr-only peer"
+                                    checked={gestureToggles.verticalNod}
+                                    onChange={() => handleGestureToggle('verticalNod')}
+                                />
+                                <div className="w-7 h-3.5 bg-gray-600 peer-focus:outline-none peer-focus:ring-1 peer-focus:ring-green-500 rounded-full peer-checked:bg-green-600 transition-colors duration-200 ease-in-out">
+                                    <div className={`h-2.5 w-2.5 bg-white rounded-full border border-gray-300 transform transition-transform duration-200 ease-in-out translate-y-0.5 ${
+                                        gestureToggles.verticalNod ? 'translate-x-3.5' : 'translate-x-0.5'
+                                    }`} />
+                                </div>
+                            </label>
+                        </div>
                         <div className="grid grid-cols-3 gap-2">
                             <div className="flex flex-col gap-1">
                                 <label className="text-[10px] text-[var(--text-secondary)]">Min amplitude (°)</label>
@@ -527,7 +637,22 @@ export const layer4Config = ${JSON.stringify(layer4Config, null, 2)};
                             </div>
                         </div>
 
-                        <div className="text-[10px] font-semibold mt-2">Horizontal Shake (No)</div>
+                        <div className="flex items-center justify-between mt-2">
+                            <div className="text-[10px] font-semibold">Horizontal Shake (No)</div>
+                            <label className="relative inline-flex items-center cursor-pointer">
+                                <input
+                                    type="checkbox"
+                                    className="sr-only peer"
+                                    checked={gestureToggles.horizontalShake}
+                                    onChange={() => handleGestureToggle('horizontalShake')}
+                                />
+                                <div className="w-7 h-3.5 bg-gray-600 peer-focus:outline-none peer-focus:ring-1 peer-focus:ring-green-500 rounded-full peer-checked:bg-green-600 transition-colors duration-200 ease-in-out">
+                                    <div className={`h-2.5 w-2.5 bg-white rounded-full border border-gray-300 transform transition-transform duration-200 ease-in-out translate-y-0.5 ${
+                                        gestureToggles.horizontalShake ? 'translate-x-3.5' : 'translate-x-0.5'
+                                    }`} />
+                                </div>
+                            </label>
+                        </div>
                         <div className="grid grid-cols-3 gap-2">
                             <div className="flex flex-col gap-1">
                                 <label className="text-[10px] text-[var(--text-secondary)]">Min amplitude (°)</label>

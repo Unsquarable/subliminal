@@ -37,6 +37,15 @@ export class HeadGestureAnalyzer extends Analyzer {
         this.poseExtractionCount = 0;
         this.poseExtractionFailures = 0;
 
+        // Per-gesture enablement (for fine-tuning / workbench)
+        this.enabledGestures = {
+            verticalNod: true,
+            horizontalShake: true,
+            headTilt: true,
+            upwardNod: true,
+            headWobble: true,
+        };
+
         console.log('[HeadGestureAnalyzer] Initialized:', {
             enabled: this.enabled,
             priority: this.defaultPriority,
@@ -44,6 +53,26 @@ export class HeadGestureAnalyzer extends Analyzer {
             cooldown: this.cooldown,
             sensitivity: this.sensitivity
         });
+    }
+
+    /**
+     * Enable or disable a specific gesture type (e.g., 'verticalNod', 'horizontalShake')
+     * Used by the Finetuning Workbench to isolate individual gestures.
+     * @param {string} gestureType
+     * @param {boolean} enabled
+     */
+    setGestureEnabled(gestureType, enabled) {
+        if (gestureType in this.enabledGestures) {
+            this.enabledGestures[gestureType] = enabled;
+        }
+    }
+
+    /**
+     * Get current enabled/disabled state for gesture types.
+     * @returns {Record<string, boolean>}
+     */
+    getEnabledGestures() {
+        return { ...this.enabledGestures };
     }
 
     /**
@@ -101,6 +130,11 @@ export class HeadGestureAnalyzer extends Analyzer {
             const detectedGesture = this.gestureDetector.processFrame(pose);
             
             if (!detectedGesture) {
+                return;
+            }
+
+            // Respect per-gesture enablement (for fine-tuning)
+            if (this.enabledGestures && this.enabledGestures[detectedGesture.type] === false) {
                 return;
             }
 
