@@ -49,20 +49,31 @@ export class EventOrchestrator {
      */
     shouldAllowEvent(event) {
         const eventType = event.type;
-        
+
         // Dynamically check which layers this event type belongs to (from layerConfig)
+        // An event is allowed if it belongs to at least ONE enabled layer.
+        // This prevents events that are shared across layers (e.g. blink in layer0+layer4)
+        // from being dropped just because another owning layer is disabled.
+        let belongsToAnyLayer = false;
+        let allowedByAtLeastOneLayer = false;
+
         for (const layerId of getAllLayerIds()) {
             const layer = layerConfig[layerId];
             if (layer && layer.eventTypes.includes(eventType)) {
-                // If layer is disabled, filter out this event
-                if (!this.layersEnabled[layerId]) {
-                    return false;
+                belongsToAnyLayer = true;
+                if (this.layersEnabled[layerId]) {
+                    allowedByAtLeastOneLayer = true;
                 }
             }
         }
-        
-        // Allow event if it doesn't belong to any layer or all relevant layers are enabled
-        return true;
+
+        // If event is not mapped to any layer, let it pass.
+        if (!belongsToAnyLayer) {
+            return true;
+        }
+
+        // If mapped, allow only if at least one owning layer is enabled.
+        return allowedByAtLeastOneLayer;
     }
 
     /**
