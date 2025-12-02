@@ -22,25 +22,37 @@ export const createFaceLandmarker = async () => {
     const wasmPath = `${mediaPipeBasePath}/wasm`;
     const modelPath = `${mediaPipeBasePath}/models/face_landmarker.task`;
 
-    const filesetResolver = await FilesetResolver.forVisionTasks(wasmPath);
+    try {
+        console.log(`[FaceLandmarker] Initializing with WASM path: ${wasmPath}`);
+        console.log(`[FaceLandmarker] Model path: ${modelPath}`);
+        
+        const filesetResolver = await FilesetResolver.forVisionTasks(wasmPath);
+        console.log('[FaceLandmarker] FilesetResolver created successfully');
 
-    faceLandmarker = await FaceLandmarker.createFromOptions(filesetResolver, {
-        baseOptions: {
-            modelAssetPath: modelPath,
-            delegate: 'GPU'
-        },
-        outputFaceBlendshapes: true,
-        outputFacialTransformationMatrix: true,
-        runningMode: 'VIDEO',
-        numFaces: 1,
-        refineLandmarks: true,
-        minFaceDetectionConfidence: 0.3,
-        minFacePresenceConfidence: 0.3,
-        minTrackingConfidence: 0.3
-    });
-    console.log('[GazeDebug] FaceLandmarker created with refineLandmarks: true (using local models)');
+        faceLandmarker = await FaceLandmarker.createFromOptions(filesetResolver, {
+            baseOptions: {
+                modelAssetPath: modelPath,
+                delegate: 'GPU'
+            },
+            outputFaceBlendshapes: true,
+            outputFacialTransformationMatrix: true,
+            runningMode: 'VIDEO',
+            numFaces: 1,
+            refineLandmarks: true,
+            minFaceDetectionConfidence: 0.3,
+            minFacePresenceConfidence: 0.3,
+            minTrackingConfidence: 0.3
+        });
+        console.log('[GazeDebug] FaceLandmarker created with refineLandmarks: true (using local models)');
 
-    return faceLandmarker;
+        return faceLandmarker;
+    } catch (error) {
+        console.error('[FaceLandmarker] Failed to create face landmarker:', error);
+        console.error('[FaceLandmarker] WASM path:', wasmPath);
+        console.error('[FaceLandmarker] Model path:', modelPath);
+        console.error('[FaceLandmarker] Make sure MediaPipe files are accessible at the configured base path');
+        throw error;
+    }
 };
 
 export const getFaceLandmarker = () => faceLandmarker;

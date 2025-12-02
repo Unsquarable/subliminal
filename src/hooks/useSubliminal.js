@@ -249,19 +249,63 @@ export const useSubliminal = ({
         if (!isCameraOn || !isFocusedRef.current) return;
 
         try {
+            console.log('[Subliminal] Initializing MediaPipe face landmarker...');
             await createFaceLandmarker();
+            console.log('[Subliminal] MediaPipe initialized successfully');
+            
             if (!videoRef.current?.srcObject?.active) {
+                console.log('[Subliminal] Requesting camera access...');
                 const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+                console.log('[Subliminal] Camera access granted');
+                
                 if (videoRef.current) {
                     videoRef.current.srcObject = stream;
+                    
+                    // Ensure video plays
+                    const playPromise = videoRef.current.play();
+                    if (playPromise !== undefined) {
+                        playPromise.catch(error => {
+                            console.warn('[Subliminal] Video play was interrupted:', error);
+                        });
+                    }
+                    
                     videoRef.current.onloadeddata = () => {
                         console.log('[GazeDebug] Video loaded, starting prediction loop');
-                        predictWebcam();
+                        if (!requestRef.current) {
+                            predictWebcam();
+                        }
                     };
+                    
+                    // Also handle play event in case onloadeddata doesn't fire
+                    videoRef.current.onplay = () => {
+                        console.log('[GazeDebug] Video playing, starting prediction loop');
+                        if (!requestRef.current) {
+                            predictWebcam();
+                        }
+                    };
+                    
+                    // Fallback: start prediction after a short delay if events don't fire
+                    setTimeout(() => {
+                        if (videoRef.current && videoRef.current.readyState >= 2 && !requestRef.current) {
+                            console.log('[GazeDebug] Video ready (fallback), starting prediction loop');
+                            predictWebcam();
+                        }
+                    }, 500);
                 }
+            } else {
+                console.log('[Subliminal] Video stream already active');
             }
         } catch (err) {
             console.error('Error starting vision:', err);
+            if (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError') {
+                console.error('[Subliminal] Camera permission denied. Please allow camera access.');
+            } else if (err.name === 'NotFoundError' || err.name === 'DevicesNotFoundError') {
+                console.error('[Subliminal] No camera found. Please connect a camera.');
+            } else if (err.name === 'NotReadableError' || err.name === 'TrackStartError') {
+                console.error('[Subliminal] Camera is already in use by another application.');
+            } else {
+                console.error('[Subliminal] Failed to initialize camera:', err.message);
+            }
         }
     };
 
