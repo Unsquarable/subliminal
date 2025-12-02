@@ -1,7 +1,10 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
-import { existsSync } from 'fs'
-import { resolve } from 'path'
+import { readFileSync, existsSync, statSync } from 'fs'
+import { resolve, join } from 'path'
+import { fileURLToPath } from 'url'
+
+const __dirname = fileURLToPath(new URL('.', import.meta.url))
 
 // Plugin to serve MediaPipe files directly from node_modules
 const serveMediaPipePlugin = () => {
@@ -13,14 +16,24 @@ const serveMediaPipePlugin = () => {
         const filePath = resolve(
           __dirname,
           'node_modules/subliminal-eye/dist/mediapipe',
-          req.url
+          req.url.replace(/^\//, '')
         )
         
-        if (existsSync(filePath)) {
-          // Let Vite handle the file serving
-          req.url = `/node_modules/subliminal-eye/dist/mediapipe${req.url}`
+        if (existsSync(filePath) && statSync(filePath).isFile()) {
+          const content = readFileSync(filePath)
+          const ext = filePath.split('.').pop()
+          const mimeTypes = {
+            'js': 'application/javascript',
+            'wasm': 'application/wasm',
+            'task': 'application/octet-stream'
+          }
+          
+          res.setHeader('Content-Type', mimeTypes[ext] || 'application/octet-stream')
+          res.setHeader('Content-Length', content.length)
+          res.end(content)
+        } else {
+          next()
         }
-        next()
       })
     },
   }
@@ -29,11 +42,5 @@ const serveMediaPipePlugin = () => {
 // https://vitejs.dev/config/
 export default defineConfig({
   plugins: [react(), serveMediaPipePlugin()],
-  server: {
-    fs: {
-      // Allow serving files from node_modules
-      allow: ['..', resolve(__dirname, 'node_modules')],
-    },
-  },
 })
 
