@@ -1,23 +1,64 @@
-import { resolve } from 'path'
+import { resolve, join } from 'path'
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import { copyFileSync, mkdirSync, existsSync } from 'fs'
-import { cpSync } from 'fs'
 
-// Plugin to copy MediaPipe files to dist after build
+// Plugin to copy MediaPipe files from @mediapipe/tasks-vision to dist after build
 const copyMediaPipePlugin = () => {
   return {
     name: 'copy-mediapipe',
     closeBundle() {
-      const srcDir = resolve(__dirname, 'public/mediapipe')
-      const destDir = resolve(__dirname, 'dist/mediapipe')
+      // Copy WASM files from @mediapipe/tasks-vision package
+      const srcWasmDir = join(__dirname, 'node_modules/@mediapipe/tasks-vision/wasm')
+      const destWasmDir = join(__dirname, 'dist/mediapipe/wasm')
       
-      if (existsSync(srcDir)) {
-        if (!existsSync(destDir)) {
-          mkdirSync(destDir, { recursive: true })
+      // Copy model files from public (or we could also get from node_modules if available)
+      const srcModelDir = join(__dirname, 'public/mediapipe/models')
+      const destModelDir = join(__dirname, 'dist/mediapipe/models')
+      
+      // Copy WASM files
+      if (existsSync(srcWasmDir)) {
+        if (!existsSync(destWasmDir)) {
+          mkdirSync(destWasmDir, { recursive: true })
         }
-        cpSync(srcDir, destDir, { recursive: true })
-        console.log('✓ Copied MediaPipe files to dist/mediapipe')
+        
+        const wasmFiles = [
+          'vision_wasm_internal.js',
+          'vision_wasm_internal.wasm',
+          'vision_wasm_nosimd_internal.js',
+          'vision_wasm_nosimd_internal.wasm'
+        ]
+        
+        wasmFiles.forEach(file => {
+          const src = join(srcWasmDir, file)
+          const dest = join(destWasmDir, file)
+          if (existsSync(src)) {
+            copyFileSync(src, dest)
+          }
+        })
+        
+        console.log('✓ Copied MediaPipe WASM files to dist/mediapipe/wasm')
+      } else {
+        console.warn('⚠ @mediapipe/tasks-vision/wasm not found. Make sure to run npm install first.')
+      }
+      
+      // Copy model files
+      if (existsSync(srcModelDir)) {
+        if (!existsSync(destModelDir)) {
+          mkdirSync(destModelDir, { recursive: true })
+        }
+        
+        const modelFiles = ['face_landmarker.task']
+        
+        modelFiles.forEach(file => {
+          const src = join(srcModelDir, file)
+          const dest = join(destModelDir, file)
+          if (existsSync(src)) {
+            copyFileSync(src, dest)
+          }
+        })
+        
+        console.log('✓ Copied MediaPipe model files to dist/mediapipe/models')
       }
     },
   }
