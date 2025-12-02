@@ -78,6 +78,9 @@ export const useSubliminal = ({
     const lastFaceDetectedTimeRef = useRef(performance.now());
     const isFocusedRef = useRef(true);
     const intendedCameraStateRef = useRef(isCameraOn);
+    const videoElementReadyRef = useRef(false);
+    const pendingStartVisionRef = useRef(false);
+    const startVisionRef = useRef(null);
 
     // Analyzer system refs
     const analyzerManagerRef = useRef(null);
@@ -211,7 +214,7 @@ export const useSubliminal = ({
             if (intendedCameraStateRef.current && !isCameraOn) {
                 setIsCameraOn(true);
             } else if (intendedCameraStateRef.current) {
-                startVision();
+                startVisionRef.current?.();
             }
         };
 
@@ -245,7 +248,7 @@ export const useSubliminal = ({
     }, [isCameraOn]);
 
     // Webcam and Vision Setup
-    const startVision = async () => {
+    const startVision = useCallback(async () => {
         if (!isCameraOn || !isFocusedRef.current) return;
 
         try {
@@ -333,30 +336,23 @@ export const useSubliminal = ({
                 console.error('[Subliminal] Failed to initialize camera:', err.message);
             }
         }
-    };
+    }, [isCameraOn, isFocusedRef]);
 
+    // Store startVision in ref so callback ref can access it
+    startVisionRef.current = startVision;
+
+    // Handle camera state changes
     useEffect(() => {
         if (isCameraOn && isFocusedRef.current) {
-            // Wait for video element to be mounted before starting vision
-            // The video element is rendered by SubliminalEye component
-            const checkAndStart = async () => {
-                let attempts = 0;
-                const maxAttempts = 20; // Wait up to 2 seconds (20 * 100ms)
-                
-                while (!videoRef.current && attempts < maxAttempts) {
-                    await new Promise(resolve => setTimeout(resolve, 100));
-                    attempts++;
-                }
-                
-                if (videoRef.current) {
-                    startVision();
-                } else {
-                    console.warn('[Subliminal] Video element not found after waiting. Make sure SubliminalEye component is rendered.');
-                }
-            };
-            
-            checkAndStart();
+            // If video element is ready, start vision immediately
+            // Otherwise, mark that we want to start vision when element becomes ready
+            if (videoElementReadyRef.current && videoRef.current) {
+                startVisionRef.current?.();
+            } else {
+                pendingStartVisionRef.current = true;
+            }
         } else {
+            pendingStartVisionRef.current = false;
             if (videoRef.current && videoRef.current.srcObject) {
                 const tracks = videoRef.current.srcObject.getTracks();
                 tracks.forEach(track => track.stop());
@@ -377,6 +373,36 @@ export const useSubliminal = ({
                 cancelAnimationFrame(requestRef.current);
             }
         };
+    }, [isCameraOn]);
+
+    // Callback ref that gets called when video element mounts/unmounts
+    // This is more reliable than polling - React calls this when element is actually mounted
+    const setVideoRef = useCallback((element) => {
+        videoRef.current = element;
+        
+        if (element) {
+            // Video element mounted
+            videoElementReadyRef.current = true;
+            console.log('[Subliminal] Video element mounted and ready');
+            
+            // If we were waiting to start vision, do it now
+            if (pendingStartVisionRef.current && isCameraOn && isFocusedRef.current) {
+                pendingStartVisionRef.current = false;
+                // Use setTimeout to ensure this runs after the ref is fully set
+                setTimeout(() => {
+                    if (videoRef.current && isCameraOn && isFocusedRef.current && startVisionRef.current) {
+                        startVisionRef.current();
+                    }
+                }, 0);
+            }
+        } else {
+            // Video element unmounted
+            videoElementReadyRef.current = false;
+            if (videoRef.current && videoRef.current.srcObject) {
+                const tracks = videoRef.current.srcObject.getTracks();
+                tracks.forEach(track => track.stop());
+            }
+        }
     }, [isCameraOn]);
 
     const predictWebcam = async () => {
@@ -560,7 +586,7 @@ export const useSubliminal = ({
         resetCalibration,
         showGazePointer,
         setShowGazePointer,
-        videoRef,
+        videoRef: setVideoRef,
         setManualEmotion,
         analyzerManager: analyzerManagerRef.current, // Expose for layer toggling
         orchestrator: orchestratorRef.current, // Expose for layer filtering
