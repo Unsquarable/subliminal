@@ -97,7 +97,31 @@ setMediaPipeBasePath('/custom/path/to/mediapipe');
 
 **Note:** If you're using Vite, you can automate the copy with a `postinstall` script. See `examples/embedding-demo` for a working example.
 
-4. **Use `DynamicEye` and `SubliminalProvider` in the host app**
+4. **Video element requirements (for `Subliminal` and `SubliminalEye` components)**
+
+If you're using the `Subliminal` or `SubliminalEye` components (which include camera/face detection), ensure the video element is properly embedded:
+
+- **The video element must be in the DOM**: The `SubliminalEye` component includes a hidden video element (`1px × 1px`, `opacity-0`) that MediaPipe uses for processing. This element is automatically rendered when you use `Subliminal` or `SubliminalEye`.
+
+- **Don't hide the component with `display: none`**: If you conditionally render `Subliminal` or `SubliminalEye`, use `visibility: hidden` or `opacity: 0` instead of `display: none` to keep the video element in the DOM.
+
+- **Ensure the component is mounted**: The video element is created when the component mounts. If you're conditionally rendering, make sure the component stays mounted even when the camera is off.
+
+**Example - Correct conditional rendering:**
+
+```tsx
+// ✅ Good: Component stays mounted, just hidden
+<div style={{ visibility: isCameraOn ? 'visible' : 'hidden' }}>
+  <Subliminal isCameraOn={isCameraOn} />
+</div>
+
+// ❌ Bad: Component unmounts, video element removed from DOM
+{isCameraOn && <Subliminal isCameraOn={true} />}
+```
+
+**Note:** If you're only using `DynamicEye` (without camera features), you don't need to worry about the video element.
+
+5. **Use `DynamicEye` and `SubliminalProvider` in the host app**
 
 ```tsx
 import {
@@ -136,6 +160,26 @@ function App() {
 
 ## Quick Start
 
+### Using DynamicEye (no camera, props-based)
+
+```jsx
+import { DynamicEye } from 'subliminal-eye';
+
+function App() {
+  return (
+    <DynamicEye
+      size={72}
+      isOpen={true}
+      isFocused={true}
+      gazeX={0.5}
+      gazeY={0.5}
+    />
+  );
+}
+```
+
+### Using Subliminal (full app with camera)
+
 ```jsx
 import { Subliminal } from 'subliminal-eye';
 
@@ -147,6 +191,11 @@ function App() {
   );
 }
 ```
+
+**Important:** When using `Subliminal` or `SubliminalEye`, ensure:
+1. MediaPipe files are set up (see step 3 above)
+2. Camera permissions are granted
+3. The component stays mounted (don't use `display: none` to hide it)
 
 ## Documentation
 
