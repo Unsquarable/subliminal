@@ -509,10 +509,27 @@ export const useSubliminal = ({
     const gazeAnalyzer = analyzerManagerRef.current?.getAnalyzer('gaze');
     const rawGaze = gazeAnalyzer ? gazeAnalyzer.getRawGazePosition() : null;
 
+    // Ensure metrics always has valid values, even if animationState.parameters is undefined
+    const defaultParams = {
+        isBlinking: false,
+        gazeX: 0.5,
+        gazeY: 0.5,
+        eyelidOpenness: 0.8,
+        currentEmotion: 'neutral',
+        emotionConfidence: 0,
+        emotionActive: false,
+        breathingRate: 15,
+        breathingPhase: 0.5,
+        pupilDilation: 0.5,
+        rawGazeX: 0.5,
+        rawGazeY: 0.5
+    };
+
     const metrics = {
-        ...animationState.parameters,
-        rawGazeX: rawGaze?.x ?? animationState.parameters.rawGazeX ?? 0.5,
-        rawGazeY: rawGaze?.y ?? animationState.parameters.rawGazeY ?? 0.5
+        ...defaultParams,
+        ...(animationState?.parameters || {}),
+        rawGazeX: rawGaze?.x ?? animationState?.parameters?.rawGazeX ?? 0.5,
+        rawGazeY: rawGaze?.y ?? animationState?.parameters?.rawGazeY ?? 0.5
     };
 
     return {
