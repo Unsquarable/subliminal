@@ -12,7 +12,7 @@
   "dependencies": {
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
-    "subliminal-eye": "github:modellingDH/subliminal#v0.3.0-dynamic-eye"
+    "subliminal-eye": "github:modellingDH/subliminal#v0.4.1"
   },
   "devDependencies": {
     "@vitejs/plugin-react": "^5.1.1",
