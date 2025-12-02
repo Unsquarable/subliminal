@@ -1,5 +1,26 @@
 import * as React from 'react';
 
+export type Mood = 'neutral' | 'happy' | 'tired' | 'stressed';
+
+export interface DynamicEyeProps {
+    size?: number;
+    isOpen?: boolean;
+    isFocused?: boolean;
+    isBlinking?: boolean;
+    gazeX?: number;
+    gazeY?: number;
+    mood?: Mood;
+}
+
+export type SubliminalContext = {
+    isCameraOn: boolean;
+    toggleCamera: () => void;
+    gazeX: number;
+    gazeY: number;
+    isBlinking: boolean;
+    mood: Mood;
+};
+
 export interface SubliminalProps {
     /**
      * Whether the camera is currently active.
@@ -38,6 +59,7 @@ export interface DynamicEyeLogoProps {
 }
 
 export const DynamicEyeLogo: React.FC<DynamicEyeLogoProps>;
+export const DynamicEye: React.FC<DynamicEyeProps>;
 
 export interface MetricsState {
     attentionScore: number;
@@ -69,7 +91,8 @@ export interface MetricsEngine {
 
 export const metricsEngine: MetricsEngine;
 
-export function useSubliminal(): MetricsState;
+export function useSubliminalEngine(): MetricsState;
+export function useSubliminal(): SubliminalContext;
 
 export function createFaceLandmarker(): Promise<void>;
 export function detectFace(video: HTMLVideoElement, startTimeMs: number): any;
