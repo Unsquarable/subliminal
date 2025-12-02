@@ -254,11 +254,34 @@ export const useSubliminal = ({
             console.log('[Subliminal] MediaPipe initialized successfully');
             
             if (!videoRef.current?.srcObject?.active) {
+                // Ensure video element is in DOM before accessing it
+                if (!videoRef.current) {
+                    console.warn('[Subliminal] Video element not found in DOM. Waiting for mount...');
+                    // Wait a bit for React to mount the element
+                    await new Promise(resolve => setTimeout(resolve, 100));
+                    if (!videoRef.current) {
+                        console.error('[Subliminal] Video element still not found after wait');
+                        return;
+                    }
+                }
+                
                 console.log('[Subliminal] Requesting camera access...');
                 const stream = await navigator.mediaDevices.getUserMedia({ video: true });
                 console.log('[Subliminal] Camera access granted');
                 
                 if (videoRef.current) {
+                    // Verify video element is actually in the DOM
+                    if (!document.contains(videoRef.current)) {
+                        console.warn('[Subliminal] Video element is not in DOM. This may prevent MediaPipe from processing frames.');
+                    }
+                    
+                    console.log('[Subliminal] Video element info:', {
+                        inDOM: document.contains(videoRef.current),
+                        width: videoRef.current.offsetWidth,
+                        height: videoRef.current.offsetHeight,
+                        readyState: videoRef.current.readyState
+                    });
+                    
                     videoRef.current.srcObject = stream;
                     
                     // Ensure video plays
@@ -271,6 +294,11 @@ export const useSubliminal = ({
                     
                     videoRef.current.onloadeddata = () => {
                         console.log('[GazeDebug] Video loaded, starting prediction loop');
+                        console.log('[GazeDebug] Video element state:', {
+                            videoWidth: videoRef.current?.videoWidth,
+                            videoHeight: videoRef.current?.videoHeight,
+                            readyState: videoRef.current?.readyState
+                        });
                         if (!requestRef.current) {
                             predictWebcam();
                         }
@@ -291,6 +319,8 @@ export const useSubliminal = ({
                             predictWebcam();
                         }
                     }, 500);
+                } else {
+                    console.error('[Subliminal] Video ref is null after getUserMedia');
                 }
             } else {
                 console.log('[Subliminal] Video stream already active');
@@ -354,6 +384,15 @@ export const useSubliminal = ({
         lastFrameTimeRef.current = startTimeMs;
 
         const result = detectFace(videoRef.current, startTimeMs);
+
+        // Log detection status occasionally for debugging
+        if (Math.random() < 0.01) { // ~1% of frames
+            if (!result) {
+                console.log('[Subliminal] detectFace returned null - MediaPipe may not be initialized');
+            } else if (!result.faceLandmarks || result.faceLandmarks.length === 0) {
+                console.log('[Subliminal] No face detected in frame (MediaPipe is working but no face found)');
+            }
+        }
 
         if (result && result.faceLandmarks && result.faceLandmarks.length > 0) {
             lastFaceDetectedTimeRef.current = startTimeMs;

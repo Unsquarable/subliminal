@@ -58,18 +58,45 @@ export const createFaceLandmarker = async () => {
 export const getFaceLandmarker = () => faceLandmarker;
 
 export const detectFace = (videoElement, startTimeMs) => {
-    if (!faceLandmarker) return null;
-
-    const result = faceLandmarker.detectForVideo(videoElement, startTimeMs);
-
-    // Log result structure occasionally
-    if (Math.random() < 0.05) {
-        if (result.faceLandmarks.length > 0) {
-            // console.log('[GazeDebug] Face detected');
-        } else {
-            // console.log('[GazeDebug] No face detected');
+    if (!faceLandmarker) {
+        // Log once per second if MediaPipe isn't initialized
+        if (!detectFace._lastWarning || Date.now() - detectFace._lastWarning > 1000) {
+            console.warn('[FaceLandmarker] detectFace called but faceLandmarker is not initialized. Call createFaceLandmarker() first.');
+            detectFace._lastWarning = Date.now();
         }
+        return null;
     }
 
-    return result;
+    if (!videoElement) {
+        console.warn('[FaceLandmarker] detectFace called without video element');
+        return null;
+    }
+
+    if (videoElement.readyState < 2) {
+        // Video not ready yet
+        return null;
+    }
+
+    try {
+        const result = faceLandmarker.detectForVideo(videoElement, startTimeMs);
+
+        // Log result structure occasionally for debugging
+        if (Math.random() < 0.01) { // ~1% of frames
+            if (!result) {
+                console.log('[FaceLandmarker] detectForVideo returned null');
+            } else if (!result.faceLandmarks || result.faceLandmarks.length === 0) {
+                console.log('[FaceLandmarker] No face detected in frame');
+            } else {
+                console.log('[FaceLandmarker] Face detected:', {
+                    landmarks: result.faceLandmarks.length,
+                    hasBlendshapes: !!result.faceBlendshapes
+                });
+            }
+        }
+
+        return result;
+    } catch (error) {
+        console.error('[FaceLandmarker] Error during face detection:', error);
+        return null;
+    }
 };

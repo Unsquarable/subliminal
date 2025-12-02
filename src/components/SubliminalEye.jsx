@@ -34,7 +34,7 @@ export const SubliminalEye = ({
                 title={isCameraOn ? "Click to turn camera off" : "Click to turn camera on"}
             >
                 <DynamicEyeLogo
-                    isFocused={hasFace && isCameraOn}
+                    isFocused={isCameraOn}
                     isBlinking={metrics.isBlinking}
                     gazeX={metrics.gazeX}
                     gazeY={metrics.gazeY}
