@@ -38,11 +38,11 @@ function Cc() {
           return "Profiler";
         case w:
           return "StrictMode";
-        case E:
+        case _:
           return "Suspense";
         case Q:
           return "SuspenseList";
-        case ue:
+        case he:
           return "Activity";
       }
       if (typeof f == "object")
@@ -55,7 +55,7 @@ function Cc() {
             return f.displayName || "Context";
           case N:
             return (f._context.displayName || "Context") + ".Consumer";
-          case _:
+          case E:
             var L = f.render;
             return f = f.displayName, f || (f = L.displayName || L.name || "", f = f !== "" ? "ForwardRef(" + f + ")" : "ForwardRef"), f;
           case ie:
@@ -132,15 +132,15 @@ function Cc() {
         "Accessing element.ref was removed in React 19. ref is now a regular prop. It will be removed from the JSX Element type in a future release."
       )), f = this.props.ref, f !== void 0 ? f : null;
     }
-    function c(f, L, U, X, At, P) {
-      var S = U.ref;
+    function c(f, L, U, X, At, C) {
+      var k = U.ref;
       return f = {
         $$typeof: y,
         type: f,
         key: L,
         props: U,
         _owner: X
-      }, (S !== void 0 ? S : null) !== null ? Object.defineProperty(f, "ref", {
+      }, (k !== void 0 ? k : null) !== null ? Object.defineProperty(f, "ref", {
         enumerable: !1,
         get: l
       }) : Object.defineProperty(f, "ref", { enumerable: !1, value: null }), f._store = {}, Object.defineProperty(f._store, "validated", {
@@ -162,28 +162,28 @@ function Cc() {
         configurable: !1,
         enumerable: !1,
         writable: !0,
-        value: P
+        value: C
       }), Object.freeze && (Object.freeze(f.props), Object.freeze(f)), f;
     }
-    function u(f, L, U, X, At, P) {
-      var S = L.children;
-      if (S !== void 0)
+    function u(f, L, U, X, At, C) {
+      var k = L.children;
+      if (k !== void 0)
         if (X)
-          if (ve(S)) {
-            for (X = 0; X < S.length; X++)
-              h(S[X]);
-            Object.freeze && Object.freeze(S);
+          if (ve(k)) {
+            for (X = 0; X < k.length; X++)
+              h(k[X]);
+            Object.freeze && Object.freeze(k);
           } else
             console.error(
               "React.jsx: Static children should always be an array. You are likely explicitly calling React.jsxs or React.jsxDEV. Use the Babel transform instead."
             );
-        else h(S);
+        else h(k);
       if (ye.call(L, "key")) {
-        S = e(f);
+        k = e(f);
         var R = Object.keys(L).filter(function(de) {
           return de !== "key";
         });
-        X = 0 < R.length ? "{key: someKey, " + R.join(": ..., ") + ": ...}" : "{key: someKey}", ft[S + X] || (R = 0 < R.length ? "{" + R.join(": ..., ") + ": ...}" : "{}", console.error(
+        X = 0 < R.length ? "{key: someKey, " + R.join(": ..., ") + ": ...}" : "{key: someKey}", ft[k + X] || (R = 0 < R.length ? "{" + R.join(": ..., ") + ": ...}" : "{}", console.error(
           `A props object containing a "key" prop is being spread into JSX:
   let props = %s;
   <%s {...props} />
@@ -191,26 +191,26 @@ React keys must be passed directly to JSX without using spread:
   let props = %s;
   <%s key={someKey} {...props} />`,
           X,
-          S,
+          k,
           R,
-          S
-        ), ft[S + X] = !0);
+          k
+        ), ft[k + X] = !0);
       }
-      if (S = null, U !== void 0 && (n(U), S = "" + U), o(L) && (n(L.key), S = "" + L.key), "key" in L) {
+      if (k = null, U !== void 0 && (n(U), k = "" + U), o(L) && (n(L.key), k = "" + L.key), "key" in L) {
         U = {};
-        for (var he in L)
-          he !== "key" && (U[he] = L[he]);
+        for (var se in L)
+          se !== "key" && (U[se] = L[se]);
       } else U = L;
-      return S && a(
+      return k && a(
         U,
         typeof f == "function" ? f.displayName || f.name || "Unknown" : f
       ), c(
         f,
-        S,
+        k,
         U,
         r(),
         At,
-        P
+        C
       );
     }
     function h(f) {
@@ -219,7 +219,7 @@ React keys must be passed directly to JSX without using spread:
     function g(f) {
       return typeof f == "object" && f !== null && f.$$typeof === y;
     }
-    var p = _e, y = Symbol.for("react.transitional.element"), m = Symbol.for("react.portal"), b = Symbol.for("react.fragment"), w = Symbol.for("react.strict_mode"), z = Symbol.for("react.profiler"), N = Symbol.for("react.consumer"), B = Symbol.for("react.context"), _ = Symbol.for("react.forward_ref"), E = Symbol.for("react.suspense"), Q = Symbol.for("react.suspense_list"), ie = Symbol.for("react.memo"), me = Symbol.for("react.lazy"), ue = Symbol.for("react.activity"), ee = Symbol.for("react.client.reference"), re = p.__CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE, ye = Object.prototype.hasOwnProperty, ve = Array.isArray, Ce = console.createTask ? console.createTask : function() {
+    var p = _e, y = Symbol.for("react.transitional.element"), m = Symbol.for("react.portal"), b = Symbol.for("react.fragment"), w = Symbol.for("react.strict_mode"), z = Symbol.for("react.profiler"), N = Symbol.for("react.consumer"), B = Symbol.for("react.context"), E = Symbol.for("react.forward_ref"), _ = Symbol.for("react.suspense"), Q = Symbol.for("react.suspense_list"), ie = Symbol.for("react.memo"), me = Symbol.for("react.lazy"), he = Symbol.for("react.activity"), ee = Symbol.for("react.client.reference"), re = p.__CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE, ye = Object.prototype.hasOwnProperty, ve = Array.isArray, Ce = console.createTask ? console.createTask : function() {
       return null;
     };
     p = {
@@ -259,7 +259,7 @@ function Pc() {
   return Js || (Js = 1, process.env.NODE_ENV === "production" ? ii.exports = Tc() : ii.exports = Cc()), ii.exports;
 }
 var d = Pc(), hn = typeof self < "u" ? self : {};
-function Yt() {
+function Wt() {
   throw Error("Invalid UTF8");
 }
 function Zs(e, t) {
@@ -300,7 +300,7 @@ function ba(e) {
   }
   return e;
 }
-var Wr, vi;
+var Yr, vi;
 e: {
   for (var Qs = ["CLOSURE_FLAGS"], or = hn, ar = 0; ar < Qs.length; ar++) if ((or = or[Qs[ar]]) == null) {
     vi = null;
@@ -309,28 +309,28 @@ e: {
   vi = or;
 }
 var Vn, eo = vi && vi[610401301];
-Wr = eo != null && eo;
+Yr = eo != null && eo;
 const to = hn.navigator;
 function wr(e) {
-  return !!Wr && !!Vn && Vn.brands.some((({ brand: t }) => t && t.indexOf(e) != -1));
+  return !!Yr && !!Vn && Vn.brands.some((({ brand: t }) => t && t.indexOf(e) != -1));
 }
-function We(e) {
+function Ye(e) {
   var t;
   return (t = hn.navigator) && (t = t.userAgent) || (t = ""), t.indexOf(e) != -1;
 }
 function Pt() {
-  return !!Wr && !!Vn && Vn.brands.length > 0;
+  return !!Yr && !!Vn && Vn.brands.length > 0;
 }
 function lr() {
-  return Pt() ? wr("Chromium") : (We("Chrome") || We("CriOS")) && !(!Pt() && We("Edge")) || We("Silk");
+  return Pt() ? wr("Chromium") : (Ye("Chrome") || Ye("CriOS")) && !(!Pt() && Ye("Edge")) || Ye("Silk");
 }
 function Ti(e) {
   return Ti[" "](e), e;
 }
 Vn = to && to.userAgentData || null, Ti[" "] = function() {
 };
-var Oc = !Pt() && (We("Trident") || We("MSIE"));
-!We("Android") || lr(), lr(), We("Safari") && (lr() || !Pt() && We("Coast") || !Pt() && We("Opera") || !Pt() && We("Edge") || (Pt() ? wr("Microsoft Edge") : We("Edg/")) || Pt() && wr("Opera"));
+var Oc = !Pt() && (Ye("Trident") || Ye("MSIE"));
+!Ye("Android") || lr(), lr(), Ye("Safari") && (lr() || !Pt() && Ye("Coast") || !Pt() && Ye("Opera") || !Pt() && Ye("Edge") || (Pt() ? wr("Microsoft Edge") : Ye("Edg/")) || Pt() && wr("Opera"));
 var va = {}, Bn = null;
 function Dc(e) {
   const t = e.length;
@@ -412,14 +412,14 @@ var dn = {};
 function Jt() {
   return Nc ||= new vt(null, dn);
 }
-function Yr(e) {
+function Wr(e) {
   _a(dn);
   var t = e.g;
   return (t = t == null || Kt(t) ? t : typeof t == "string" ? Sa(t) : null) == null ? t : e.g = t;
 }
 var vt = class {
   h() {
-    return new Uint8Array(Yr(this) || 0);
+    return new Uint8Array(Wr(this) || 0);
   }
   constructor(e, t) {
     if (_a(t), this.g = e, e != null && e.length === 0) throw Error("ByteString should be constructed with non-empty values");
@@ -454,17 +454,17 @@ const M = Ci ? jc : "Ea", Ma = { Ea: { value: 0, configurable: !0, writable: !0,
 function Pi(e, t) {
   Ci || M in e || Ta(e, Ma), e[M] |= t;
 }
-function ae(e, t) {
+function le(e, t) {
   Ci || M in e || Ta(e, Ma), e[M] = t;
 }
 function Sn(e) {
   return Pi(e, 34), e;
 }
 function Uc(e, t) {
-  ae(t, -15615 & (0 | e));
+  le(t, -15615 & (0 | e));
 }
 function kr(e, t) {
-  ae(t, -15581 & (34 | e));
+  le(t, -15581 & (34 | e));
 }
 function Li() {
   return typeof BigInt == "function";
@@ -491,7 +491,7 @@ const so = [];
 function Nt(e) {
   if (2 & e) throw Error();
 }
-ae(so, 55), Xr = Object.freeze(so);
+le(so, 55), Xr = Object.freeze(so);
 class oo {
   constructor(t, n, i) {
     this.g = t, this.h = n, this.l = i;
@@ -511,13 +511,13 @@ var Hc = Object.freeze({});
 function Ri(e) {
   return e.Na = !0, e;
 }
-var Wc = Ri(((e) => typeof e == "number")), ao = Ri(((e) => typeof e == "string")), Yc = Ri(((e) => typeof e == "boolean")), Oi = typeof hn.BigInt == "function" && typeof hn.BigInt(0) == "bigint";
+var Yc = Ri(((e) => typeof e == "number")), ao = Ri(((e) => typeof e == "string")), Wc = Ri(((e) => typeof e == "boolean")), Oi = typeof hn.BigInt == "function" && typeof hn.BigInt(0) == "bigint";
 function zt(e) {
   var t = e;
   if (ao(t)) {
     if (!/^\s*(?:-?[1-9]\d*|0)?\s*$/.test(t)) throw Error(String(t));
-  } else if (Wc(t) && !Number.isSafeInteger(t)) throw Error(String(t));
-  return Oi ? BigInt(e) : e = Yc(e) ? e ? "1" : "0" : ao(e) ? e.trim() || "0" : String(e);
+  } else if (Yc(t) && !Number.isSafeInteger(t)) throw Error(String(t));
+  return Oi ? BigInt(e) : e = Wc(e) ? e ? "1" : "0" : ao(e) ? e.trim() || "0" : String(e);
 }
 var Sr = Ri(((e) => Oi ? e >= Xc && e <= $c : e[0] === "-" ? lo(e, Vc) : lo(e, qc)));
 const Vc = Number.MIN_SAFE_INTEGER.toString(), Xc = Oi ? BigInt(Number.MIN_SAFE_INTEGER) : void 0, qc = Number.MAX_SAFE_INTEGER.toString(), $c = Oi ? BigInt(Number.MAX_SAFE_INTEGER) : void 0;
@@ -694,7 +694,7 @@ function ts(e, t, n, i) {
   if (e != null && typeof e == "object" && e.W === Qn) return e;
   if (!Array.isArray(e)) return n ? 2 & i ? ((e = t[ro]) || (Sn((e = new t()).u), e = t[ro] = e), t = e) : t = new t() : t = void 0, t;
   let r = n = 0 | e[M];
-  return r === 0 && (r |= 32 & i), r |= 2 & i, r !== n && ae(e, r), new t(e);
+  return r === 0 && (r |= 32 & i), r |= 2 & i, r !== n && le(e, r), new t(e);
 }
 function tu(e, t, n) {
   if (t) e: {
@@ -778,7 +778,7 @@ var ut = class extends su {
   constructor(e, t, n = go, i = go) {
     super();
     let r = 0 | e[M];
-    r |= 64, ae(e, r), this.M = r, this.I = t, this.S = n, this.X = this.I ? ou : i;
+    r |= 64, le(e, r), this.M = r, this.I = t, this.S = n, this.X = this.I ? ou : i;
     for (let s = 0; s < e.length; s++) {
       const o = e[s], a = n(o[0], !1, !0);
       let l = o[1];
@@ -957,14 +957,14 @@ function ja(e, t, n, i) {
       }
     }
   }
-  return ae(e, r), e;
+  return le(e, r), e;
 }
 function Ar(e, t, n = kr) {
   if (e != null) {
     if (xa && e instanceof Uint8Array) return t ? e : new Uint8Array(e);
     if (Array.isArray(e)) {
       var i = 0 | e[M];
-      return 2 & i ? e : (t &&= i === 0 || !!(32 & i) && !(64 & i || !(16 & i)), t ? (ae(e, 34 | i), 4 & i && Object.freeze(e), e) : Ii(e, Ar, 4 & i ? kr : n, !0, !0));
+      return 2 & i ? e : (t &&= i === 0 || !!(32 & i) && !(64 & i || !(16 & i)), t ? (le(e, 34 | i), 4 & i && Object.freeze(e), e) : Ii(e, Ar, 4 & i ? kr : n, !0, !0));
     }
     return e.W === Qn ? e = 2 & (i = 0 | (n = e.u)[M]) ? e : new e.constructor(Ni(n, i, !0)) : e instanceof ut && !(2 & e.M) && (n = Sn(e.da(Ar)), e = new ut(n, e.I, e.S, e.X)), e;
   }
@@ -995,7 +995,7 @@ function _t(e, t, n) {
   const i = n + (512 & t ? 0 : -1), r = e.length - 1;
   return i >= r && 256 & t ? e[r][n] : i <= r ? e[i] : void 0;
 }
-function W(e, t, n) {
+function Y(e, t, n) {
   const i = e.u;
   let r = 0 | i[M];
   return Nt(r), Z(i, r, t, n), e;
@@ -1003,7 +1003,7 @@ function W(e, t, n) {
 function Z(e, t, n, i) {
   const r = 512 & t ? 0 : -1, s = n + r;
   var o = e.length - 1;
-  return s >= o && 256 & t ? (e[o][n] = i, t) : s <= o ? (e[s] = i, t) : (i !== void 0 && (n >= (o = t >> 14 & 1023 || 536870912) ? i != null && (e[o + r] = { [n]: i }, ae(e, t |= 256)) : e[s] = i), t);
+  return s >= o && 256 & t ? (e[o][n] = i, t) : s <= o ? (e[s] = i, t) : (i !== void 0 && (n >= (o = t >> 14 & 1023 || 536870912) ? i != null && (e[o + r] = { [n]: i }, le(e, t |= 256)) : e[s] = i), t);
 }
 function ui(e, t) {
   let n = 0 | (e = e.u)[M];
@@ -1029,9 +1029,9 @@ function qt(e, t, n, i, r) {
       const u = n(i[l]);
       u != null && (i[c++] = u);
     }
-    c < l && (i.length = c), a = rs(a, e), n = -2049 & (20 | a), a = n &= -4097, ae(i, a), 2 & a && Object.freeze(i);
+    c < l && (i.length = c), a = rs(a, e), n = -2049 & (20 | a), a = n &= -4097, le(i, a), 2 & a && Object.freeze(i);
   }
-  return o === 1 || o === 4 && 32 & a ? bt(a) || (r = a, a |= 2, a !== r && ae(i, a), Object.freeze(i)) : (o === 2 && bt(a) && (i = Ae(i), a = wt(a, e), a = Dt(a, e, r), ae(i, a), e = Z(s, e, t, i)), bt(a) || (t = a, a = Dt(a, e, r), a !== t && ae(i, a))), i;
+  return o === 1 || o === 4 && 32 & a ? bt(a) || (r = a, a |= 2, a !== r && le(i, a), Object.freeze(i)) : (o === 2 && bt(a) && (i = Ae(i), a = wt(a, e), a = Dt(a, e, r), le(i, a), e = Z(s, e, t, i)), bt(a) || (t = a, a = Dt(a, e, r), a !== t && le(i, a))), i;
 }
 function is(e, t, n) {
   return e = _t(e, t, n), Array.isArray(e) ? e : Xr;
@@ -1061,7 +1061,7 @@ function An(e, t, n, i) {
   if (64 & t || !(8192 & t) || !s) {
     const o = s ? 0 | r[M] : 0;
     let a = o;
-    (!s || 2 & a || bt(a) || 4 & a && !(32 & a)) && (r = Ae(r), a = wt(a, t), t = Z(e, t, n, r)), a = -13 & rs(a, t), a = Dt(i ? -17 & a : 16 | a, t, !0), a !== o && ae(r, a);
+    (!s || 2 & a || bt(a) || 4 & a && !(32 & a)) && (r = Ae(r), a = wt(a, t), t = Z(e, t, n, r)), a = -13 & rs(a, t), a = Dt(i ? -17 & a : 16 | a, t, !0), a !== o && le(r, a);
   }
   return r;
 }
@@ -1100,13 +1100,13 @@ function as(e, t, n) {
   } else s = Ot(void 0, t, !0);
   return s !== r && Z(e, i, n, s), s;
 }
-function Wa(e, t, n) {
+function Ya(e, t, n) {
   let i = 0 | (e = e.u)[M];
   const r = _t(e, i, n);
   return (t = ts(r, t, !1, i)) !== r && t != null && Z(e, i, n, t), t;
 }
 function F(e, t, n) {
-  if ((t = Wa(e, t, n)) == null) return t;
+  if ((t = Ya(e, t, n)) == null) return t;
   let i = 0 | (e = e.u)[M];
   if (!(2 & i)) {
     const r = Bi(t);
@@ -1114,7 +1114,7 @@ function F(e, t, n) {
   }
   return t;
 }
-function Ya(e, t, n, i, r, s, o) {
+function Wa(e, t, n, i, r, s, o) {
   e = e.u;
   var a = !!(2 & t);
   const l = a ? 1 : r;
@@ -1135,20 +1135,20 @@ function Ya(e, t, n, i, r, s, o) {
         u[b++] = w;
       }
     }
-    b < m && (u.length = b), c |= 4, c = y ? 16 | c : -17 & c, ae(u, c = p ? 8 | c : -9 & c), g && Object.freeze(u);
+    b < m && (u.length = b), c |= 4, c = y ? 16 | c : -17 & c, le(u, c = p ? 8 | c : -9 & c), g && Object.freeze(u);
   }
   if (o && !(8 & c || !r.length && (l === 1 || l === 4 && 32 & c))) {
     for (bt(c) && (r = Ae(r), c = wt(c, t), t = Z(e, t, i, r)), n = r, o = c, u = 0; u < n.length; u++) (c = n[u]) !== (h = Bi(c)) && (n[u] = h);
-    o |= 8, ae(n, o = n.length ? -17 & o : 16 | o), c = o;
+    o |= 8, le(n, o = n.length ? -17 & o : 16 | o), c = o;
   }
-  return l === 1 || l === 4 && 32 & c ? bt(c) || (t = c, (c |= !r.length || 16 & c && (!a || 32 & c) ? 2 : 1024) !== t && ae(r, c), Object.freeze(r)) : (l === 2 && bt(c) && (ae(r = Ae(r), c = Dt(c = wt(c, t), t, s)), t = Z(e, t, i, r)), bt(c) || (i = c, (c = Dt(c, t, s)) !== i && ae(r, c))), r;
+  return l === 1 || l === 4 && 32 & c ? bt(c) || (t = c, (c |= !r.length || 16 & c && (!a || 32 & c) ? 2 : 1024) !== t && le(r, c), Object.freeze(r)) : (l === 2 && bt(c) && (le(r = Ae(r), c = Dt(c = wt(c, t), t, s)), t = Z(e, t, i, r)), bt(c) || (i = c, (c = Dt(c, t, s)) !== i && le(r, c))), r;
 }
 function kt(e, t, n) {
   const i = 0 | e.u[M];
-  return Ya(e, i, t, n, Xt(), !1, !(2 & i));
+  return Wa(e, i, t, n, Xt(), !1, !(2 & i));
 }
 function T(e, t, n, i) {
-  return i == null && (i = void 0), W(e, n, i);
+  return i == null && (i = void 0), Y(e, n, i);
 }
 function Gn(e, t, n, i) {
   i == null && (i = void 0);
@@ -1173,31 +1173,31 @@ function ji(e, t, n) {
 }
 function wi(e, t, n, i) {
   const r = 0 | e.u[M];
-  Nt(r), e = Ya(e, r, n, t, 2, !0), i = i ?? new n(), e.push(i), e[M] = 2 & (0 | i.u[M]) ? -9 & e[M] : -17 & e[M];
+  Nt(r), e = Wa(e, r, n, t, 2, !0), i = i ?? new n(), e.push(i), e[M] = 2 & (0 | i.u[M]) ? -9 & e[M] : -17 & e[M];
 }
-function Ye(e, t) {
+function We(e, t) {
   return _n(mn(e, t));
 }
 function Ve(e, t) {
   return gn(mn(e, t));
 }
-function se(e, t) {
+function oe(e, t) {
   return ui(e, t) ?? 0;
 }
 function Kn(e, t, n) {
   if (n != null && typeof n != "boolean") throw e = typeof n, Error(`Expected boolean but got ${e != "object" ? e : n ? Array.isArray(n) ? "array" : e : "null"}: ${n}`);
-  W(e, t, n);
+  Y(e, t, n);
 }
 function ht(e, t, n) {
   if (n != null) {
     if (typeof n != "number" || !Fi(n)) throw xr("int32");
     n |= 0;
   }
-  W(e, t, n);
+  Y(e, t, n);
 }
-function k(e, t, n) {
+function S(e, t, n) {
   if (n != null && typeof n != "number") throw Error(`Value of float/double field must be a number, found ${typeof n}: ${n}`);
-  W(e, t, n);
+  Y(e, t, n);
 }
 function xi(e, t, n) {
   {
@@ -1210,7 +1210,7 @@ function xi(e, t, n) {
         const l = n[r], c = Fa(l);
         Object.is(l, c) || (s && (n = Ae(n), i = 0, e = Dt(e = wt(e, a), a, !0), s = !1), n[r] = c);
       }
-      e !== i && (s && (n = Ae(n), e = Dt(e = wt(e, a), a, !0)), ae(n, e)), Z(o, a, t, n);
+      e !== i && (s && (n = Ae(n), e = Dt(e = wt(e, a), a, !0)), le(n, e)), Z(o, a, t, n);
     }
   }
 }
@@ -1228,7 +1228,7 @@ function cs(e) {
   if (Array.isArray(e)) return { buffer: new Uint8Array(e), O: !1 };
   if (e.constructor === Uint8Array) return { buffer: e, O: !1 };
   if (e.constructor === ArrayBuffer) return { buffer: new Uint8Array(e), O: !1 };
-  if (e.constructor === vt) return { buffer: Yr(e) || new Uint8Array(0), O: !0 };
+  if (e.constructor === vt) return { buffer: Wr(e) || new Uint8Array(0), O: !0 };
   if (e instanceof Uint8Array) return { buffer: new Uint8Array(e.buffer, e.byteOffset, e.byteLength), O: !1 };
   throw Error("Type not convertible to a Uint8Array, expected a Uint8Array, an ArrayBuffer, a base64 encoded string, a ByteString or an Array of numbers");
 }
@@ -1367,7 +1367,7 @@ function ds(e) {
     let a, l = null;
     for (; s < t; ) {
       var o = e[s++];
-      o < 128 ? n.push(o) : o < 224 ? s >= t ? Yt() : (a = e[s++], o < 194 || (192 & a) != 128 ? (s--, Yt()) : n.push((31 & o) << 6 | 63 & a)) : o < 240 ? s >= t - 1 ? Yt() : (a = e[s++], (192 & a) != 128 || o === 224 && a < 160 || o === 237 && a >= 160 || (192 & (i = e[s++])) != 128 ? (s--, Yt()) : n.push((15 & o) << 12 | (63 & a) << 6 | 63 & i)) : o <= 244 ? s >= t - 2 ? Yt() : (a = e[s++], (192 & a) != 128 || a - 144 + (o << 28) >> 30 != 0 || (192 & (i = e[s++])) != 128 || (192 & (r = e[s++])) != 128 ? (s--, Yt()) : (o = (7 & o) << 18 | (63 & a) << 12 | (63 & i) << 6 | 63 & r, o -= 65536, n.push(55296 + (o >> 10 & 1023), 56320 + (1023 & o)))) : Yt(), n.length >= 8192 && (l = Zs(l, n), n.length = 0);
+      o < 128 ? n.push(o) : o < 224 ? s >= t ? Wt() : (a = e[s++], o < 194 || (192 & a) != 128 ? (s--, Wt()) : n.push((31 & o) << 6 | 63 & a)) : o < 240 ? s >= t - 1 ? Wt() : (a = e[s++], (192 & a) != 128 || o === 224 && a < 160 || o === 237 && a >= 160 || (192 & (i = e[s++])) != 128 ? (s--, Wt()) : n.push((15 & o) << 12 | (63 & a) << 6 | 63 & i)) : o <= 244 ? s >= t - 2 ? Wt() : (a = e[s++], (192 & a) != 128 || a - 144 + (o << 28) >> 30 != 0 || (192 & (i = e[s++])) != 128 || (192 & (r = e[s++])) != 128 ? (s--, Wt()) : (o = (7 & o) << 18 | (63 & a) << 12 | (63 & i) << 6 | 63 & r, o -= 65536, n.push(55296 + (o >> 10 & 1023), 56320 + (1023 & o)))) : Wt(), n.length >= 8192 && (l = Zs(l, n), n.length = 0);
     }
     s = Zs(l, n);
   }
@@ -1481,18 +1481,18 @@ var gs = et(), Za = et(), ms = et(), ys = et(), Qa = et(), el = et(), bs = et(),
     this.g = e, this.h = t, e = gs, this.l = !!e && n === e || !1;
   }
 };
-function Wi(e, t) {
+function Yi(e, t) {
   return new Tn(e, t, gs);
 }
 function il(e, t, n, i, r) {
   ki(e, n, al(t, i), r);
 }
-const gu = Wi((function(e, t, n, i, r) {
+const gu = Yi((function(e, t, n, i, r) {
   return e.h === 2 && (ei(e, as(t, i, n), r), !0);
-}), il), mu = Wi((function(e, t, n, i, r) {
+}), il), mu = Yi((function(e, t, n, i, r) {
   return e.h === 2 && (ei(e, as(t, i, n), r), !0);
 }), il);
-var Yi = Symbol(), vs = Symbol(), wo = Symbol(), xo = Symbol();
+var Wi = Symbol(), vs = Symbol(), wo = Symbol(), xo = Symbol();
 let rl, sl;
 function Qt(e, t, n, i) {
   var r = i[e];
@@ -1579,12 +1579,12 @@ function Vi(e, t, n) {
 function Xi(e, t, n, i) {
   let r, s;
   const o = n.h;
-  e[t] = (a, l, c) => o(a, l, c, s ||= Qt(Yi, Vi, Xi, i).T, r ||= ll(i));
+  e[t] = (a, l, c) => o(a, l, c, s ||= Qt(Wi, Vi, Xi, i).T, r ||= ll(i));
 }
 function ll(e) {
   let t = e[xo];
   if (!t) {
-    const n = Qt(Yi, Vi, Xi, e);
+    const n = Qt(Wi, Vi, Xi, e);
     t = (i, r) => cl(i, r, n), e[xo] = t;
   }
   return t;
@@ -1605,7 +1605,7 @@ function cl(e, t, n) {
         if ((l = o.ga) && (l = l[a])) {
           var c = (l = ol(l))[0].h;
           if (l = l[1]) {
-            const u = ll(l), h = Qt(Yi, Vi, Xi, l).T;
+            const u = ll(l), h = Qt(Wi, Vi, Xi, l).T;
             l = o.la ? sl(h, u) : (g, p, y) => c(g, p, y, h, u);
           } else l = c;
           return o[a] = l;
@@ -1615,7 +1615,7 @@ function cl(e, t, n) {
     }
   })), (e = $r(e)) && (function(i, r) {
     yn(i, i.g.end());
-    for (let s = 0; s < r.length; s++) yn(i, Yr(r[s]) || new Uint8Array(0));
+    for (let s = 0; s < r.length; s++) yn(i, Wr(r[s]) || new Uint8Array(0));
   })(t, e);
 }
 function Cn(e, t) {
@@ -1626,7 +1626,7 @@ function Cn(e, t) {
       const s = e(t[i]);
       s != null && (t[r++] = s);
     }
-    return r < i && (t.length = r), ae(t, -6145 & (5 | n)), 2 & n && Object.freeze(t), t;
+    return r < i && (t.length = r), le(t, -6145 & (5 | n)), 2 & n && Object.freeze(t), t;
   }
 }
 function xe(e, t, n) {
@@ -1638,7 +1638,7 @@ function Pn(e, t, n) {
 function ke(e, t, n) {
   Z(e, 0 | e[M], t, n);
 }
-var bu = Wi((function(e, t, n, i, r) {
+var bu = Yi((function(e, t, n, i, r) {
   return e.h === 2 && (e = ei(e, Ot([void 0, void 0], i, !0), r), Nt(i = 0 | t[M]), (r = _t(t, i, n)) instanceof ut ? (2 & r.M) != 0 ? ((r = r.da()).push(e), Z(t, i, n, r)) : r.Ja(e) : Array.isArray(r) ? (2 & (0 | r[M]) && Z(t, i, n, r = Ua(r)), r.push(e)) : Z(t, i, n, [e]), !0);
 }), (function(e, t, n, i, r) {
   if (t instanceof ut) t.forEach(((s, o) => {
@@ -1698,7 +1698,7 @@ var mt = xe((function(e, t, n) {
   return e = 4294967296 * (1048575 & r) + e, ke(t, n, s == 2047 ? e ? NaN : i * (1 / 0) : s == 0 ? 5e-324 * i * e : i * Math.pow(2, s - 1075) * (e + 4503599627370496)), !0;
 }), (function(e, t, n) {
   (t = Bt(t)) != null && (Ie(e, n, 1), e = e.g, (n = Ca ||= new DataView(new ArrayBuffer(8))).setFloat64(0, +t, !0), H = n.getUint32(0, !0), te = n.getUint32(4, !0), Jn(e, H), Jn(e, te));
-}), et()), le = xe((function(e, t, n) {
+}), et()), ce = xe((function(e, t, n) {
   return e.h === 5 && (ke(t, n, Cr(e.g)), !0);
 }), (function(e, t, n) {
   (t = Bt(t)) != null && (Ie(e, n, 5), e = e.g, Kr(t), Jn(e, H));
@@ -1763,7 +1763,7 @@ var mt = xe((function(e, t, n) {
   return e.h === 2 && (i = Ot(void 0, i, !0), An(t, 0 | t[M], n, !0).push(i), ei(e, i, r), !0);
 }), (function(e, t, n, i, r) {
   if (Array.isArray(t)) for (let s = 0; s < t.length; s++) pl(e, t[s], n, i, r);
-})), j = Wi((function(e, t, n, i, r, s) {
+})), j = Yi((function(e, t, n, i, r, s) {
   return e.h === 2 && (Ha(t, 0 | t[M], s, n), ei(e, t = as(t, i, n), r), !0);
 }), pl), yl = xe((function(e, t, n) {
   return e.h === 2 && (ke(t, n, Ja(e)), !0);
@@ -1846,7 +1846,7 @@ function $i(e) {
         }();
       }
     }();
-    cl(this.u, t, Qt(Yi, Vi, Xi, e)), yn(t, t.g.end());
+    cl(this.u, t, Qt(Wi, Vi, Xi, e)), yn(t, t.g.end());
     const n = new Uint8Array(t.h), i = t.l, r = i.length;
     let s = 0;
     for (let o = 0; o < r; o++) {
@@ -1920,13 +1920,13 @@ var bl = [0, ne, De, $, -1, qi, De, -1], Eu = class extends x {
   constructor(e) {
     super(e, 2);
   }
-}, ce = {};
-ce[336783863] = [0, G, $, -1, ne, [0, [1, 2, 3, 4, 5, 6, 7, 8, 9], j, xl, j, vl, j, wl, j, kl, j, bl, j, [0, G, -2], j, [0, G, De], j, [0, De, G, -1], j, [0, De, -1]], [0, G], $, [0, [1, 3], [2, 4], j, [0, qi], -1, j, [0, be], -1, fe, [0, G, -1]], G];
+}, ue = {};
+ue[336783863] = [0, G, $, -1, ne, [0, [1, 2, 3, 4, 5, 6, 7, 8, 9], j, xl, j, vl, j, wl, j, kl, j, bl, j, [0, G, -2], j, [0, G, De], j, [0, De, G, -1], j, [0, De, -1]], [0, G], $, [0, [1, 3], [2, 4], j, [0, qi], -1, j, [0, be], -1, fe, [0, G, -1]], G];
 var Mo = [0, fr, -1, cn, -3, fr, qi, Lt, on, fr, -1, cn, on, cn, -2, Lt];
 function Ne(e, t) {
   Mr(e, 2, En(t), "");
 }
-function Y(e, t) {
+function W(e, t) {
   ji(e, 3, t);
 }
 function D(e, t) {
@@ -1956,7 +1956,7 @@ var Te = class extends x {
   o(e) {
     return T(this, 0, 1001, e);
   }
-}, Sl = [-500, fe, [-500, Lt, -1, be, -3, [-2, ce, $], fe, So, on, -1, To, Co, fe, [0, Lt, cn], Lt, Mo, on, be, 987, be], 4, fe, [-500, G, -1, [-1, {}], 998, G], fe, [-500, G, be, -1, [-2, {}, $], 997, be, -1], on, fe, [-500, G, be, Un, 998, be], be, on, To, Co, fe, [0, Lt, -1, Un], be, -2, Mo, Lt, -1, cn, [0, cn, ku], 978, Un, fe, So];
+}, Sl = [-500, fe, [-500, Lt, -1, be, -3, [-2, ue, $], fe, So, on, -1, To, Co, fe, [0, Lt, cn], Lt, Mo, on, be, 987, be], 4, fe, [-500, G, -1, [-1, {}], 998, G], fe, [-500, G, be, -1, [-2, {}, $], 997, be, -1], on, fe, [-500, G, be, Un, 998, be], be, on, To, Co, fe, [0, Lt, -1, Un], be, -2, Mo, Lt, -1, cn, [0, cn, ku], 978, Un, fe, So];
 Te.prototype.g = $i(Sl);
 var Au = jt(Te, Sl), Mu = class extends x {
   constructor(e) {
@@ -1969,7 +1969,7 @@ var Au = jt(Te, Sl), Mu = class extends x {
   g() {
     return kt(this, Mu, 1);
   }
-}, El = [0, fe, [0, ne, le, G, -1]], Ki = jt(_l, El), Tu = class extends x {
+}, El = [0, fe, [0, ne, ce, G, -1]], Ki = jt(_l, El), Tu = class extends x {
   constructor(e) {
     super(e);
   }
@@ -1991,7 +1991,7 @@ var Au = jt(Te, Sl), Mu = class extends x {
   constructor(e) {
     super(e);
   }
-}, [0, be, qi, Ss, [0, De, [0, ne, -3], [0, le, -3], [0, ne, -1, [0, fe, [0, ne, -2]]], fe, [0, le, -1, G, le]], G, -1, It, fe, [0, ne, le], be, It]), Ml = class extends x {
+}, [0, be, qi, Ss, [0, De, [0, ne, -3], [0, ce, -3], [0, ne, -1, [0, fe, [0, ne, -2]]], fe, [0, ce, -1, G, ce]], G, -1, It, fe, [0, ne, ce], be, It]), Ml = class extends x {
   constructor(e) {
     super(e);
   }
@@ -1999,7 +1999,7 @@ var Au = jt(Te, Sl), Mu = class extends x {
   constructor(e) {
     super(e);
   }
-}, [0, fe, [0, le, -4]]), Tl = class extends x {
+}, [0, fe, [0, ce, -4]]), Tl = class extends x {
   constructor(e) {
     super(e);
   }
@@ -2007,7 +2007,7 @@ var Au = jt(Te, Sl), Mu = class extends x {
   constructor(e) {
     super(e);
   }
-}, [0, fe, [0, le, -4]]), Pu = class extends x {
+}, [0, fe, [0, ce, -4]]), Pu = class extends x {
   constructor(e) {
     super(e);
   }
@@ -2016,7 +2016,7 @@ var Au = jt(Te, Sl), Mu = class extends x {
     super(e);
   }
 };
-Cl.prototype.g = $i([0, le, -4, It]);
+Cl.prototype.g = $i([0, ce, -4, It]);
 var zu = class extends x {
   constructor(e) {
     super(e);
@@ -2049,7 +2049,7 @@ var zu = class extends x {
   constructor(e) {
     super(e);
   }
-}, Ll = [0, G, ne, le, be, -1], Lo = class extends x {
+}, Ll = [0, G, ne, ce, be, -1], Lo = class extends x {
   constructor(e) {
     super(e);
   }
@@ -2074,12 +2074,12 @@ var zu = class extends x {
   g() {
     return La(mn(this, 2)) ?? !1;
   }
-}, zl = [0, yl, G, [0, ne, It, -1], [0, wu, It]], oe = [0, zl, $, [0, di, j, kl, j, vl, j, bl, j, xl, j, wl], De], Ji = class extends x {
+}, zl = [0, yl, G, [0, ne, It, -1], [0, wu, It]], ae = [0, zl, $, [0, di, j, kl, j, vl, j, bl, j, xl, j, wl], De], Ji = class extends x {
   constructor(e) {
     super(e);
   }
-}, Es = [0, oe, le, -1, ne], Nu = tt(502141897, Ji);
-ce[502141897] = Es;
+}, Es = [0, ae, ce, -1, ne], Nu = tt(502141897, Ji);
+ue[502141897] = Es;
 var Bu = jt(class extends x {
   constructor(e) {
     super(e);
@@ -2092,14 +2092,14 @@ var Bu = jt(class extends x {
   constructor(e) {
     super(e);
   }
-}, As = [0, oe, le, [0, oe], $], Dl = [0, oe, Es, As, le, [0, [0, zl]]], ju = tt(508968150, Ol);
-ce[508968150] = Dl, ce[508968149] = As;
+}, As = [0, ae, ce, [0, ae], $], Dl = [0, ae, Es, As, ce, [0, [0, zl]]], ju = tt(508968150, Ol);
+ue[508968150] = Dl, ue[508968149] = As;
 var Fl = class extends x {
   constructor(e) {
     super(e);
   }
 }, Gu = tt(513916220, Fl);
-ce[513916220] = [0, oe, Dl, ne];
+ue[513916220] = [0, ae, Dl, ne];
 var rn = class extends x {
   constructor(e) {
     super(e);
@@ -2108,10 +2108,10 @@ var rn = class extends x {
     return F(this, _s, 2);
   }
   g() {
-    W(this, 2);
+    Y(this, 2);
   }
-}, Il = [0, oe, Ll];
-ce[478825465] = Il;
+}, Il = [0, ae, Ll];
+ue[478825465] = Il;
 var Uu = class extends x {
   constructor(e) {
     super(e);
@@ -2132,11 +2132,11 @@ var Uu = class extends x {
   constructor(e) {
     super(e);
   }
-}, Ro = [0, oe, [0, oe], Il, -1], jl = [0, oe, le, ne], Cs = [0, oe, le], Gl = [0, oe, jl, Cs, le], Hu = tt(479097054, Bl);
-ce[479097054] = [0, oe, Gl, Ro], ce[463370452] = Ro, ce[464864288] = jl;
-var Wu = tt(462713202, Ts);
-ce[462713202] = Gl, ce[474472470] = Cs;
-var Yu = class extends x {
+}, Ro = [0, ae, [0, ae], Il, -1], jl = [0, ae, ce, ne], Cs = [0, ae, ce], Gl = [0, ae, jl, Cs, ce], Hu = tt(479097054, Bl);
+ue[479097054] = [0, ae, Gl, Ro], ue[463370452] = Ro, ue[464864288] = jl;
+var Yu = tt(462713202, Ts);
+ue[462713202] = Gl, ue[474472470] = Cs;
+var Wu = class extends x {
   constructor(e) {
     super(e);
   }
@@ -2148,24 +2148,24 @@ var Yu = class extends x {
   constructor(e) {
     super(e);
   }
-}, Wl = class extends x {
+}, Yl = class extends x {
   constructor(e) {
     super(e);
   }
-}, Ps = [0, oe, le, -1, ne], zr = [0, oe, le, $];
-Wl.prototype.g = $i([0, oe, Cs, [0, oe], Es, As, Ps, zr]);
-var Yl = class extends x {
+}, Ps = [0, ae, ce, -1, ne], zr = [0, ae, ce, $];
+Yl.prototype.g = $i([0, ae, Cs, [0, ae], Es, As, Ps, zr]);
+var Wl = class extends x {
   constructor(e) {
     super(e);
   }
-}, Vu = tt(456383383, Yl);
-ce[456383383] = [0, oe, Ll];
+}, Vu = tt(456383383, Wl);
+ue[456383383] = [0, ae, Ll];
 var Vl = class extends x {
   constructor(e) {
     super(e);
   }
 }, Xu = tt(476348187, Vl);
-ce[476348187] = [0, oe, Iu];
+ue[476348187] = [0, ae, Iu];
 var Xl = class extends x {
   constructor(e) {
     super(e);
@@ -2200,45 +2200,45 @@ var Xl = class extends x {
     })(e, t, _t(e, t, 2)), !n && Oo && (e.pa = !0), e;
   }
 });
-ce[458105876] = [0, ql, bu, [!0, It, [0, G, -1, be]]];
+ue[458105876] = [0, ql, bu, [!0, It, [0, G, -1, be]]];
 var Ls = class extends x {
   constructor(e) {
     super(e);
   }
 }, $l = tt(458105758, Ls);
-ce[458105758] = [0, oe, G, ql];
+ue[458105758] = [0, ae, G, ql];
 var Kl = class extends x {
   constructor(e) {
     super(e);
   }
 }, $u = tt(443442058, Kl);
-ce[443442058] = [0, oe, G, ne, le, be, -1, $, le], ce[514774813] = Ps;
+ue[443442058] = [0, ae, G, ne, ce, be, -1, $, ce], ue[514774813] = Ps;
 var Jl = class extends x {
   constructor(e) {
     super(e);
   }
 }, Ku = tt(516587230, Jl);
 function Rr(e, t) {
-  return t = t ? t.clone() : new _s(), e.displayNamesLocale !== void 0 ? W(t, 1, En(e.displayNamesLocale)) : e.displayNamesLocale === void 0 && W(t, 1), e.maxResults !== void 0 ? ht(t, 2, e.maxResults) : "maxResults" in e && W(t, 2), e.scoreThreshold !== void 0 ? k(t, 3, e.scoreThreshold) : "scoreThreshold" in e && W(t, 3), e.categoryAllowlist !== void 0 ? xi(t, 4, e.categoryAllowlist) : "categoryAllowlist" in e && W(t, 4), e.categoryDenylist !== void 0 ? xi(t, 5, e.categoryDenylist) : "categoryDenylist" in e && W(t, 5), t;
+  return t = t ? t.clone() : new _s(), e.displayNamesLocale !== void 0 ? Y(t, 1, En(e.displayNamesLocale)) : e.displayNamesLocale === void 0 && Y(t, 1), e.maxResults !== void 0 ? ht(t, 2, e.maxResults) : "maxResults" in e && Y(t, 2), e.scoreThreshold !== void 0 ? S(t, 3, e.scoreThreshold) : "scoreThreshold" in e && Y(t, 3), e.categoryAllowlist !== void 0 ? xi(t, 4, e.categoryAllowlist) : "categoryAllowlist" in e && Y(t, 4), e.categoryDenylist !== void 0 ? xi(t, 5, e.categoryDenylist) : "categoryDenylist" in e && Y(t, 5), t;
 }
 function zs(e, t = -1, n = "") {
-  return { categories: e.map(((i) => ({ index: Ye(i, 1) ?? 0 ?? -1, score: se(i, 2) ?? 0, categoryName: Ve(i, 3) ?? "" ?? "", displayName: Ve(i, 4) ?? "" ?? "" }))), headIndex: t, headName: n };
+  return { categories: e.map(((i) => ({ index: We(i, 1) ?? 0 ?? -1, score: oe(i, 2) ?? 0, categoryName: Ve(i, 3) ?? "" ?? "", displayName: Ve(i, 4) ?? "" ?? "" }))), headIndex: t, headName: n };
 }
 function Zl(e) {
   var t = qt(e, 3, Bt, Xt()), n = qt(e, 2, _n, Xt()), i = qt(e, 1, gn, Xt()), r = qt(e, 9, gn, Xt());
   const s = { categories: [], keypoints: [] };
   for (let o = 0; o < t.length; o++) s.categories.push({ score: t[o], index: n[o] ?? -1, categoryName: i[o] ?? "", displayName: r[o] ?? "" });
-  if ((t = F(e, gr, 4)?.h()) && (s.boundingBox = { originX: Ye(t, 1) ?? 0, originY: Ye(t, 2) ?? 0, width: Ye(t, 3) ?? 0, height: Ye(t, 4) ?? 0, angle: 0 }), F(e, gr, 4)?.g().length) for (const o of F(e, gr, 4).g()) s.keypoints.push({ x: ui(o, 1) ?? 0, y: ui(o, 2) ?? 0, score: ui(o, 4) ?? 0, label: Ve(o, 3) ?? "" });
+  if ((t = F(e, gr, 4)?.h()) && (s.boundingBox = { originX: We(t, 1) ?? 0, originY: We(t, 2) ?? 0, width: We(t, 3) ?? 0, height: We(t, 4) ?? 0, angle: 0 }), F(e, gr, 4)?.g().length) for (const o of F(e, gr, 4).g()) s.keypoints.push({ x: ui(o, 1) ?? 0, y: ui(o, 2) ?? 0, score: ui(o, 4) ?? 0, label: Ve(o, 3) ?? "" });
   return s;
 }
 function Zi(e) {
   const t = [];
-  for (const n of kt(e, Tl, 1)) t.push({ x: se(n, 1) ?? 0, y: se(n, 2) ?? 0, z: se(n, 3) ?? 0, visibility: se(n, 4) ?? 0 });
+  for (const n of kt(e, Tl, 1)) t.push({ x: oe(n, 1) ?? 0, y: oe(n, 2) ?? 0, z: oe(n, 3) ?? 0, visibility: oe(n, 4) ?? 0 });
   return t;
 }
 function Hn(e) {
   const t = [];
-  for (const n of kt(e, Ml, 1)) t.push({ x: se(n, 1) ?? 0, y: se(n, 2) ?? 0, z: se(n, 3) ?? 0, visibility: se(n, 4) ?? 0 });
+  for (const n of kt(e, Ml, 1)) t.push({ x: oe(n, 1) ?? 0, y: oe(n, 2) ?? 0, z: oe(n, 3) ?? 0, visibility: oe(n, 4) ?? 0 });
   return t;
 }
 function Do(e) {
@@ -2252,7 +2252,7 @@ function Fo(e, t) {
   return n / Math.sqrt(i * r);
 }
 let oi;
-ce[516587230] = [0, oe, Ps, zr, le], ce[518928384] = zr;
+ue[516587230] = [0, ae, Ps, zr, ce], ue[518928384] = zr;
 const Ju = new Uint8Array([0, 97, 115, 109, 1, 0, 0, 0, 1, 5, 1, 96, 0, 1, 123, 3, 2, 1, 0, 10, 10, 1, 8, 0, 65, 0, 253, 15, 253, 98, 11]);
 async function Ql() {
   if (oi === void 0) try {
@@ -2338,7 +2338,7 @@ async function Zu(e, t, n, i) {
 }
 function mr(e, t) {
   const n = F(e.baseOptions, Si, 1) || new Si();
-  typeof t == "string" ? (W(n, 2, En(t)), W(n, 1)) : t instanceof Uint8Array && (W(n, 1, qr(t, !1)), W(n, 2)), T(e.baseOptions, 0, 1, n);
+  typeof t == "string" ? (Y(n, 2, En(t)), Y(n, 1)) : t instanceof Uint8Array && (Y(n, 1, qr(t, !1)), Y(n, 2)), T(e.baseOptions, 0, 1, n);
 }
 function jo(e) {
   try {
@@ -2353,10 +2353,10 @@ function v(e, t) {
   e.B = Math.max(e.B, t);
 }
 function Qi(e, t) {
-  e.A = new we(), Ne(e.A, "PassThroughCalculator"), Y(e.A, "free_memory"), D(e.A, "free_memory_unused_out"), V(t, "free_memory"), Be(t, e.A);
+  e.A = new we(), Ne(e.A, "PassThroughCalculator"), W(e.A, "free_memory"), D(e.A, "free_memory_unused_out"), V(t, "free_memory"), Be(t, e.A);
 }
 function bn(e, t) {
-  Y(e.A, t), D(e.A, t + "_unused_out");
+  W(e.A, t), D(e.A, t + "_unused_out");
 }
 function er(e) {
   e.g.addBoolToStream(!0, "free_memory", e.B);
@@ -2668,7 +2668,7 @@ function pi(e) {
 function jn(e) {
   e.h.bindTexture(e.h.TEXTURE_2D, null);
 }
-function Wo(e) {
+function Yo(e) {
   const t = wn(e);
   return Os(ir(e), t, !0, (() => (function(n, i) {
     const r = n.canvas;
@@ -2682,7 +2682,7 @@ function Wo(e) {
 }
 var ge = class {
   constructor(e, t, n, i, r, s, o) {
-    this.g = e, this.j = t, this.m = n, this.canvas = i, this.l = r, this.width = s, this.height = o, (this.j || this.m) && --Yo === 0 && console.error("You seem to be creating MPImage instances without invoking .close(). This leaks resources.");
+    this.g = e, this.j = t, this.m = n, this.canvas = i, this.l = r, this.width = s, this.height = o, (this.j || this.m) && --Wo === 0 && console.error("You seem to be creating MPImage instances without invoking .close(). This leaks resources.");
   }
   Ca() {
     return !!ct(this, 0);
@@ -2698,7 +2698,7 @@ var ge = class {
   }
   za() {
     var e = ct(this, 1);
-    return e || (fi(this), pi(this), e = Wo(this), jn(this), this.g.push(e), this.j = !0), e;
+    return e || (fi(this), pi(this), e = Yo(this), jn(this), this.g.push(e), this.j = !0), e;
   }
   N() {
     return fi(this);
@@ -2715,18 +2715,18 @@ var ge = class {
         })), Ds(r), jn(this);
       } else {
         if (!(t instanceof ImageBitmap)) throw Error(`Type is not supported: ${t}`);
-        fi(this), pi(this), n = Wo(this), jn(this);
+        fi(this), pi(this), n = Yo(this), jn(this);
       }
       e.push(n);
     }
     return new ge(e, this.ka(), this.R(), this.canvas, this.l, this.width, this.height);
   }
   close() {
-    this.j && ct(this, 1).close(), this.m && wn(this).deleteTexture(ct(this, 2)), Yo = -1;
+    this.j && ct(this, 1).close(), this.m && wn(this).deleteTexture(ct(this, 2)), Wo = -1;
   }
 };
 ge.prototype.close = ge.prototype.close, ge.prototype.clone = ge.prototype.clone, ge.prototype.getAsWebGLTexture = ge.prototype.N, ge.prototype.getAsImageBitmap = ge.prototype.za, ge.prototype.getAsImageData = ge.prototype.Aa, ge.prototype.hasWebGLTexture = ge.prototype.R, ge.prototype.hasImageBitmap = ge.prototype.ka, ge.prototype.hasImageData = ge.prototype.Ca;
-var Yo = 250;
+var Wo = 250;
 function nt(...e) {
   return e.map((([t, n]) => ({ start: t, end: n })));
 }
@@ -3108,13 +3108,13 @@ function oc(e, t, n, i) {
       var r = n.regionOfInterest;
       if (r.left >= r.right || r.top >= r.bottom) throw Error("Expected RectF with left < right and top < bottom.");
       if (r.left < 0 || r.top < 0 || r.right > 1 || r.bottom > 1) throw Error("Expected RectF values to be in [0,1].");
-      k(s, 1, (r.left + r.right) / 2), k(s, 2, (r.top + r.bottom) / 2), k(s, 4, r.right - r.left), k(s, 3, r.bottom - r.top);
-    } else k(s, 1, 0.5), k(s, 2, 0.5), k(s, 4, 1), k(s, 3, 1);
+      S(s, 1, (r.left + r.right) / 2), S(s, 2, (r.top + r.bottom) / 2), S(s, 4, r.right - r.left), S(s, 3, r.bottom - r.top);
+    } else S(s, 1, 0.5), S(s, 2, 0.5), S(s, 4, 1), S(s, 3, 1);
     if (n?.rotationDegrees) {
       if (n?.rotationDegrees % 90 != 0) throw Error("Expected rotation to be a multiple of 90°.");
-      if (k(s, 5, -Math.PI * n.rotationDegrees / 180), n?.rotationDegrees % 180 != 0) {
+      if (S(s, 5, -Math.PI * n.rotationDegrees / 180), n?.rotationDegrees % 180 != 0) {
         const [o, a] = tc(t);
-        n = se(s, 3) * a / o, r = se(s, 4) * o / a, k(s, 4, n), k(s, 3, r);
+        n = oe(s, 3) * a / o, r = oe(s, 4) * o / a, S(s, 4, n), S(s, 3, r);
       }
     }
     e.g.addProtoToStream(s.g(), "mediapipe.NormalizedRect", e.U, i);
@@ -3150,7 +3150,7 @@ var Me = class extends Or {
 Me.prototype.close = Me.prototype.close;
 var Ge = class extends Me {
   constructor(e, t) {
-    super(new Xe(e, t), "image_in", "norm_rect_in", !1), this.j = { detections: [] }, T(e = this.h = new Ji(), 0, 1, t = new K()), k(this.h, 2, 0.5), k(this.h, 3, 0.3);
+    super(new Xe(e, t), "image_in", "norm_rect_in", !1), this.j = { detections: [] }, T(e = this.h = new Ji(), 0, 1, t = new K()), S(this.h, 2, 0.5), S(this.h, 3, 0.3);
   }
   get baseOptions() {
     return F(this.h, K, 1);
@@ -3159,7 +3159,7 @@ var Ge = class extends Me {
     T(this.h, 0, 1, e);
   }
   o(e) {
-    return "minDetectionConfidence" in e && k(this.h, 2, e.minDetectionConfidence ?? 0.5), "minSuppressionThreshold" in e && k(this.h, 3, e.minSuppressionThreshold ?? 0.3), this.l(e);
+    return "minDetectionConfidence" in e && S(this.h, 2, e.minDetectionConfidence ?? 0.5), "minSuppressionThreshold" in e && S(this.h, 3, e.minSuppressionThreshold ?? 0.3), this.l(e);
   }
   D(e, t) {
     return this.j = { detections: [] }, qe(this, e, t), this.j;
@@ -3173,7 +3173,7 @@ var Ge = class extends Me {
     const t = new Fe();
     Qe(t, Nu, this.h);
     const n = new we();
-    Ne(n, "mediapipe.tasks.vision.face_detector.FaceDetectorGraph"), Y(n, "IMAGE:image_in"), Y(n, "NORM_RECT:norm_rect_in"), D(n, "DETECTIONS:detections"), n.o(t), Be(e, n), this.g.attachProtoVectorListener("detections", ((i, r) => {
+    Ne(n, "mediapipe.tasks.vision.face_detector.FaceDetectorGraph"), W(n, "IMAGE:image_in"), W(n, "NORM_RECT:norm_rect_in"), D(n, "DETECTIONS:detections"), n.o(t), Be(e, n), this.g.attachProtoVectorListener("detections", ((i, r) => {
       for (const s of i) i = Al(s), this.j.detections.push(Zl(i));
       v(this, r);
     })), this.g.attachEmptyPacketListener("detections", ((i) => {
@@ -3194,7 +3194,7 @@ function Xo(e) {
 }
 var J = class extends Me {
   constructor(e, t) {
-    super(new Xe(e, t), "image_in", "norm_rect", !1), this.j = { faceLandmarks: [], faceBlendshapes: [], facialTransformationMatrixes: [] }, this.outputFacialTransformationMatrixes = this.outputFaceBlendshapes = !1, T(e = this.h = new Ol(), 0, 1, t = new K()), this.v = new Rl(), T(this.h, 0, 3, this.v), this.s = new Ji(), T(this.h, 0, 2, this.s), ht(this.s, 4, 1), k(this.s, 2, 0.5), k(this.v, 2, 0.5), k(this.h, 4, 0.5);
+    super(new Xe(e, t), "image_in", "norm_rect", !1), this.j = { faceLandmarks: [], faceBlendshapes: [], facialTransformationMatrixes: [] }, this.outputFacialTransformationMatrixes = this.outputFaceBlendshapes = !1, T(e = this.h = new Ol(), 0, 1, t = new K()), this.v = new Rl(), T(this.h, 0, 3, this.v), this.s = new Ji(), T(this.h, 0, 2, this.s), ht(this.s, 4, 1), S(this.s, 2, 0.5), S(this.v, 2, 0.5), S(this.h, 4, 0.5);
   }
   get baseOptions() {
     return F(this.h, K, 1);
@@ -3203,7 +3203,7 @@ var J = class extends Me {
     T(this.h, 0, 1, e);
   }
   o(e) {
-    return "numFaces" in e && ht(this.s, 4, e.numFaces ?? 1), "minFaceDetectionConfidence" in e && k(this.s, 2, e.minFaceDetectionConfidence ?? 0.5), "minTrackingConfidence" in e && k(this.h, 4, e.minTrackingConfidence ?? 0.5), "minFacePresenceConfidence" in e && k(this.v, 2, e.minFacePresenceConfidence ?? 0.5), "outputFaceBlendshapes" in e && (this.outputFaceBlendshapes = !!e.outputFaceBlendshapes), "outputFacialTransformationMatrixes" in e && (this.outputFacialTransformationMatrixes = !!e.outputFacialTransformationMatrixes), this.l(e);
+    return "numFaces" in e && ht(this.s, 4, e.numFaces ?? 1), "minFaceDetectionConfidence" in e && S(this.s, 2, e.minFaceDetectionConfidence ?? 0.5), "minTrackingConfidence" in e && S(this.h, 4, e.minTrackingConfidence ?? 0.5), "minFacePresenceConfidence" in e && S(this.v, 2, e.minFacePresenceConfidence ?? 0.5), "outputFaceBlendshapes" in e && (this.outputFaceBlendshapes = !!e.outputFaceBlendshapes), "outputFacialTransformationMatrixes" in e && (this.outputFacialTransformationMatrixes = !!e.outputFacialTransformationMatrixes), this.l(e);
   }
   D(e, t) {
     return Xo(this), qe(this, e, t), this.j;
@@ -3217,7 +3217,7 @@ var J = class extends Me {
     const t = new Fe();
     Qe(t, ju, this.h);
     const n = new we();
-    Ne(n, "mediapipe.tasks.vision.face_landmarker.FaceLandmarkerGraph"), Y(n, "IMAGE:image_in"), Y(n, "NORM_RECT:norm_rect"), D(n, "NORM_LANDMARKS:face_landmarks"), n.o(t), Be(e, n), this.g.attachProtoVectorListener("face_landmarks", ((i, r) => {
+    Ne(n, "mediapipe.tasks.vision.face_landmarker.FaceLandmarkerGraph"), W(n, "IMAGE:image_in"), W(n, "NORM_RECT:norm_rect"), D(n, "NORM_LANDMARKS:face_landmarks"), n.o(t), Be(e, n), this.g.attachProtoVectorListener("face_landmarks", ((i, r) => {
       for (const s of i) i = ti(s), this.j.faceLandmarks.push(Zi(i));
       v(this, r);
     })), this.g.attachEmptyPacketListener("face_landmarks", ((i) => {
@@ -3228,7 +3228,7 @@ var J = class extends Me {
     })), this.g.attachEmptyPacketListener("blendshapes", ((i) => {
       v(this, i);
     }))), this.outputFacialTransformationMatrixes && (I(e, "face_geometry"), D(n, "FACE_GEOMETRY:face_geometry"), this.g.attachProtoVectorListener("face_geometry", ((i, r) => {
-      if (this.outputFacialTransformationMatrixes) for (const s of i) (i = F(Bu(s), Pu, 2)) && this.j.facialTransformationMatrixes.push({ rows: Ye(i, 1) ?? 0 ?? 0, columns: Ye(i, 2) ?? 0 ?? 0, data: qt(i, 3, Bt, Xt()).slice() ?? [] });
+      if (this.outputFacialTransformationMatrixes) for (const s of i) (i = F(Bu(s), Pu, 2)) && this.j.facialTransformationMatrixes.push({ rows: We(i, 1) ?? 0 ?? 0, columns: We(i, 2) ?? 0 ?? 0, data: qt(i, 3, Bt, Xt()).slice() ?? [] });
       v(this, r);
     })), this.g.attachEmptyPacketListener("face_geometry", ((i) => {
       v(this, i);
@@ -3265,7 +3265,7 @@ var ot = class extends Me {
     const t = new Fe();
     Qe(t, Gu, this.j);
     const n = new we();
-    Ne(n, "mediapipe.tasks.vision.face_stylizer.FaceStylizerGraph"), Y(n, "IMAGE:image_in"), Y(n, "NORM_RECT:norm_rect"), D(n, "STYLIZED_IMAGE:stylized_image"), n.o(t), Be(e, n), this.g.V("stylized_image", ((i, r) => {
+    Ne(n, "mediapipe.tasks.vision.face_stylizer.FaceStylizerGraph"), W(n, "IMAGE:image_in"), W(n, "NORM_RECT:norm_rect"), D(n, "STYLIZED_IMAGE:stylized_image"), n.o(t), Be(e, n), this.g.V("stylized_image", ((i, r) => {
       var s = !this.h, o = i.data, a = i.width;
       const l = a * (i = i.height);
       if (o instanceof Uint8Array) if (o.length === 3 * l) {
@@ -3290,7 +3290,7 @@ ot.prototype.stylize = ot.prototype.Ka, ot.prototype.setOptions = ot.prototype.o
 }, ot.createFromOptions = function(e, t) {
   return O(ot, e, t);
 };
-var Ws = nt([0, 1], [1, 2], [2, 3], [3, 4], [0, 5], [5, 6], [6, 7], [7, 8], [5, 9], [9, 10], [10, 11], [11, 12], [9, 13], [13, 14], [14, 15], [15, 16], [13, 17], [0, 17], [17, 18], [18, 19], [19, 20]);
+var Ys = nt([0, 1], [1, 2], [2, 3], [3, 4], [0, 5], [5, 6], [6, 7], [7, 8], [5, 9], [9, 10], [10, 11], [11, 12], [9, 13], [13, 14], [14, 15], [15, 16], [13, 17], [0, 17], [17, 18], [18, 19], [19, 20]);
 function qo(e) {
   e.gestures = [], e.landmarks = [], e.worldLandmarks = [], e.handedness = [];
 }
@@ -3302,14 +3302,14 @@ function Ko(e, t = !0) {
   for (const r of e) {
     var i = Ki(r);
     e = [];
-    for (const s of i.g()) i = t && Ye(s, 1) != null ? Ye(s, 1) ?? 0 : -1, e.push({ score: se(s, 2) ?? 0, index: i, categoryName: Ve(s, 3) ?? "" ?? "", displayName: Ve(s, 4) ?? "" ?? "" });
+    for (const s of i.g()) i = t && We(s, 1) != null ? We(s, 1) ?? 0 : -1, e.push({ score: oe(s, 2) ?? 0, index: i, categoryName: Ve(s, 3) ?? "" ?? "", displayName: Ve(s, 4) ?? "" ?? "" });
     n.push(e);
   }
   return n;
 }
 var Pe = class extends Me {
   constructor(e, t) {
-    super(new Xe(e, t), "image_in", "norm_rect", !1), this.gestures = [], this.landmarks = [], this.worldLandmarks = [], this.handedness = [], T(e = this.j = new Bl(), 0, 1, t = new K()), this.s = new Ts(), T(this.j, 0, 2, this.s), this.C = new Ms(), T(this.s, 0, 3, this.C), this.v = new Nl(), T(this.s, 0, 2, this.v), this.h = new Uu(), T(this.j, 0, 3, this.h), k(this.v, 2, 0.5), k(this.s, 4, 0.5), k(this.C, 2, 0.5);
+    super(new Xe(e, t), "image_in", "norm_rect", !1), this.gestures = [], this.landmarks = [], this.worldLandmarks = [], this.handedness = [], T(e = this.j = new Bl(), 0, 1, t = new K()), this.s = new Ts(), T(this.j, 0, 2, this.s), this.C = new Ms(), T(this.s, 0, 3, this.C), this.v = new Nl(), T(this.s, 0, 2, this.v), this.h = new Uu(), T(this.j, 0, 3, this.h), S(this.v, 2, 0.5), S(this.s, 4, 0.5), S(this.C, 2, 0.5);
   }
   get baseOptions() {
     return F(this.j, K, 1);
@@ -3318,7 +3318,7 @@ var Pe = class extends Me {
     T(this.j, 0, 1, e);
   }
   o(e) {
-    if (ht(this.v, 3, e.numHands ?? 1), "minHandDetectionConfidence" in e && k(this.v, 2, e.minHandDetectionConfidence ?? 0.5), "minTrackingConfidence" in e && k(this.s, 4, e.minTrackingConfidence ?? 0.5), "minHandPresenceConfidence" in e && k(this.C, 2, e.minHandPresenceConfidence ?? 0.5), e.cannedGesturesClassifierOptions) {
+    if (ht(this.v, 3, e.numHands ?? 1), "minHandDetectionConfidence" in e && S(this.v, 2, e.minHandDetectionConfidence ?? 0.5), "minTrackingConfidence" in e && S(this.s, 4, e.minTrackingConfidence ?? 0.5), "minHandPresenceConfidence" in e && S(this.C, 2, e.minHandPresenceConfidence ?? 0.5), e.cannedGesturesClassifierOptions) {
       var t = new rn(), n = t, i = Rr(e.cannedGesturesClassifierOptions, F(this.h, rn, 3)?.h());
       T(n, 0, 2, i), T(this.h, 0, 3, t);
     } else e.cannedGesturesClassifierOptions === void 0 && F(this.h, rn, 3)?.g();
@@ -3336,11 +3336,11 @@ var Pe = class extends Me {
     const t = new Fe();
     Qe(t, Hu, this.j);
     const n = new we();
-    Ne(n, "mediapipe.tasks.vision.gesture_recognizer.GestureRecognizerGraph"), Y(n, "IMAGE:image_in"), Y(n, "NORM_RECT:norm_rect"), D(n, "HAND_GESTURES:hand_gestures"), D(n, "LANDMARKS:hand_landmarks"), D(n, "WORLD_LANDMARKS:world_hand_landmarks"), D(n, "HANDEDNESS:handedness"), n.o(t), Be(e, n), this.g.attachProtoVectorListener("hand_landmarks", ((i, r) => {
+    Ne(n, "mediapipe.tasks.vision.gesture_recognizer.GestureRecognizerGraph"), W(n, "IMAGE:image_in"), W(n, "NORM_RECT:norm_rect"), D(n, "HAND_GESTURES:hand_gestures"), D(n, "LANDMARKS:hand_landmarks"), D(n, "WORLD_LANDMARKS:world_hand_landmarks"), D(n, "HANDEDNESS:handedness"), n.o(t), Be(e, n), this.g.attachProtoVectorListener("hand_landmarks", ((i, r) => {
       for (const s of i) {
         i = ti(s);
         const o = [];
-        for (const a of kt(i, Tl, 1)) o.push({ x: se(a, 1) ?? 0, y: se(a, 2) ?? 0, z: se(a, 3) ?? 0, visibility: se(a, 4) ?? 0 });
+        for (const a of kt(i, Tl, 1)) o.push({ x: oe(a, 1) ?? 0, y: oe(a, 2) ?? 0, z: oe(a, 3) ?? 0, visibility: oe(a, 4) ?? 0 });
         this.landmarks.push(o);
       }
       v(this, r);
@@ -3350,7 +3350,7 @@ var Pe = class extends Me {
       for (const s of i) {
         i = un(s);
         const o = [];
-        for (const a of kt(i, Ml, 1)) o.push({ x: se(a, 1) ?? 0, y: se(a, 2) ?? 0, z: se(a, 3) ?? 0, visibility: se(a, 4) ?? 0 });
+        for (const a of kt(i, Ml, 1)) o.push({ x: oe(a, 1) ?? 0, y: oe(a, 2) ?? 0, z: oe(a, 3) ?? 0, visibility: oe(a, 4) ?? 0 });
         this.worldLandmarks.push(o);
       }
       v(this, r);
@@ -3376,10 +3376,10 @@ Pe.prototype.recognizeForVideo = Pe.prototype.Ga, Pe.prototype.recognize = Pe.pr
   return O(Pe, e, { baseOptions: { modelAssetBuffer: t } });
 }, Pe.createFromOptions = function(e, t) {
   return O(Pe, e, t);
-}, Pe.HAND_CONNECTIONS = Ws;
+}, Pe.HAND_CONNECTIONS = Ys;
 var Le = class extends Me {
   constructor(e, t) {
-    super(new Xe(e, t), "image_in", "norm_rect", !1), this.landmarks = [], this.worldLandmarks = [], this.handedness = [], T(e = this.h = new Ts(), 0, 1, t = new K()), this.s = new Ms(), T(this.h, 0, 3, this.s), this.j = new Nl(), T(this.h, 0, 2, this.j), ht(this.j, 3, 1), k(this.j, 2, 0.5), k(this.s, 2, 0.5), k(this.h, 4, 0.5);
+    super(new Xe(e, t), "image_in", "norm_rect", !1), this.landmarks = [], this.worldLandmarks = [], this.handedness = [], T(e = this.h = new Ts(), 0, 1, t = new K()), this.s = new Ms(), T(this.h, 0, 3, this.s), this.j = new Nl(), T(this.h, 0, 2, this.j), ht(this.j, 3, 1), S(this.j, 2, 0.5), S(this.s, 2, 0.5), S(this.h, 4, 0.5);
   }
   get baseOptions() {
     return F(this.h, K, 1);
@@ -3388,7 +3388,7 @@ var Le = class extends Me {
     T(this.h, 0, 1, e);
   }
   o(e) {
-    return "numHands" in e && ht(this.j, 3, e.numHands ?? 1), "minHandDetectionConfidence" in e && k(this.j, 2, e.minHandDetectionConfidence ?? 0.5), "minTrackingConfidence" in e && k(this.h, 4, e.minTrackingConfidence ?? 0.5), "minHandPresenceConfidence" in e && k(this.s, 2, e.minHandPresenceConfidence ?? 0.5), this.l(e);
+    return "numHands" in e && ht(this.j, 3, e.numHands ?? 1), "minHandDetectionConfidence" in e && S(this.j, 2, e.minHandDetectionConfidence ?? 0.5), "minTrackingConfidence" in e && S(this.h, 4, e.minTrackingConfidence ?? 0.5), "minHandPresenceConfidence" in e && S(this.s, 2, e.minHandPresenceConfidence ?? 0.5), this.l(e);
   }
   D(e, t) {
     return this.landmarks = [], this.worldLandmarks = [], this.handedness = [], qe(this, e, t), Jo(this);
@@ -3400,9 +3400,9 @@ var Le = class extends Me {
     var e = new Te();
     V(e, "image_in"), V(e, "norm_rect"), I(e, "hand_landmarks"), I(e, "world_hand_landmarks"), I(e, "handedness");
     const t = new Fe();
-    Qe(t, Wu, this.h);
+    Qe(t, Yu, this.h);
     const n = new we();
-    Ne(n, "mediapipe.tasks.vision.hand_landmarker.HandLandmarkerGraph"), Y(n, "IMAGE:image_in"), Y(n, "NORM_RECT:norm_rect"), D(n, "LANDMARKS:hand_landmarks"), D(n, "WORLD_LANDMARKS:world_hand_landmarks"), D(n, "HANDEDNESS:handedness"), n.o(t), Be(e, n), this.g.attachProtoVectorListener("hand_landmarks", ((i, r) => {
+    Ne(n, "mediapipe.tasks.vision.hand_landmarker.HandLandmarkerGraph"), W(n, "IMAGE:image_in"), W(n, "NORM_RECT:norm_rect"), D(n, "LANDMARKS:hand_landmarks"), D(n, "WORLD_LANDMARKS:world_hand_landmarks"), D(n, "HANDEDNESS:handedness"), n.o(t), Be(e, n), this.g.attachProtoVectorListener("hand_landmarks", ((i, r) => {
       for (const s of i) i = ti(s), this.landmarks.push(Zi(i));
       v(this, r);
     })), this.g.attachEmptyPacketListener("hand_landmarks", ((i) => {
@@ -3418,7 +3418,7 @@ var Le = class extends Me {
       for (const l of i) {
         i = Ki(l);
         const c = [];
-        for (const u of i.g()) c.push({ score: se(u, 2) ?? 0, index: Ye(u, 1) ?? 0 ?? -1, categoryName: Ve(u, 3) ?? "" ?? "", displayName: Ve(u, 4) ?? "" ?? "" });
+        for (const u of i.g()) c.push({ score: oe(u, 2) ?? 0, index: We(u, 1) ?? 0 ?? -1, categoryName: Ve(u, 3) ?? "" ?? "", displayName: Ve(u, 4) ?? "" ?? "" });
         a.push(c);
       }
       o.call(s, ...a), v(this, r);
@@ -3433,7 +3433,7 @@ Le.prototype.detectForVideo = Le.prototype.F, Le.prototype.detect = Le.prototype
   return O(Le, e, { baseOptions: { modelAssetBuffer: t } });
 }, Le.createFromOptions = function(e, t) {
   return O(Le, e, t);
-}, Le.HAND_CONNECTIONS = Ws;
+}, Le.HAND_CONNECTIONS = Ys;
 var hc = nt([0, 1], [1, 2], [2, 3], [3, 7], [0, 4], [4, 5], [5, 6], [6, 8], [9, 10], [11, 12], [11, 13], [13, 15], [15, 17], [15, 19], [15, 21], [17, 19], [12, 14], [14, 16], [16, 18], [16, 20], [16, 22], [18, 20], [11, 23], [12, 24], [23, 24], [23, 25], [24, 26], [25, 27], [26, 28], [27, 29], [28, 30], [29, 31], [30, 32], [27, 31], [28, 32]);
 function Zo(e) {
   e.h = { faceLandmarks: [], faceBlendshapes: [], poseLandmarks: [], poseWorldLandmarks: [], poseSegmentationMasks: [], leftHandLandmarks: [], leftHandWorldLandmarks: [], rightHandLandmarks: [], rightHandWorldLandmarks: [] };
@@ -3451,7 +3451,7 @@ function li(e, t) {
 }
 var q = class extends Me {
   constructor(e, t) {
-    super(new Xe(e, t), "input_frames_image", null, !1), this.h = { faceLandmarks: [], faceBlendshapes: [], poseLandmarks: [], poseWorldLandmarks: [], poseSegmentationMasks: [], leftHandLandmarks: [], leftHandWorldLandmarks: [], rightHandLandmarks: [], rightHandWorldLandmarks: [] }, this.outputPoseSegmentationMasks = this.outputFaceBlendshapes = !1, T(e = this.j = new Wl(), 0, 1, t = new K()), this.K = new Ms(), T(this.j, 0, 2, this.K), this.Y = new Yu(), T(this.j, 0, 3, this.Y), this.s = new Ji(), T(this.j, 0, 4, this.s), this.H = new Rl(), T(this.j, 0, 5, this.H), this.v = new Ul(), T(this.j, 0, 6, this.v), this.L = new Hl(), T(this.j, 0, 7, this.L), k(this.s, 2, 0.5), k(this.s, 3, 0.3), k(this.H, 2, 0.5), k(this.v, 2, 0.5), k(this.v, 3, 0.3), k(this.L, 2, 0.5), k(this.K, 2, 0.5);
+    super(new Xe(e, t), "input_frames_image", null, !1), this.h = { faceLandmarks: [], faceBlendshapes: [], poseLandmarks: [], poseWorldLandmarks: [], poseSegmentationMasks: [], leftHandLandmarks: [], leftHandWorldLandmarks: [], rightHandLandmarks: [], rightHandWorldLandmarks: [] }, this.outputPoseSegmentationMasks = this.outputFaceBlendshapes = !1, T(e = this.j = new Yl(), 0, 1, t = new K()), this.K = new Ms(), T(this.j, 0, 2, this.K), this.Y = new Wu(), T(this.j, 0, 3, this.Y), this.s = new Ji(), T(this.j, 0, 4, this.s), this.H = new Rl(), T(this.j, 0, 5, this.H), this.v = new Ul(), T(this.j, 0, 6, this.v), this.L = new Hl(), T(this.j, 0, 7, this.L), S(this.s, 2, 0.5), S(this.s, 3, 0.3), S(this.H, 2, 0.5), S(this.v, 2, 0.5), S(this.v, 3, 0.3), S(this.L, 2, 0.5), S(this.K, 2, 0.5);
   }
   get baseOptions() {
     return F(this.j, K, 1);
@@ -3460,7 +3460,7 @@ var q = class extends Me {
     T(this.j, 0, 1, e);
   }
   o(e) {
-    return "minFaceDetectionConfidence" in e && k(this.s, 2, e.minFaceDetectionConfidence ?? 0.5), "minFaceSuppressionThreshold" in e && k(this.s, 3, e.minFaceSuppressionThreshold ?? 0.3), "minFacePresenceConfidence" in e && k(this.H, 2, e.minFacePresenceConfidence ?? 0.5), "outputFaceBlendshapes" in e && (this.outputFaceBlendshapes = !!e.outputFaceBlendshapes), "minPoseDetectionConfidence" in e && k(this.v, 2, e.minPoseDetectionConfidence ?? 0.5), "minPoseSuppressionThreshold" in e && k(this.v, 3, e.minPoseSuppressionThreshold ?? 0.3), "minPosePresenceConfidence" in e && k(this.L, 2, e.minPosePresenceConfidence ?? 0.5), "outputPoseSegmentationMasks" in e && (this.outputPoseSegmentationMasks = !!e.outputPoseSegmentationMasks), "minHandLandmarksConfidence" in e && k(this.K, 2, e.minHandLandmarksConfidence ?? 0.5), this.l(e);
+    return "minFaceDetectionConfidence" in e && S(this.s, 2, e.minFaceDetectionConfidence ?? 0.5), "minFaceSuppressionThreshold" in e && S(this.s, 3, e.minFaceSuppressionThreshold ?? 0.3), "minFacePresenceConfidence" in e && S(this.H, 2, e.minFacePresenceConfidence ?? 0.5), "outputFaceBlendshapes" in e && (this.outputFaceBlendshapes = !!e.outputFaceBlendshapes), "minPoseDetectionConfidence" in e && S(this.v, 2, e.minPoseDetectionConfidence ?? 0.5), "minPoseSuppressionThreshold" in e && S(this.v, 3, e.minPoseSuppressionThreshold ?? 0.3), "minPosePresenceConfidence" in e && S(this.L, 2, e.minPosePresenceConfidence ?? 0.5), "outputPoseSegmentationMasks" in e && (this.outputPoseSegmentationMasks = !!e.outputPoseSegmentationMasks), "minHandLandmarksConfidence" in e && S(this.K, 2, e.minHandLandmarksConfidence ?? 0.5), this.l(e);
   }
   D(e, t, n) {
     const i = typeof t != "function" ? t : {};
@@ -3475,14 +3475,14 @@ var q = class extends Me {
     V(e, "input_frames_image"), I(e, "pose_landmarks"), I(e, "pose_world_landmarks"), I(e, "face_landmarks"), I(e, "left_hand_landmarks"), I(e, "left_hand_world_landmarks"), I(e, "right_hand_landmarks"), I(e, "right_hand_world_landmarks");
     const t = new Fe(), n = new ko();
     Mr(n, 1, En("type.googleapis.com/mediapipe.tasks.vision.holistic_landmarker.proto.HolisticLandmarkerGraphOptions"), ""), (function(r, s) {
-      if (s != null) if (Array.isArray(s)) W(r, 2, Ii(s, ns, void 0, void 0, !1));
+      if (s != null) if (Array.isArray(s)) Y(r, 2, Ii(s, ns, void 0, void 0, !1));
       else {
         if (!(typeof s == "string" || s instanceof vt || Kt(s))) throw Error("invalid value in Any.value field: " + s + " expected a ByteString, a base64 encoded string, a Uint8Array or a jspb array");
         Mr(r, 2, qr(s, !1), Jt());
       }
     })(n, this.j.g());
     const i = new we();
-    Ne(i, "mediapipe.tasks.vision.holistic_landmarker.HolisticLandmarkerGraph"), wi(i, 8, ko, n), Y(i, "IMAGE:input_frames_image"), D(i, "POSE_LANDMARKS:pose_landmarks"), D(i, "POSE_WORLD_LANDMARKS:pose_world_landmarks"), D(i, "FACE_LANDMARKS:face_landmarks"), D(i, "LEFT_HAND_LANDMARKS:left_hand_landmarks"), D(i, "LEFT_HAND_WORLD_LANDMARKS:left_hand_world_landmarks"), D(i, "RIGHT_HAND_LANDMARKS:right_hand_landmarks"), D(i, "RIGHT_HAND_WORLD_LANDMARKS:right_hand_world_landmarks"), i.o(t), Be(e, i), Qi(this, e), this.g.attachProtoListener("pose_landmarks", ((r, s) => {
+    Ne(i, "mediapipe.tasks.vision.holistic_landmarker.HolisticLandmarkerGraph"), wi(i, 8, ko, n), W(i, "IMAGE:input_frames_image"), D(i, "POSE_LANDMARKS:pose_landmarks"), D(i, "POSE_WORLD_LANDMARKS:pose_world_landmarks"), D(i, "FACE_LANDMARKS:face_landmarks"), D(i, "LEFT_HAND_LANDMARKS:left_hand_landmarks"), D(i, "LEFT_HAND_WORLD_LANDMARKS:left_hand_world_landmarks"), D(i, "RIGHT_HAND_LANDMARKS:right_hand_landmarks"), D(i, "RIGHT_HAND_WORLD_LANDMARKS:right_hand_world_landmarks"), i.o(t), Be(e, i), Qi(this, e), this.g.attachProtoListener("pose_landmarks", ((r, s) => {
       li(r, this.h.poseLandmarks), v(this, s);
     })), this.g.attachEmptyPacketListener("pose_landmarks", ((r) => {
       v(this, r);
@@ -3531,10 +3531,10 @@ q.prototype.detectForVideo = q.prototype.F, q.prototype.detect = q.prototype.D, 
   return O(q, e, { baseOptions: { modelAssetBuffer: t } });
 }, q.createFromOptions = function(e, t) {
   return O(q, e, t);
-}, q.HAND_CONNECTIONS = Ws, q.POSE_CONNECTIONS = hc, q.FACE_LANDMARKS_LIPS = Ns, q.FACE_LANDMARKS_LEFT_EYE = Bs, q.FACE_LANDMARKS_LEFT_EYEBROW = js, q.FACE_LANDMARKS_LEFT_IRIS = ac, q.FACE_LANDMARKS_RIGHT_EYE = Gs, q.FACE_LANDMARKS_RIGHT_EYEBROW = Us, q.FACE_LANDMARKS_RIGHT_IRIS = lc, q.FACE_LANDMARKS_FACE_OVAL = Hs, q.FACE_LANDMARKS_CONTOURS = cc, q.FACE_LANDMARKS_TESSELATION = uc;
+}, q.HAND_CONNECTIONS = Ys, q.POSE_CONNECTIONS = hc, q.FACE_LANDMARKS_LIPS = Ns, q.FACE_LANDMARKS_LEFT_EYE = Bs, q.FACE_LANDMARKS_LEFT_EYEBROW = js, q.FACE_LANDMARKS_LEFT_IRIS = ac, q.FACE_LANDMARKS_RIGHT_EYE = Gs, q.FACE_LANDMARKS_RIGHT_EYEBROW = Us, q.FACE_LANDMARKS_RIGHT_IRIS = lc, q.FACE_LANDMARKS_FACE_OVAL = Hs, q.FACE_LANDMARKS_CONTOURS = cc, q.FACE_LANDMARKS_TESSELATION = uc;
 var Ue = class extends Me {
   constructor(e, t) {
-    super(new Xe(e, t), "input_image", "norm_rect", !0), this.j = { classifications: [] }, T(e = this.h = new Yl(), 0, 1, t = new K());
+    super(new Xe(e, t), "input_image", "norm_rect", !0), this.j = { classifications: [] }, T(e = this.h = new Wl(), 0, 1, t = new K());
   }
   get baseOptions() {
     return F(this.h, K, 1);
@@ -3557,9 +3557,9 @@ var Ue = class extends Me {
     const t = new Fe();
     Qe(t, Vu, this.h);
     const n = new we();
-    Ne(n, "mediapipe.tasks.vision.image_classifier.ImageClassifierGraph"), Y(n, "IMAGE:input_image"), Y(n, "NORM_RECT:norm_rect"), D(n, "CLASSIFICATIONS:classifications"), n.o(t), Be(e, n), this.g.attachProtoListener("classifications", ((i, r) => {
+    Ne(n, "mediapipe.tasks.vision.image_classifier.ImageClassifierGraph"), W(n, "IMAGE:input_image"), W(n, "NORM_RECT:norm_rect"), D(n, "CLASSIFICATIONS:classifications"), n.o(t), Be(e, n), this.g.attachProtoListener("classifications", ((i, r) => {
       this.j = (function(s) {
-        const o = { classifications: kt(s, zu, 1).map(((a) => zs(F(a, _l, 4)?.g() ?? [], Ye(a, 2) ?? 0, Ve(a, 3) ?? ""))) };
+        const o = { classifications: kt(s, zu, 1).map(((a) => zs(F(a, _l, 4)?.g() ?? [], We(a, 2) ?? 0, Ve(a, 3) ?? ""))) };
         return _r(mn(s, 2)) != null && (o.timestampMs = _r(mn(s, 2)) ?? 0), o;
       })(Ru(i)), v(this, r);
     })), this.g.attachEmptyPacketListener("classifications", ((i) => {
@@ -3586,7 +3586,7 @@ var ze = class extends Me {
   }
   o(e) {
     var t = this.h, n = F(this.h, Lo, 2);
-    return n = n ? n.clone() : new Lo(), e.l2Normalize !== void 0 ? Kn(n, 1, e.l2Normalize) : "l2Normalize" in e && W(n, 1), e.quantize !== void 0 ? Kn(n, 2, e.quantize) : "quantize" in e && W(n, 2), T(t, 0, 2, n), this.l(e);
+    return n = n ? n.clone() : new Lo(), e.l2Normalize !== void 0 ? Kn(n, 1, e.l2Normalize) : "l2Normalize" in e && Y(n, 1), e.quantize !== void 0 ? Kn(n, 2, e.quantize) : "quantize" in e && Y(n, 2), T(t, 0, 2, n), this.l(e);
   }
   xa(e, t) {
     return qe(this, e, t), this.embeddings;
@@ -3600,11 +3600,11 @@ var ze = class extends Me {
     const t = new Fe();
     Qe(t, Xu, this.h);
     const n = new we();
-    Ne(n, "mediapipe.tasks.vision.image_embedder.ImageEmbedderGraph"), Y(n, "IMAGE:image_in"), Y(n, "NORM_RECT:norm_rect"), D(n, "EMBEDDINGS:embeddings_out"), n.o(t), Be(e, n), this.g.attachProtoListener("embeddings_out", ((i, r) => {
+    Ne(n, "mediapipe.tasks.vision.image_embedder.ImageEmbedderGraph"), W(n, "IMAGE:image_in"), W(n, "NORM_RECT:norm_rect"), D(n, "EMBEDDINGS:embeddings_out"), n.o(t), Be(e, n), this.g.attachProtoListener("embeddings_out", ((i, r) => {
       i = Fu(i), this.embeddings = (function(s) {
         return { embeddings: kt(s, Du, 1).map(((o) => {
-          const a = { headIndex: Ye(o, 3) ?? 0 ?? -1, headName: Ve(o, 4) ?? "" ?? "" };
-          if (Wa(o, Po, hr(o, 1)) !== void 0) o = qt(o = F(o, Po, hr(o, 1)), 1, Bt, Xt()), a.floatEmbedding = o.slice();
+          const a = { headIndex: We(o, 3) ?? 0 ?? -1, headName: Ve(o, 4) ?? "" ?? "" };
+          if (Ya(o, Po, hr(o, 1)) !== void 0) o = qt(o = F(o, Po, hr(o, 1)), 1, Bt, Xt()), a.floatEmbedding = o.slice();
           else {
             const l = new Uint8Array(0);
             a.quantizedEmbedding = F(o, Ou, hr(o, 2))?.ma()?.h() ?? l;
@@ -3665,7 +3665,7 @@ var Se = class extends Me {
     T(this.h, 0, 1, e);
   }
   o(e) {
-    return e.displayNamesLocale !== void 0 ? W(this.h, 2, En(e.displayNamesLocale)) : "displayNamesLocale" in e && W(this.h, 2), "outputCategoryMask" in e && (this.outputCategoryMask = e.outputCategoryMask ?? !1), "outputConfidenceMasks" in e && (this.outputConfidenceMasks = e.outputConfidenceMasks ?? !0), super.l(e);
+    return e.displayNamesLocale !== void 0 ? Y(this.h, 2, En(e.displayNamesLocale)) : "displayNamesLocale" in e && Y(this.h, 2), "outputCategoryMask" in e && (this.outputCategoryMask = e.outputCategoryMask ?? !1), "outputConfidenceMasks" in e && (this.outputConfidenceMasks = e.outputConfidenceMasks ?? !0), super.l(e);
   }
   J() {
     (function(e) {
@@ -3693,7 +3693,7 @@ var Se = class extends Me {
     const t = new Fe();
     Qe(t, $l, this.h);
     const n = new we();
-    Ne(n, "mediapipe.tasks.vision.image_segmenter.ImageSegmenterGraph"), Y(n, "IMAGE:image_in"), Y(n, "NORM_RECT:norm_rect"), n.o(t), Be(e, n), Qi(this, e), this.outputConfidenceMasks && (I(e, "confidence_masks"), D(n, "CONFIDENCE_MASKS:confidence_masks"), bn(this, "confidence_masks"), this.g.ba("confidence_masks", ((i, r) => {
+    Ne(n, "mediapipe.tasks.vision.image_segmenter.ImageSegmenterGraph"), W(n, "IMAGE:image_in"), W(n, "NORM_RECT:norm_rect"), n.o(t), Be(e, n), Qi(this, e), this.outputConfidenceMasks && (I(e, "confidence_masks"), D(n, "CONFIDENCE_MASKS:confidence_masks"), bn(this, "confidence_masks"), this.g.ba("confidence_masks", ((i, r) => {
       this.confidenceMasks = i.map(((s) => xn(this, s, !0, !this.j))), v(this, r);
     })), this.g.attachEmptyPacketListener("confidence_masks", ((i) => {
       this.confidenceMasks = [], v(this, i);
@@ -3769,10 +3769,10 @@ var at = class extends Me {
     if (ht(o, 1, 255), T(s, 0, 12, o), t.keypoint && t.scribble) throw Error("Cannot provide both keypoint and scribble.");
     if (t.keypoint) {
       var a = new yr();
-      Kn(a, 3, !0), k(a, 1, t.keypoint.x), k(a, 2, t.keypoint.y), Gn(s, 5, Br, a);
+      Kn(a, 3, !0), S(a, 1, t.keypoint.x), S(a, 2, t.keypoint.y), Gn(s, 5, Br, a);
     } else {
       if (!t.scribble) throw Error("Must provide either a keypoint or a scribble.");
-      for (a of (o = new nh(), t.scribble)) Kn(t = new yr(), 3, !0), k(t, 1, a.x), k(t, 2, a.y), wi(o, 1, yr, t);
+      for (a of (o = new nh(), t.scribble)) Kn(t = new yr(), 3, !0), S(t, 1, a.x), S(t, 2, a.y), wi(o, 1, yr, t);
       Gn(s, 15, Br, o);
     }
     wi(i, 1, sa, s), this.g.addProtoToStream(i.g(), "drishti.RenderData", "roi_in", n), qe(this, e, r);
@@ -3797,7 +3797,7 @@ var at = class extends Me {
     const t = new Fe();
     Qe(t, $l, this.h);
     const n = new we();
-    Ne(n, "mediapipe.tasks.vision.interactive_segmenter.InteractiveSegmenterGraph"), Y(n, "IMAGE:image_in"), Y(n, "ROI:roi_in"), Y(n, "NORM_RECT:norm_rect_in"), n.o(t), Be(e, n), Qi(this, e), this.outputConfidenceMasks && (I(e, "confidence_masks"), D(n, "CONFIDENCE_MASKS:confidence_masks"), bn(this, "confidence_masks"), this.g.ba("confidence_masks", ((i, r) => {
+    Ne(n, "mediapipe.tasks.vision.interactive_segmenter.InteractiveSegmenterGraph"), W(n, "IMAGE:image_in"), W(n, "ROI:roi_in"), W(n, "NORM_RECT:norm_rect_in"), n.o(t), Be(e, n), Qi(this, e), this.outputConfidenceMasks && (I(e, "confidence_masks"), D(n, "CONFIDENCE_MASKS:confidence_masks"), bn(this, "confidence_masks"), this.g.ba("confidence_masks", ((i, r) => {
       this.confidenceMasks = i.map(((s) => xn(this, s, !0, !this.j))), v(this, r);
     })), this.g.attachEmptyPacketListener("confidence_masks", ((i) => {
       this.confidenceMasks = [], v(this, i);
@@ -3830,7 +3830,7 @@ var He = class extends Me {
     T(this.h, 0, 1, e);
   }
   o(e) {
-    return e.displayNamesLocale !== void 0 ? W(this.h, 2, En(e.displayNamesLocale)) : "displayNamesLocale" in e && W(this.h, 2), e.maxResults !== void 0 ? ht(this.h, 3, e.maxResults) : "maxResults" in e && W(this.h, 3), e.scoreThreshold !== void 0 ? k(this.h, 4, e.scoreThreshold) : "scoreThreshold" in e && W(this.h, 4), e.categoryAllowlist !== void 0 ? xi(this.h, 5, e.categoryAllowlist) : "categoryAllowlist" in e && W(this.h, 5), e.categoryDenylist !== void 0 ? xi(this.h, 6, e.categoryDenylist) : "categoryDenylist" in e && W(this.h, 6), this.l(e);
+    return e.displayNamesLocale !== void 0 ? Y(this.h, 2, En(e.displayNamesLocale)) : "displayNamesLocale" in e && Y(this.h, 2), e.maxResults !== void 0 ? ht(this.h, 3, e.maxResults) : "maxResults" in e && Y(this.h, 3), e.scoreThreshold !== void 0 ? S(this.h, 4, e.scoreThreshold) : "scoreThreshold" in e && Y(this.h, 4), e.categoryAllowlist !== void 0 ? xi(this.h, 5, e.categoryAllowlist) : "categoryAllowlist" in e && Y(this.h, 5), e.categoryDenylist !== void 0 ? xi(this.h, 6, e.categoryDenylist) : "categoryDenylist" in e && Y(this.h, 6), this.l(e);
   }
   D(e, t) {
     return this.j = { detections: [] }, qe(this, e, t), this.j;
@@ -3844,7 +3844,7 @@ var He = class extends Me {
     const t = new Fe();
     Qe(t, $u, this.h);
     const n = new we();
-    Ne(n, "mediapipe.tasks.vision.ObjectDetectorGraph"), Y(n, "IMAGE:input_frame_gpu"), Y(n, "NORM_RECT:norm_rect"), D(n, "DETECTIONS:detections"), n.o(t), Be(e, n), this.g.attachProtoVectorListener("detections", ((i, r) => {
+    Ne(n, "mediapipe.tasks.vision.ObjectDetectorGraph"), W(n, "IMAGE:input_frame_gpu"), W(n, "NORM_RECT:norm_rect"), D(n, "DETECTIONS:detections"), n.o(t), Be(e, n), this.g.attachProtoVectorListener("detections", ((i, r) => {
       for (const s of i) i = Al(s), this.j.detections.push(Zl(i));
       v(this, r);
     })), this.g.attachEmptyPacketListener("detections", ((i) => {
@@ -3884,7 +3884,7 @@ function aa(e) {
 jr.prototype.close = jr.prototype.close;
 var Re = class extends Me {
   constructor(e, t) {
-    super(new Xe(e, t), "image_in", "norm_rect", !1), this.landmarks = [], this.worldLandmarks = [], this.outputSegmentationMasks = !1, T(e = this.h = new Jl(), 0, 1, t = new K()), this.v = new Hl(), T(this.h, 0, 3, this.v), this.j = new Ul(), T(this.h, 0, 2, this.j), ht(this.j, 4, 1), k(this.j, 2, 0.5), k(this.v, 2, 0.5), k(this.h, 4, 0.5);
+    super(new Xe(e, t), "image_in", "norm_rect", !1), this.landmarks = [], this.worldLandmarks = [], this.outputSegmentationMasks = !1, T(e = this.h = new Jl(), 0, 1, t = new K()), this.v = new Hl(), T(this.h, 0, 3, this.v), this.j = new Ul(), T(this.h, 0, 2, this.j), ht(this.j, 4, 1), S(this.j, 2, 0.5), S(this.v, 2, 0.5), S(this.h, 4, 0.5);
   }
   get baseOptions() {
     return F(this.h, K, 1);
@@ -3893,7 +3893,7 @@ var Re = class extends Me {
     T(this.h, 0, 1, e);
   }
   o(e) {
-    return "numPoses" in e && ht(this.j, 4, e.numPoses ?? 1), "minPoseDetectionConfidence" in e && k(this.j, 2, e.minPoseDetectionConfidence ?? 0.5), "minTrackingConfidence" in e && k(this.h, 4, e.minTrackingConfidence ?? 0.5), "minPosePresenceConfidence" in e && k(this.v, 2, e.minPosePresenceConfidence ?? 0.5), "outputSegmentationMasks" in e && (this.outputSegmentationMasks = e.outputSegmentationMasks ?? !1), this.l(e);
+    return "numPoses" in e && ht(this.j, 4, e.numPoses ?? 1), "minPoseDetectionConfidence" in e && S(this.j, 2, e.minPoseDetectionConfidence ?? 0.5), "minTrackingConfidence" in e && S(this.h, 4, e.minTrackingConfidence ?? 0.5), "minPosePresenceConfidence" in e && S(this.v, 2, e.minPosePresenceConfidence ?? 0.5), "outputSegmentationMasks" in e && (this.outputSegmentationMasks = e.outputSegmentationMasks ?? !1), this.l(e);
   }
   D(e, t, n) {
     const i = typeof t != "function" ? t : {};
@@ -3909,7 +3909,7 @@ var Re = class extends Me {
     const t = new Fe();
     Qe(t, Ku, this.h);
     const n = new we();
-    Ne(n, "mediapipe.tasks.vision.pose_landmarker.PoseLandmarkerGraph"), Y(n, "IMAGE:image_in"), Y(n, "NORM_RECT:norm_rect"), D(n, "NORM_LANDMARKS:normalized_landmarks"), D(n, "WORLD_LANDMARKS:world_landmarks"), n.o(t), Be(e, n), Qi(this, e), this.g.attachProtoVectorListener("normalized_landmarks", ((i, r) => {
+    Ne(n, "mediapipe.tasks.vision.pose_landmarker.PoseLandmarkerGraph"), W(n, "IMAGE:image_in"), W(n, "NORM_RECT:norm_rect"), D(n, "NORM_LANDMARKS:normalized_landmarks"), D(n, "WORLD_LANDMARKS:world_landmarks"), n.o(t), Be(e, n), Qi(this, e), this.g.attachProtoVectorListener("normalized_landmarks", ((i, r) => {
       this.landmarks = [];
       for (const s of i) i = ti(s), this.landmarks.push(Zi(i));
       v(this, r);
@@ -4168,7 +4168,7 @@ function ca() {
 function mi(e) {
   e();
 }
-var Ys = (function(e) {
+var Ws = (function(e) {
   Gt(t, e);
   function t(n) {
     var i = e.call(this) || this;
@@ -4241,7 +4241,7 @@ var Ys = (function(e) {
     } : o = n, s.destination = new ah(o), s;
   }
   return t;
-})(Ys);
+})(Ws);
 function ci(e) {
   oh(e);
 }
@@ -4334,7 +4334,7 @@ function fh(e) {
   return e && Ze(e.next) && Ze(e.error) && Ze(e.complete);
 }
 function ph(e) {
-  return e && e instanceof Ys || fh(e) && gc(e);
+  return e && e instanceof Ws || fh(e) && gc(e);
 }
 function gh(e) {
   return Ze(e?.lift);
@@ -4390,11 +4390,11 @@ var bh = (function(e) {
       e.prototype.unsubscribe.call(this), !i && ((n = this.onFinalize) === null || n === void 0 || n.call(this));
     }
   }, t;
-})(Ys), vh = fc(function(e) {
+})(Ws), vh = fc(function(e) {
   return function() {
     e(this), this.name = "ObjectUnsubscribedError", this.message = "object unsubscribed";
   };
-}), Wn = (function(e) {
+}), Yn = (function(e) {
   Gt(t, e);
   function t() {
     var n = e.call(this) || this;
@@ -4492,7 +4492,7 @@ var bh = (function(e) {
     var i, r;
     return (r = (i = this.source) === null || i === void 0 ? void 0 : i.subscribe(n)) !== null && r !== void 0 ? r : pc;
   }, t;
-})(Wn), wh = {
+})(Yn), wh = {
   now: function() {
     return Date.now();
   }
@@ -4632,8 +4632,8 @@ function Th(e) {
       var b, w, z = u.slice();
       try {
         for (var N = Ei(z), B = N.next(); !B.done; B = N.next()) {
-          var _ = B.value, E = _.buffer;
-          E.push(m), a <= E.length && g(_);
+          var E = B.value, _ = E.buffer;
+          _.push(m), a <= _.length && g(E);
         }
       } catch (Q) {
         b = { error: Q };
@@ -4693,7 +4693,7 @@ class en extends Ch {
    * @param {number} [options.priority=50] - Default priority for events
    */
   constructor(t, n = {}) {
-    super(), this.id = t, this.enabled = n.enabled !== !1, this.defaultPriority = n.priority || 50, this.eventSubject = new Wn(), this.errorCount = 0, this.maxErrors = 10;
+    super(), this.id = t, this.enabled = n.enabled !== !1, this.defaultPriority = n.priority || 50, this.eventSubject = new Yn(), this.errorCount = 0, this.maxErrors = 10;
   }
   /**
    * Get the unique identifier for this analyzer
@@ -4815,7 +4815,7 @@ const vr = {
     maxBreathingRate: 30
     // BPM
   }
-}, Yn = {
+}, Wn = {
   // Emotions layer
   emotions: {
     // EmotionAnalyzer
@@ -4921,7 +4921,7 @@ class Ph extends en {
     super("emotion", {
       enabled: t.enabled !== !1,
       priority: t.priority || 50
-    }), this.neutralThreshold = t.neutralThreshold || Yn.emotions.neutralThreshold, this.confidenceSmoothing = t.confidenceSmoothing || Yn.emotions.confidenceSmoothing, this.maxHistorySize = t.maxHistorySize || Yn.emotions.maxHistorySize, this.currentEmotion = "neutral", this.emotionConfidence = 0, this.emotionStartTime = 0, this.emotionHistory = [], this._lastLoggedEmotion = null;
+    }), this.neutralThreshold = t.neutralThreshold || Wn.emotions.neutralThreshold, this.confidenceSmoothing = t.confidenceSmoothing || Wn.emotions.confidenceSmoothing, this.maxHistorySize = t.maxHistorySize || Wn.emotions.maxHistorySize, this.currentEmotion = "neutral", this.emotionConfidence = 0, this.emotionStartTime = 0, this.emotionHistory = [], this._lastLoggedEmotion = null;
   }
   /**
    * Process face result and detect emotions
@@ -4935,10 +4935,10 @@ class Ph extends en {
     const i = t.faceBlendshapes[0];
     if (!i.categories)
       return;
-    const r = (ve) => i.categories.find((Ce) => Ce.categoryName === ve)?.score || 0, s = r("mouthSmileLeft"), o = r("mouthSmileRight"), a = r("cheekSquintLeft"), l = r("cheekSquintRight"), c = (s + o) / 2 * 0.7 + (a + l) / 2 * 0.3, u = r("browInnerUp"), h = r("mouthFrownLeft"), g = r("mouthFrownRight"), p = r("eyeLookDownLeft"), y = r("eyeLookDownRight"), m = u * 0.4 + (h + g) / 2 * 0.3 + (p + y) / 2 * 0.3, b = r("browDownLeft"), w = r("browDownRight"), z = r("eyeSquintLeft"), N = r("eyeSquintRight"), B = r("mouthPucker"), _ = (b + w) / 2 * 0.5 + (z + N) / 2 * 0.3 + B * 0.2, E = r("eyeWideLeft"), Q = r("eyeWideRight"), ie = r("browOuterUpLeft"), me = r("browOuterUpRight"), ue = r("jawOpen"), ee = (E + Q) / 2 * 0.4 + (ie + me) / 2 * 0.3 + ue * 0.3, ye = [
+    const r = (ve) => i.categories.find((Ce) => Ce.categoryName === ve)?.score || 0, s = r("mouthSmileLeft"), o = r("mouthSmileRight"), a = r("cheekSquintLeft"), l = r("cheekSquintRight"), c = (s + o) / 2 * 0.7 + (a + l) / 2 * 0.3, u = r("browInnerUp"), h = r("mouthFrownLeft"), g = r("mouthFrownRight"), p = r("eyeLookDownLeft"), y = r("eyeLookDownRight"), m = u * 0.4 + (h + g) / 2 * 0.3 + (p + y) / 2 * 0.3, b = r("browDownLeft"), w = r("browDownRight"), z = r("eyeSquintLeft"), N = r("eyeSquintRight"), B = r("mouthPucker"), E = (b + w) / 2 * 0.5 + (z + N) / 2 * 0.3 + B * 0.2, _ = r("eyeWideLeft"), Q = r("eyeWideRight"), ie = r("browOuterUpLeft"), me = r("browOuterUpRight"), he = r("jawOpen"), ee = (_ + Q) / 2 * 0.4 + (ie + me) / 2 * 0.3 + he * 0.3, ye = [
       { name: "happy", score: c },
       { name: "sad", score: m },
-      { name: "angry", score: _ },
+      { name: "angry", score: E },
       { name: "surprised", score: ee }
     ].reduce((ve, Ce) => Ce.score > ve.score ? Ce : ve);
     ye.score > this.neutralThreshold ? this.currentEmotion !== ye.name ? (this.currentEmotion = ye.name, this.emotionConfidence = ye.score, this.emotionStartTime = n) : this.emotionConfidence = this.emotionConfidence * this.confidenceSmoothing + ye.score * (1 - this.confidenceSmoothing) : (this.currentEmotion = "neutral", this.emotionConfidence = 0, this.emotionStartTime = 0), this.emotionHistory.push({
@@ -4956,7 +4956,7 @@ class Ph extends en {
         scores: {
           happy: c,
           sad: m,
-          angry: _,
+          angry: E,
           surprised: ee
         }
       },
@@ -4968,7 +4968,7 @@ class Ph extends en {
       scores: {
         happy: c.toFixed(2),
         sad: m.toFixed(2),
-        angry: _.toFixed(2),
+        angry: E.toFixed(2),
         surprised: ee.toFixed(2)
       }
     }));
@@ -5371,12 +5371,12 @@ class Oh extends en {
         return;
       let c = 0, u = 0, h = 0, g = 0;
       const p = l.length;
-      for (let _ = 0; _ < p; _++)
-        c += _, u += l[_], h += _ * l[_], g += _ * _;
-      const y = (p * h - c * u) / (p * g - c * c), m = (u - y * c) / p, b = l.map((_, E) => _ - (y * E + m)), w = b[b.length - 1], z = Math.min(...b), B = Math.max(...b) - z;
+      for (let E = 0; E < p; E++)
+        c += E, u += l[E], h += E * l[E], g += E * E;
+      const y = (p * h - c * u) / (p * g - c * c), m = (u - y * c) / p, b = l.map((E, _) => E - (y * _ + m)), w = b[b.length - 1], z = Math.min(...b), B = Math.max(...b) - z;
       if (B > 1e-3) {
-        let _ = (w - z) / B;
-        this.breathingPhase = 1 - _;
+        let E = (w - z) / B;
+        this.breathingPhase = 1 - E;
       } else
         this.breathingPhase = 0.5;
     }
@@ -6576,9 +6576,9 @@ class Bh {
       timeWindow: t.timeWindow || vr.timeWindowMs,
       priorityOrder: t.priorityOrder || vr.priorityOrder,
       enableBlending: t.enableBlending !== !1 && vr.enableBlending
-    }, this.analyzerStreams = /* @__PURE__ */ new Map(), this.combinedStream = new Wn(), this.synthesizedStream = new Wn(), this.subscriptions = [], this.context = null, this.layersEnabled = {}, ma().forEach((n) => {
+    }, this.analyzerStreams = /* @__PURE__ */ new Map(), this.combinedStream = new Yn(), this.synthesizedStream = new Yn(), this.subscriptions = [], this.context = null, this.layersEnabled = {}, ma().forEach((n) => {
       this.layersEnabled[n] = !0;
-    }), this.filteredStream = new Wn(), this.filteringSubscription = null;
+    }), this.filteredStream = new Yn(), this.filteringSubscription = null;
   }
   /**
    * Check if an event should be allowed based on layer enablement
@@ -6702,7 +6702,7 @@ class Bh {
 }
 class jh {
   constructor(t = {}) {
-    this.emotionMinDuration = t.emotionMinDuration || Yn.emotions.minDurationMs, this.emotionMinConfidence = t.emotionMinConfidence || Yn.emotions.minConfidence;
+    this.emotionMinDuration = t.emotionMinDuration || Wn.emotions.minDurationMs, this.emotionMinConfidence = t.emotionMinConfidence || Wn.emotions.minConfidence;
   }
   /**
    * Synthesize events into layered animation parameters
@@ -7217,8 +7217,8 @@ const Hh = ({
   onCameraChange: n
 } = {}) => {
   const [i, r] = Ee(() => {
-    const P = localStorage.getItem("subliminal_camera_state");
-    return P !== null ? P === "true" : e;
+    const C = localStorage.getItem("subliminal_camera_state");
+    return C !== null ? C === "true" : e;
   }), [s, o] = Ee({
     parameters: {
       attentionScore: 0,
@@ -7252,26 +7252,26 @@ const Hh = ({
     { x: 10, y: 90 },
     { x: 50, y: 90 },
     { x: 90, y: 90 }
-  ], _ = Je(null), E = Je(null), Q = Je(0), ie = Je(performance.now()), me = Je(!0), ue = Je(i), ee = Je(null), re = Je(null), ye = Je(null), ve = Je(null);
+  ], E = Je(null), _ = Je(null), Q = Je(0), ie = Je(performance.now()), me = Je(!0), he = Je(i), ee = Je(null), re = Je(null), ye = Je(null), ve = Je(null);
   On(() => ((async () => {
     try {
-      const S = new Nh();
-      await S.initialize(), ee.current = S;
+      const k = new Nh();
+      await k.initialize(), ee.current = k;
       const R = new Bh({
         timeWindow: 50,
         priorityOrder: ["blink", "emotion", "gaze", "breathing", "pupil"]
       });
-      re.current = R, S.getAllAnalyzers().forEach(($e) => {
+      re.current = R, k.getAllAnalyzers().forEach(($e) => {
         R.registerAnalyzer($e);
-      }), R.setContext({ videoElement: E.current }), R.start();
-      const he = new jh(), de = new Uh();
-      ye.current = he, ve.current = de, R.getSynthesizedStream().subscribe(($e) => {
+      }), R.setContext({ videoElement: _.current }), R.start();
+      const se = new jh(), de = new Uh();
+      ye.current = se, ve.current = de, R.getSynthesizedStream().subscribe(($e) => {
         const Mt = $e.events?.filter((Tt) => Tt.type === "meaning") || [];
         Mt.length > 0 && console.log("[useSubliminal] Received synthesized event with meaning:", {
           count: Mt.length,
           meanings: Mt.map((Tt) => Tt.data?.meaning)
         });
-        const pt = he.synthesize($e);
+        const pt = se.synthesize($e);
         pt.parameters?.meaningActive && console.log("[useSubliminal] Synthesized result has meaning:", {
           meaning: pt.parameters.meaning,
           active: pt.parameters.meaningActive,
@@ -7280,101 +7280,107 @@ const Hh = ({
         const it = de.synthesize(pt);
         N.current !== null && (N.current === "blink" ? (it.parameters.isBlinking = !0, it.parameters.eyelidOpenness = 0) : (it.parameters.emotion = N.current, it.parameters.emotionConfidence = 1, it.parameters.emotionActive = !0)), o(it);
       }), console.log("[useSubliminal] Analyzer system initialized");
-    } catch (S) {
-      console.error("[useSubliminal] Failed to initialize analyzer system:", S);
+    } catch (k) {
+      console.error("[useSubliminal] Failed to initialize analyzer system:", k);
     }
   })(), () => {
     re.current && re.current.dispose(), ee.current && ee.current.dispose();
   }), []);
   const Ce = ya(() => {
-    r((P) => {
-      const S = !P;
-      return localStorage.setItem("subliminal_camera_state", String(S)), ue.current = S, n && n(S), S;
+    r((C) => {
+      const k = !C;
+      return localStorage.setItem("subliminal_camera_state", String(k)), he.current = k, n && n(k), k;
     });
   }, [n]);
   On(() => {
-    e !== i && (r(e), ue.current = e, localStorage.setItem("subliminal_camera_state", String(e)));
+    e !== i && (r(e), he.current = e, localStorage.setItem("subliminal_camera_state", String(e)));
   }, [e]), On(() => {
-    ue.current = i;
+    he.current = i;
   }, [i]), On(() => {
-    const P = () => {
-      console.log("[Subliminal] Window focused - Resuming"), me.current = !0, ue.current && !i ? r(!0) : ue.current && Et();
-    }, S = () => {
-      console.log("[Subliminal] Window blurred - Pausing"), me.current = !1, E.current && E.current.srcObject && (E.current.srcObject.getTracks().forEach((de) => de.stop()), E.current.srcObject = null);
+    const C = () => {
+      console.log("[Subliminal] Window focused - Resuming"), me.current = !0, he.current && !i ? r(!0) : he.current && Et();
+    }, k = () => {
+      console.log("[Subliminal] Window blurred - Pausing"), me.current = !1, _.current && _.current.srcObject && (_.current.srcObject.getTracks().forEach((de) => de.stop()), _.current.srcObject = null);
     }, R = () => {
-      document.hidden ? S() : P();
+      document.hidden ? k() : C();
     };
-    return window.addEventListener("focus", P), window.addEventListener("blur", S), document.addEventListener("visibilitychange", R), () => {
-      window.removeEventListener("focus", P), window.removeEventListener("blur", S), document.removeEventListener("visibilitychange", R);
+    return window.addEventListener("focus", C), window.addEventListener("blur", k), document.addEventListener("visibilitychange", R), () => {
+      window.removeEventListener("focus", C), window.removeEventListener("blur", k), document.removeEventListener("visibilitychange", R);
     };
   }, [i]);
   const Et = async () => {
     if (!(!i || !me.current))
       try {
-        if (console.log("[Subliminal] Initializing MediaPipe face landmarker..."), await ih(), console.log("[Subliminal] MediaPipe initialized successfully"), E.current?.srcObject?.active)
+        if (console.log("[Subliminal] Initializing MediaPipe face landmarker..."), await ih(), console.log("[Subliminal] MediaPipe initialized successfully"), _.current?.srcObject?.active)
           console.log("[Subliminal] Video stream already active");
         else {
-          if (!E.current && (console.warn("[Subliminal] Video element not found in DOM. Waiting for mount..."), await new Promise((S) => setTimeout(S, 100)), !E.current)) {
-            console.error("[Subliminal] Video element still not found after wait");
+          if (!_.current) {
+            console.warn("[Subliminal] Video element not found. This should not happen if SubliminalEye is rendered.");
             return;
           }
           console.log("[Subliminal] Requesting camera access...");
-          const P = await navigator.mediaDevices.getUserMedia({ video: !0 });
-          if (console.log("[Subliminal] Camera access granted"), E.current) {
-            document.contains(E.current) || console.warn("[Subliminal] Video element is not in DOM. This may prevent MediaPipe from processing frames."), console.log("[Subliminal] Video element info:", {
-              inDOM: document.contains(E.current),
-              width: E.current.offsetWidth,
-              height: E.current.offsetHeight,
-              readyState: E.current.readyState
-            }), E.current.srcObject = P;
-            const S = E.current.play();
-            S !== void 0 && S.catch((R) => {
+          const C = await navigator.mediaDevices.getUserMedia({ video: !0 });
+          if (console.log("[Subliminal] Camera access granted"), _.current) {
+            document.contains(_.current) || console.warn("[Subliminal] Video element is not in DOM. This may prevent MediaPipe from processing frames."), console.log("[Subliminal] Video element info:", {
+              inDOM: document.contains(_.current),
+              width: _.current.offsetWidth,
+              height: _.current.offsetHeight,
+              readyState: _.current.readyState
+            }), _.current.srcObject = C;
+            const k = _.current.play();
+            k !== void 0 && k.catch((R) => {
               console.warn("[Subliminal] Video play was interrupted:", R);
-            }), E.current.onloadeddata = () => {
+            }), _.current.onloadeddata = () => {
               console.log("[GazeDebug] Video loaded, starting prediction loop"), console.log("[GazeDebug] Video element state:", {
-                videoWidth: E.current?.videoWidth,
-                videoHeight: E.current?.videoHeight,
-                readyState: E.current?.readyState
-              }), _.current || je();
-            }, E.current.onplay = () => {
-              console.log("[GazeDebug] Video playing, starting prediction loop"), _.current || je();
+                videoWidth: _.current?.videoWidth,
+                videoHeight: _.current?.videoHeight,
+                readyState: _.current?.readyState
+              }), E.current || je();
+            }, _.current.onplay = () => {
+              console.log("[GazeDebug] Video playing, starting prediction loop"), E.current || je();
             }, setTimeout(() => {
-              E.current && E.current.readyState >= 2 && !_.current && (console.log("[GazeDebug] Video ready (fallback), starting prediction loop"), je());
+              _.current && _.current.readyState >= 2 && !E.current && (console.log("[GazeDebug] Video ready (fallback), starting prediction loop"), je());
             }, 500);
           } else
             console.error("[Subliminal] Video ref is null after getUserMedia");
         }
-      } catch (P) {
-        console.error("Error starting vision:", P), P.name === "NotAllowedError" || P.name === "PermissionDeniedError" ? console.error("[Subliminal] Camera permission denied. Please allow camera access.") : P.name === "NotFoundError" || P.name === "DevicesNotFoundError" ? console.error("[Subliminal] No camera found. Please connect a camera.") : P.name === "NotReadableError" || P.name === "TrackStartError" ? console.error("[Subliminal] Camera is already in use by another application.") : console.error("[Subliminal] Failed to initialize camera:", P.message);
+      } catch (C) {
+        console.error("Error starting vision:", C), C.name === "NotAllowedError" || C.name === "PermissionDeniedError" ? console.error("[Subliminal] Camera permission denied. Please allow camera access.") : C.name === "NotFoundError" || C.name === "DevicesNotFoundError" ? console.error("[Subliminal] No camera found. Please connect a camera.") : C.name === "NotReadableError" || C.name === "TrackStartError" ? console.error("[Subliminal] Camera is already in use by another application.") : console.error("[Subliminal] Failed to initialize camera:", C.message);
       }
   };
-  On(() => (i && me.current ? Et() : (E.current && E.current.srcObject && (E.current.srcObject.getTracks().forEach((S) => S.stop()), E.current.srcObject = null), _.current && (cancelAnimationFrame(_.current), _.current = null)), () => {
-    E.current && E.current.srcObject && E.current.srcObject.getTracks().forEach((S) => S.stop()), _.current && cancelAnimationFrame(_.current);
+  On(() => (i && me.current ? (async () => {
+    let k = 0;
+    const R = 20;
+    for (; !_.current && k < R; )
+      await new Promise((se) => setTimeout(se, 100)), k++;
+    _.current ? Et() : console.warn("[Subliminal] Video element not found after waiting. Make sure SubliminalEye component is rendered.");
+  })() : (_.current && _.current.srcObject && (_.current.srcObject.getTracks().forEach((k) => k.stop()), _.current.srcObject = null), E.current && (cancelAnimationFrame(E.current), E.current = null)), () => {
+    _.current && _.current.srcObject && _.current.srcObject.getTracks().forEach((k) => k.stop()), E.current && cancelAnimationFrame(E.current);
   }), [i]);
   const je = async () => {
-    if (!E.current || !i || !me.current) return;
-    if (E.current.readyState < 2) {
-      _.current = requestAnimationFrame(je);
+    if (!_.current || !i || !me.current) return;
+    if (_.current.readyState < 2) {
+      E.current = requestAnimationFrame(je);
       return;
     }
-    const P = performance.now(), S = 1e3 / t;
-    if (P - Q.current < S) {
-      _.current = requestAnimationFrame(je);
+    const C = performance.now(), k = 1e3 / t;
+    if (C - Q.current < k) {
+      E.current = requestAnimationFrame(je);
       return;
     }
-    Q.current = P;
-    const R = gi(E.current, P);
+    Q.current = C;
+    const R = gi(_.current, C);
     if (Math.random() < 0.01 && (R ? (!R.faceLandmarks || R.faceLandmarks.length === 0) && console.log("[Subliminal] No face detected in frame (MediaPipe is working but no face found)") : console.log("[Subliminal] detectFace returned null - MediaPipe may not be initialized")), R && R.faceLandmarks && R.faceLandmarks.length > 0) {
-      if (ie.current = P, l(!0), ee.current) {
-        const he = {
+      if (ie.current = C, l(!0), ee.current) {
+        const se = {
           faceLandmarks: R.faceLandmarks,
           faceBlendshapes: R.faceBlendshapes,
           facialTransformationMatrix: R.facialTransformationMatrix
         };
-        await ee.current.process(he, P, E.current), re.current && re.current.setContext({ videoElement: E.current });
+        await ee.current.process(se, C, _.current), re.current && re.current.setContext({ videoElement: _.current });
       }
     } else
-      l(!1), P - ie.current > yi.states.disengagedTimeoutMs && N.current === null && o((de) => ({
+      l(!1), C - ie.current > yi.states.disengagedTimeoutMs && N.current === null && o((de) => ({
         ...de,
         parameters: {
           ...de.parameters,
@@ -7383,16 +7389,16 @@ const Hh = ({
           emotionActive: !0
         }
       }));
-    _.current = requestAnimationFrame(je);
-  }, tn = (P, S) => {
-    const R = s.parameters.rawGazeX || 0.5, he = s.parameters.rawGazeY || 0.5, de = [...m, { targetX: P, targetY: S, rawX: R, rawY: he }];
+    E.current = requestAnimationFrame(je);
+  }, tn = (C, k) => {
+    const R = s.parameters.rawGazeX || 0.5, se = s.parameters.rawGazeY || 0.5, de = [...m, { targetX: C, targetY: k, rawX: R, rawY: se }];
     b(de), p < 8 ? y(($e) => $e + 1) : Ut(de);
-  }, Ut = (P) => {
-    let S = 1 / 0, R = -1 / 0, he = 1 / 0, de = -1 / 0;
-    P.forEach((rt) => {
-      rt.rawX < S && (S = rt.rawX), rt.rawX > R && (R = rt.rawX), rt.rawY < he && (he = rt.rawY), rt.rawY > de && (de = rt.rawY);
+  }, Ut = (C) => {
+    let k = 1 / 0, R = -1 / 0, se = 1 / 0, de = -1 / 0;
+    C.forEach((rt) => {
+      rt.rawX < k && (k = rt.rawX), rt.rawX > R && (R = rt.rawX), rt.rawY < se && (se = rt.rawY), rt.rawY > de && (de = rt.rawY);
     });
-    const $e = R - S, Mt = de - he, pt = S - $e * 0.125, it = R + $e * 0.125, Tt = he - Mt * 0.125, ni = de + Mt * 0.125, Ht = {
+    const $e = R - k, Mt = de - se, pt = k - $e * 0.125, it = R + $e * 0.125, Tt = se - Mt * 0.125, ni = de + Mt * 0.125, Ht = {
       minX: pt,
       maxX: it,
       minY: Tt,
@@ -7406,10 +7412,10 @@ const Hh = ({
     }));
   }, ft = () => {
     localStorage.removeItem("gaze_calibration"), z(null);
-    const P = ee.current?.getAnalyzer("gaze");
-    P && P.clearCalibration();
-  }, f = (P) => {
-    N.current = P;
+    const C = ee.current?.getAnalyzer("gaze");
+    C && C.clearCalibration();
+  }, f = (C) => {
+    N.current = C;
   }, L = ee.current?.getAnalyzer("gaze"), U = L ? L.getRawGazePosition() : null;
   return {
     metrics: {
@@ -7444,7 +7450,7 @@ const Hh = ({
     resetCalibration: ft,
     showGazePointer: h,
     setShowGazePointer: g,
-    videoRef: E,
+    videoRef: _,
     setManualEmotion: f,
     analyzerManager: ee.current,
     // Expose for layer toggling
@@ -7474,17 +7480,17 @@ const Hh = ({
 }) => {
   const [y, m] = _e.useState({ isBlinking: !1, count: 0, targetCount: 0 }), b = _e.useRef(null), w = _e.useRef(!1);
   if (p && p.parameters) {
-    const C = p.parameters;
-    t = C.isBlinking !== void 0 ? C.isBlinking : t, n = C.gazeX !== void 0 ? C.gazeX : n, i = C.gazeY !== void 0 ? C.gazeY : i, r = C.eyelidOpenness !== void 0 ? C.eyelidOpenness : r, a = C.emotion !== void 0 ? C.emotion : a, l = C.emotionConfidence !== void 0 ? C.emotionConfidence : l, c = C.emotionActive !== void 0 ? C.emotionActive : c, h = C.breathingPhase !== void 0 ? C.breathingPhase : h;
+    const P = p.parameters;
+    t = P.isBlinking !== void 0 ? P.isBlinking : t, n = P.gazeX !== void 0 ? P.gazeX : n, i = P.gazeY !== void 0 ? P.gazeY : i, r = P.eyelidOpenness !== void 0 ? P.eyelidOpenness : r, a = P.emotion !== void 0 ? P.emotion : a, l = P.emotionConfidence !== void 0 ? P.emotionConfidence : l, c = P.emotionActive !== void 0 ? P.emotionActive : c, h = P.breathingPhase !== void 0 ? P.breathingPhase : h;
   }
   _e.useEffect(() => {
     if (!p?.parameters) return;
-    const C = p.parameters, Ke = C.meaningAction, Xs = C.meaningActive;
+    const P = p.parameters, Ke = P.meaningAction, Xs = P.meaningActive;
     if (console.log("[DynamicEyeLogo] Meaning animation effect:", {
       meaningActive: Xs,
       meaningAction: Ke,
-      meaning: C.meaning,
-      hasParams: !!C,
+      meaning: P.meaning,
+      hasParams: !!P,
       isAnimating: w.current
     }), w.current) {
       console.log("[DynamicEyeLogo] Animation already in progress, skipping");
@@ -7496,30 +7502,30 @@ const Hh = ({
     }
     if (console.log("[DynamicEyeLogo] Starting meaning animation:", {
       action: Ke,
-      blinkCount: C.blinkCount,
-      blinkDuration: C.blinkDuration
+      blinkCount: P.blinkCount,
+      blinkDuration: P.blinkDuration
     }), Ke === "blink" || Ke === "quickBlink" || Ke === "slowBlink") {
-      const Wt = C.blinkCount || 1, zn = C.blinkDuration || 800, Sc = C.blinkInterval || 300;
+      const Yt = P.blinkCount || 1, zn = P.blinkDuration || 800, Sc = P.blinkInterval || 300;
       w.current = !0;
       let Rn = 0;
       const qs = () => {
-        Rn < Wt && (console.log("[DynamicEyeLogo] Performing blink:", { currentCount: Rn + 1, blinkDuration: zn }), m({ isBlinking: !0, count: Rn + 1, targetCount: Wt }), Rn++, b.current = setTimeout(() => {
-          m((_c) => ({ ..._c, isBlinking: !1 })), Rn < Wt ? b.current = setTimeout(qs, Sc) : (console.log("[DynamicEyeLogo] Blink sequence complete"), b.current = null, w.current = !1);
+        Rn < Yt && (console.log("[DynamicEyeLogo] Performing blink:", { currentCount: Rn + 1, blinkDuration: zn }), m({ isBlinking: !0, count: Rn + 1, targetCount: Yt }), Rn++, b.current = setTimeout(() => {
+          m((_c) => ({ ..._c, isBlinking: !1 })), Rn < Yt ? b.current = setTimeout(qs, Sc) : (console.log("[DynamicEyeLogo] Blink sequence complete"), b.current = null, w.current = !1);
         }, zn));
       };
       qs();
     } else if (Ke === "doubleBlink") {
-      const Wt = C.blinkDuration || 400, zn = C.blinkInterval || 400;
-      w.current = !0, console.log("[DynamicEyeLogo] Starting double blink:", { blinkDuration: Wt, blinkInterval: zn }), m({ isBlinking: !0, count: 1, targetCount: 2 }), b.current = setTimeout(() => {
+      const Yt = P.blinkDuration || 400, zn = P.blinkInterval || 400;
+      w.current = !0, console.log("[DynamicEyeLogo] Starting double blink:", { blinkDuration: Yt, blinkInterval: zn }), m({ isBlinking: !0, count: 1, targetCount: 2 }), b.current = setTimeout(() => {
         m({ isBlinking: !1, count: 1, targetCount: 2 }), console.log("[DynamicEyeLogo] First blink complete, waiting for interval"), b.current = setTimeout(() => {
           console.log("[DynamicEyeLogo] Starting second blink"), m({ isBlinking: !0, count: 2, targetCount: 2 }), b.current = setTimeout(() => {
             m({ isBlinking: !1, count: 2, targetCount: 2 }), console.log("[DynamicEyeLogo] Double blink complete"), b.current = null, w.current = !1;
-          }, Wt);
+          }, Yt);
         }, zn);
-      }, Wt);
+      }, Yt);
     } else Ke === "eyeRoll" && console.log("[DynamicEyeLogo] Eye roll:", {
-      pupilOffsetX: C.pupilOffsetX,
-      pupilOffsetY: C.pupilOffsetY
+      pupilOffsetX: P.pupilOffsetX,
+      pupilOffsetY: P.pupilOffsetY
     });
     return () => {
       !w.current && b.current && (clearTimeout(b.current), b.current = null);
@@ -7542,21 +7548,21 @@ const Hh = ({
     disengaged: { upper: 0.35, lower: 0.5, pupilScale: 1 }
     // Half-closed, disengaged
   };
-  let _ = 0.5, E = 0.5, Q = 1;
+  let E = 0.5, _ = 0.5, Q = 1;
   const ie = B[a] || B.neutral;
   ie.pupilScale !== void 0 && (Q = ie.pupilScale);
   const me = 0.7 + g * 0.6;
   Q *= me;
-  const ue = _e.useRef(null), ee = _e.useRef(null), [re, ye] = _e.useState(1);
+  const he = _e.useRef(null), ee = _e.useRef(null), [re, ye] = _e.useState(1);
   if (_e.useEffect(() => {
-    if (!ue.current) return;
-    const C = ie.pupilScale !== void 0 ? ie.pupilScale : 1;
-    if (Math.abs(C - re) < 0.01) return;
+    if (!he.current) return;
+    const P = ie.pupilScale !== void 0 ? ie.pupilScale : 1;
+    if (Math.abs(P - re) < 0.01) return;
     ee.current && ee.current.cancel();
-    const Ke = ue.current.animate(
+    const Ke = he.current.animate(
       [
         { r: `${8 * re}px` },
-        { r: `${8 * C}px` }
+        { r: `${8 * P}px` }
       ],
       {
         duration: 5e3,
@@ -7565,40 +7571,40 @@ const Hh = ({
       }
     );
     return ee.current = Ke, Ke.onfinish = () => {
-      ye(C);
+      ye(P);
     }, () => {
       ee.current && ee.current.cancel();
     };
   }, [Q, ie.pupilScale, re]), c) {
-    const C = B.neutral;
-    _ = C.upper + (ie.upper - C.upper) * l, E = C.lower + (ie.lower - C.lower) * l;
-  } else N > 0 && (_ = (r - 0.2) / 0.8, E = _);
-  _ = Math.max(0, Math.min(1, _)), E = Math.max(0, Math.min(1, E));
-  const ve = (_ + E) / 2, Ce = 5, Et = 15, je = 45, tn = Et + ve * (je - Et), Ut = N > 0 ? tn : Ce, ft = _e.useRef(Ce), U = Ut < 12 || ft.current < 12 ? 0.3 : !c || a === "neutral" ? 0.15 : 0.01;
+    const P = B.neutral;
+    E = P.upper + (ie.upper - P.upper) * l, _ = P.lower + (ie.lower - P.lower) * l;
+  } else N > 0 && (E = (r - 0.2) / 0.8, _ = E);
+  E = Math.max(0, Math.min(1, E)), _ = Math.max(0, Math.min(1, _));
+  const ve = (E + _) / 2, Ce = 5, Et = 15, je = 45, tn = Et + ve * (je - Et), Ut = N > 0 ? tn : Ce, ft = _e.useRef(Ce), U = Ut < 12 || ft.current < 12 ? 0.3 : !c || a === "neutral" ? 0.15 : 0.01;
   ft.current += (Ut - ft.current) * U;
-  const X = ft.current, [At, P] = _e.useState({ x: 0.5, y: 0.5 }), S = _e.useRef(null);
+  const X = ft.current, [At, C] = _e.useState({ x: 0.5, y: 0.5 }), k = _e.useRef(null);
   _e.useEffect(() => {
     if (a === "disengaged" && c) {
-      const C = () => {
-        P({
+      const P = () => {
+        C({
           x: 0.3 + Math.random() * 0.4,
           // Random between 0.3-0.7
           y: 0.3 + Math.random() * 0.4
         });
       };
-      return C(), S.current = setInterval(C, 2e3), () => {
-        S.current && clearInterval(S.current);
+      return P(), k.current = setInterval(P, 2e3), () => {
+        k.current && clearInterval(k.current);
       };
     } else
-      S.current && clearInterval(S.current);
+      k.current && clearInterval(k.current);
   }, [a, c]);
-  const R = a === "disengaged" && c, he = R ? At.x : n, de = R ? At.y : i, $e = (he - 0.5) * 30, Mt = (de - 0.5) * 30, pt = X / je, it = Math.max(0.3, pt), Tt = 12, ni = 12 * it, Ht = Math.max(-Tt, Math.min(Tt, $e)), nn = Math.max(-ni, Math.min(ni, Mt)), rt = Date.now() / 1e3;
+  const R = a === "disengaged" && c, se = R ? At.x : n, de = R ? At.y : i, $e = (se - 0.5) * 30, Mt = (de - 0.5) * 30, pt = X / je, it = Math.max(0.3, pt), Tt = 12, ni = 12 * it, Ht = Math.max(-Tt, Math.min(Tt, $e)), nn = Math.max(-ni, Math.min(ni, Mt)), rt = Date.now() / 1e3;
   let rr;
   if (h != null)
     rr = 8 + (h - 0.5) * 2 * 0.5;
   else {
-    const C = u / 60 * 2 * Math.PI;
-    rr = 8 + Math.sin(rt * C) * 0.5;
+    const P = u / 60 * 2 * Math.PI;
+    rr = 8 + Math.sin(rt * P) * 0.5;
   }
   const Vs = Math.max(0, X - rr);
   return /* @__PURE__ */ d.jsxs(
@@ -7677,7 +7683,7 @@ const Hh = ({
         e && N > 0 && /* @__PURE__ */ d.jsx(
           "circle",
           {
-            ref: ue,
+            ref: he,
             cx: 50 + Ht,
             cy: 50 + nn,
             r: 8 * Q,
@@ -7731,7 +7737,7 @@ const Hh = ({
       ]
     }
   );
-}, Wh = {
+}, Yh = {
   isBlinking: !1,
   gazeX: 0.5,
   gazeY: 0.5,
@@ -7742,7 +7748,7 @@ const Hh = ({
   breathingRate: 15,
   breathingPhase: 0.5,
   pupilDilation: 0.5
-}, Yh = ({
+}, Wh = ({
   metrics: e,
   animationState: t = null,
   // New: Optional animation state from refactored system
@@ -7760,7 +7766,7 @@ const Hh = ({
   scale: g = 3
   // Default scale
 }) => {
-  const p = e || Wh;
+  const p = e || Yh;
   return /* @__PURE__ */ d.jsxs("div", { className: "relative flex items-center justify-center w-full h-full", children: [
     /* @__PURE__ */ d.jsx(
       "video",
@@ -8179,7 +8185,7 @@ const Hh = ({
     setManualEmotion: z,
     analyzerManager: N,
     orchestrator: B,
-    CALIBRATION_DOTS: _
+    CALIBRATION_DOTS: E
   } = Hh({
     initialIsCameraOn: e,
     analysisFrequency: n,
@@ -8192,18 +8198,18 @@ const Hh = ({
       B.setLayerEnabled(Q, ie);
     });
   }, [B, i]);
-  const E = (Q, ie) => {
+  const _ = (Q, ie) => {
     r((me) => {
-      const ue = {
+      const he = {
         ...me,
         [Q]: ie
       };
-      return localStorage.setItem("subliminal_layers_enabled", JSON.stringify(ue)), ue;
+      return localStorage.setItem("subliminal_layers_enabled", JSON.stringify(he)), he;
     }), B && B.setLayerEnabled(Q, ie);
   };
   return /* @__PURE__ */ d.jsxs("div", { className: "flex flex-col items-center justify-center h-screen bg-[var(--bg-primary)] overflow-hidden relative", children: [
     /* @__PURE__ */ d.jsx(
-      Yh,
+      Wh,
       {
         metrics: s,
         animationState: o,
@@ -8213,7 +8219,7 @@ const Hh = ({
         isCalibrating: u,
         calibrationStep: g,
         handleCalibrationClick: p,
-        CALIBRATION_DOTS: _,
+        CALIBRATION_DOTS: E,
         showGazePointer: m,
         setIsCalibrating: h,
         toggleCamera: c
@@ -8224,7 +8230,7 @@ const Hh = ({
       {
         setManualEmotion: z,
         layersEnabled: i,
-        onLayerToggle: E,
+        onLayerToggle: _,
         analyzerManager: N
       }
     ),
@@ -8426,12 +8432,12 @@ class $h {
       if (l.length < 60) return;
       let c = 0, u = 0, h = 0, g = 0;
       const p = l.length;
-      for (let _ = 0; _ < p; _++)
-        c += _, u += l[_], h += _ * l[_], g += _ * _;
-      const y = (p * h - c * u) / (p * g - c * c), m = (u - y * c) / p, b = l.map((_, E) => _ - (y * E + m)), w = b[b.length - 1], z = Math.min(...b), B = Math.max(...b) - z;
+      for (let E = 0; E < p; E++)
+        c += E, u += l[E], h += E * l[E], g += E * E;
+      const y = (p * h - c * u) / (p * g - c * c), m = (u - y * c) / p, b = l.map((E, _) => E - (y * _ + m)), w = b[b.length - 1], z = Math.min(...b), B = Math.max(...b) - z;
       if (B > 1e-3) {
-        let _ = (w - z) / B;
-        this.state.breathingPhase = 1 - _;
+        let E = (w - z) / B;
+        this.state.breathingPhase = 1 - E;
       } else
         this.state.breathingPhase = 0.5;
     }
@@ -8536,11 +8542,11 @@ class $h {
   detectEmotion(t, n) {
     if (!t || !t.categories)
       return;
-    const i = (ye) => t.categories.find((ve) => ve.categoryName === ye)?.score || 0, r = i("mouthSmileLeft"), s = i("mouthSmileRight"), o = i("cheekSquintLeft"), a = i("cheekSquintRight"), l = (r + s) / 2 * 0.7 + (o + a) / 2 * 0.3, c = i("browInnerUp"), u = i("mouthFrownLeft"), h = i("mouthFrownRight"), g = i("eyeLookDownLeft"), p = i("eyeLookDownRight"), y = c * 0.4 + (u + h) / 2 * 0.3 + (g + p) / 2 * 0.3, m = i("browDownLeft"), b = i("browDownRight"), w = i("eyeSquintLeft"), z = i("eyeSquintRight"), N = i("mouthPucker"), B = (m + b) / 2 * 0.5 + (w + z) / 2 * 0.3 + N * 0.2, _ = i("eyeWideLeft"), E = i("eyeWideRight"), Q = i("browOuterUpLeft"), ie = i("browOuterUpRight"), me = i("jawOpen"), ue = (_ + E) / 2 * 0.4 + (Q + ie) / 2 * 0.3 + me * 0.3, re = [
+    const i = (ye) => t.categories.find((ve) => ve.categoryName === ye)?.score || 0, r = i("mouthSmileLeft"), s = i("mouthSmileRight"), o = i("cheekSquintLeft"), a = i("cheekSquintRight"), l = (r + s) / 2 * 0.7 + (o + a) / 2 * 0.3, c = i("browInnerUp"), u = i("mouthFrownLeft"), h = i("mouthFrownRight"), g = i("eyeLookDownLeft"), p = i("eyeLookDownRight"), y = c * 0.4 + (u + h) / 2 * 0.3 + (g + p) / 2 * 0.3, m = i("browDownLeft"), b = i("browDownRight"), w = i("eyeSquintLeft"), z = i("eyeSquintRight"), N = i("mouthPucker"), B = (m + b) / 2 * 0.5 + (w + z) / 2 * 0.3 + N * 0.2, E = i("eyeWideLeft"), _ = i("eyeWideRight"), Q = i("browOuterUpLeft"), ie = i("browOuterUpRight"), me = i("jawOpen"), he = (E + _) / 2 * 0.4 + (Q + ie) / 2 * 0.3 + me * 0.3, re = [
       { name: "happy", score: l },
       { name: "sad", score: y },
       { name: "angry", score: B },
-      { name: "surprised", score: ue }
+      { name: "surprised", score: he }
     ].reduce((ye, ve) => ve.score > ye.score ? ve : ye);
     re.score > 0.3 ? this.state.currentEmotion !== re.name ? (this.state.currentEmotion = re.name, this.state.emotionConfidence = re.score, this.state.emotionStartTime = n) : this.state.emotionConfidence = this.state.emotionConfidence * 0.7 + re.score * 0.3 : (this.state.currentEmotion = "neutral", this.state.emotionConfidence = 0, this.state.emotionStartTime = 0), this.state.emotionHistory.push({
       timestamp: n,
@@ -8553,7 +8559,7 @@ class $h {
         happy: l.toFixed(2),
         sad: y.toFixed(2),
         angry: B.toFixed(2),
-        surprised: ue.toFixed(2)
+        surprised: he.toFixed(2)
       }
     }));
   }
@@ -8650,7 +8656,7 @@ export {
   xc as DynamicEyeLogo,
   Xh as LayerDebugMenu,
   Zh as Subliminal,
-  Yh as SubliminalEye,
+  Wh as SubliminalEye,
   td as SubliminalProvider,
   ih as createFaceLandmarker,
   gi as detectFace,

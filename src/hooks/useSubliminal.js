@@ -254,15 +254,11 @@ export const useSubliminal = ({
             console.log('[Subliminal] MediaPipe initialized successfully');
             
             if (!videoRef.current?.srcObject?.active) {
-                // Ensure video element is in DOM before accessing it
+                // Video element should already be available (checked in useEffect)
+                // But add a safety check just in case
                 if (!videoRef.current) {
-                    console.warn('[Subliminal] Video element not found in DOM. Waiting for mount...');
-                    // Wait a bit for React to mount the element
-                    await new Promise(resolve => setTimeout(resolve, 100));
-                    if (!videoRef.current) {
-                        console.error('[Subliminal] Video element still not found after wait');
-                        return;
-                    }
+                    console.warn('[Subliminal] Video element not found. This should not happen if SubliminalEye is rendered.');
+                    return;
                 }
                 
                 console.log('[Subliminal] Requesting camera access...');
@@ -341,7 +337,25 @@ export const useSubliminal = ({
 
     useEffect(() => {
         if (isCameraOn && isFocusedRef.current) {
-            startVision();
+            // Wait for video element to be mounted before starting vision
+            // The video element is rendered by SubliminalEye component
+            const checkAndStart = async () => {
+                let attempts = 0;
+                const maxAttempts = 20; // Wait up to 2 seconds (20 * 100ms)
+                
+                while (!videoRef.current && attempts < maxAttempts) {
+                    await new Promise(resolve => setTimeout(resolve, 100));
+                    attempts++;
+                }
+                
+                if (videoRef.current) {
+                    startVision();
+                } else {
+                    console.warn('[Subliminal] Video element not found after waiting. Make sure SubliminalEye component is rendered.');
+                }
+            };
+            
+            checkAndStart();
         } else {
             if (videoRef.current && videoRef.current.srcObject) {
                 const tracks = videoRef.current.srcObject.getTracks();
