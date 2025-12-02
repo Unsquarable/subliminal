@@ -1,34 +1,39 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
-import { copyFileSync, mkdirSync, existsSync } from 'fs'
-import { join, resolve } from 'path'
+import { existsSync } from 'fs'
+import { resolve } from 'path'
 
-// Plugin to ensure MediaPipe files are available
-const ensureMediaPipePlugin = () => {
+// Plugin to serve MediaPipe files directly from node_modules
+const serveMediaPipePlugin = () => {
   return {
-    name: 'ensure-mediapipe',
+    name: 'serve-mediapipe',
     configureServer(server) {
-      // Ensure files are copied before dev server starts
-      const sourceDir = resolve(__dirname, 'node_modules/subliminal-eye/dist/mediapipe')
-      const destDir = resolve(__dirname, 'public/mediapipe')
-      
-      if (existsSync(sourceDir) && !existsSync(join(destDir, 'wasm'))) {
-        console.log('📦 Copying MediaPipe files to public folder...')
-        const { cpSync } = require('fs')
-        if (!existsSync(destDir)) {
-          mkdirSync(destDir, { recursive: true })
+      // Serve MediaPipe files from node_modules
+      server.middlewares.use('/mediapipe', (req, res, next) => {
+        const filePath = resolve(
+          __dirname,
+          'node_modules/subliminal-eye/dist/mediapipe',
+          req.url
+        )
+        
+        if (existsSync(filePath)) {
+          // Let Vite handle the file serving
+          req.url = `/node_modules/subliminal-eye/dist/mediapipe${req.url}`
         }
-        cpSync(sourceDir, destDir, { recursive: true })
-        console.log('✓ MediaPipe files ready')
-      }
+        next()
+      })
     },
   }
 }
 
 // https://vitejs.dev/config/
 export default defineConfig({
-  plugins: [react(), ensureMediaPipePlugin()],
-  // Ensure public directory is served correctly
-  publicDir: 'public',
+  plugins: [react(), serveMediaPipePlugin()],
+  server: {
+    fs: {
+      // Allow serving files from node_modules
+      allow: ['..', resolve(__dirname, 'node_modules')],
+    },
+  },
 })
 
