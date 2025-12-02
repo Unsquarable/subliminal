@@ -1,7 +1,7 @@
 {
   "name": "subliminal-eye",
   "private": false,
-  "version": "0.5.3",
+  "version": "0.5.4",
   "type": "module",
   "main": "./dist/subliminal.umd.cjs",
   "module": "./dist/subliminal.js",
