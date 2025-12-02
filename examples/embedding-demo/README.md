@@ -18,10 +18,14 @@ cd examples/embedding-demo
 npm install
 ```
 
-This will install `subliminal-eye` from the GitHub release:
-```json
-"subliminal-eye": "github:modellingDH/subliminal#v0.3.0-dynamic-eye"
-```
+This will:
+1. Install `subliminal-eye` from the GitHub release:
+   ```json
+   "subliminal-eye": "github:modellingDH/subliminal#v0.3.0-dynamic-eye"
+   ```
+2. Automatically copy MediaPipe WASM files from `node_modules/subliminal-eye/dist/mediapipe` to `public/mediapipe` (via `postinstall` script)
+
+**Note:** The MediaPipe files are required for face detection. They're automatically copied to your `public` folder during installation.
 
 ## Running
 

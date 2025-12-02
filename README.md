@@ -61,7 +61,43 @@ Then run:
 npm install
 ```
 
-3. **Use `DynamicEye` and `SubliminalProvider` in the host app**
+3. **Set up MediaPipe files (required for face detection)**
+
+The package includes MediaPipe WASM files that need to be accessible at runtime. You have two options:
+
+**Option A: Copy files to your public folder (recommended)**
+
+Copy the MediaPipe files from `node_modules/subliminal-eye/dist/mediapipe` to your app's `public/mediapipe` folder:
+
+```bash
+# After npm install
+cp -r node_modules/subliminal-eye/dist/mediapipe public/mediapipe
+```
+
+Then configure the base path in your app:
+
+```tsx
+import { setMediaPipeBasePath } from 'subliminal-eye';
+
+// Set this before using any face detection features
+setMediaPipeBasePath('/mediapipe');
+```
+
+**Option B: Use a custom path**
+
+If you serve MediaPipe files from a different location (e.g., CDN or custom path):
+
+```tsx
+import { setMediaPipeBasePath } from 'subliminal-eye';
+
+setMediaPipeBasePath('https://cdn.example.com/mediapipe');
+// or
+setMediaPipeBasePath('/custom/path/to/mediapipe');
+```
+
+**Note:** If you're using Vite, you can automate the copy with a `postinstall` script. See `examples/embedding-demo` for a working example.
+
+4. **Use `DynamicEye` and `SubliminalProvider` in the host app**
 
 ```tsx
 import {
@@ -119,12 +155,13 @@ function App() {
 
 ## Examples
 
-Check out the [Basic Demo](examples/basic-demo) for a complete example project.
+- **[Basic Demo](examples/basic-demo)**: Full Subliminal app with camera and face detection
+- **[Embedding Demo](examples/embedding-demo)**: Standalone example showing how to embed `DynamicEye` and `SubliminalProvider` from a GitHub release (includes MediaPipe setup)
 
-To run the example locally:
+To run an example locally:
 
 ```bash
-cd examples/basic-demo
+cd examples/basic-demo  # or examples/embedding-demo
 npm install
 npm run dev
 ```

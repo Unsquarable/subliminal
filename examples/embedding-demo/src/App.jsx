@@ -1,5 +1,8 @@
 import { useState, useEffect } from 'react'
-import { DynamicEye, SubliminalProvider, useSubliminal } from 'subliminal-eye'
+import { DynamicEye, SubliminalProvider, useSubliminal, setMediaPipeBasePath } from 'subliminal-eye'
+
+// Configure MediaPipe base path (files are copied to public/mediapipe by postinstall script)
+setMediaPipeBasePath('/mediapipe')
 
 // Component that uses the context
 function EyeFromContext() {

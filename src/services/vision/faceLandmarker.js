@@ -1,17 +1,32 @@
 import { FilesetResolver, FaceLandmarker } from '@mediapipe/tasks-vision';
 
 let faceLandmarker = null;
+let mediaPipeBasePath = '/mediapipe';
+
+/**
+ * Configure the base path for MediaPipe WASM and model files.
+ * This should be called before creating the face landmarker.
+ * 
+ * @param {string} basePath - Base path where MediaPipe files are served from.
+ *                            Default: '/mediapipe'
+ *                            For npm packages, you might use: '/node_modules/subliminal-eye/dist/mediapipe'
+ *                            Or copy files to your public folder and use: '/mediapipe'
+ */
+export const setMediaPipeBasePath = (basePath) => {
+    mediaPipeBasePath = basePath;
+};
 
 export const createFaceLandmarker = async () => {
     if (faceLandmarker) return faceLandmarker;
 
-    const filesetResolver = await FilesetResolver.forVisionTasks(
-        '/mediapipe/wasm'
-    );
+    const wasmPath = `${mediaPipeBasePath}/wasm`;
+    const modelPath = `${mediaPipeBasePath}/models/face_landmarker.task`;
+
+    const filesetResolver = await FilesetResolver.forVisionTasks(wasmPath);
 
     faceLandmarker = await FaceLandmarker.createFromOptions(filesetResolver, {
         baseOptions: {
-            modelAssetPath: `/mediapipe/models/face_landmarker.task`,
+            modelAssetPath: modelPath,
             delegate: 'GPU'
         },
         outputFaceBlendshapes: true,
