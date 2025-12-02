@@ -7,6 +7,8 @@ let cachedConfig = null;
 
 /**
  * Load animation configuration from JSON file
+ * When the package is consumed as a dependency, the config file won't be available,
+ * so we silently fall back to the default config.
  * @returns {Promise<Object>}
  */
 export async function loadAnimationConfig() {
@@ -15,16 +17,35 @@ export async function loadAnimationConfig() {
     }
 
     try {
+        // Try to load from file (only works in development/source mode)
         const response = await fetch('/src/animations/animationConfig.json');
-        if (!response.ok) {
-            throw new Error(`Failed to load config: ${response.statusText}`);
+        
+        // Check if response is actually JSON (not HTML 404 page)
+        const contentType = response.headers.get('content-type');
+        if (!response.ok || !contentType?.includes('application/json')) {
+            // Silently use default config
+            cachedConfig = getDefaultConfig();
+            return cachedConfig;
         }
-        cachedConfig = await response.json();
+        
+        const text = await response.text();
+        // Check if response is HTML (404 page) instead of JSON
+        if (text.trim().startsWith('<!')) {
+            // Silently use default config
+            cachedConfig = getDefaultConfig();
+            return cachedConfig;
+        }
+        
+        cachedConfig = JSON.parse(text);
         return cachedConfig;
     } catch (error) {
-        console.warn('[AnimationSynthesizer] Failed to load config from file, using default:', error);
-        // Return default config
-        return getDefaultConfig();
+        // Silently use default config when consumed as package
+        // Only log in development mode (when running from source)
+        if (typeof window !== 'undefined' && window.location.hostname === 'localhost') {
+            console.debug('[AnimationSynthesizer] Using default config (config file not available)');
+        }
+        cachedConfig = getDefaultConfig();
+        return cachedConfig;
     }
 }
 

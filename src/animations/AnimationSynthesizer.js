@@ -21,11 +21,13 @@ export class AnimationSynthesizer {
             this.config = getDefaultConfig();
             this.validateConfig();
             // Try to load from file asynchronously (non-blocking)
+            // This will silently fall back to default config if file is not available
             loadAnimationConfig().then(loadedConfig => {
                 this.config = loadedConfig;
                 this.validateConfig();
-            }).catch(err => {
-                console.warn('[AnimationSynthesizer] Using default config:', err);
+            }).catch(() => {
+                // Error already handled in loadAnimationConfig, just use default
+                // (This catch is just for safety)
             });
         }
     }

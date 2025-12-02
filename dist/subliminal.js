@@ -1,9 +1,9 @@
-import _e, { useState as Ee, useRef as Je, useEffect as zn, useCallback as pa, createContext as _c, useMemo as Ec, useContext as Ac } from "react";
-var ti = { exports: {} }, Rn = {};
-var Vs;
+import _e, { useState as Ee, useRef as Je, useEffect as Rn, useCallback as ga, createContext as _c, useMemo as Ec, useContext as Ac } from "react";
+var ni = { exports: {} }, On = {};
+var Xs;
 function Mc() {
-  if (Vs) return Rn;
-  Vs = 1;
+  if (Xs) return On;
+  Xs = 1;
   var e = Symbol.for("react.transitional.element"), t = Symbol.for("react.fragment");
   function n(i, r, s) {
     var o = null;
@@ -20,12 +20,12 @@ function Mc() {
       props: s
     };
   }
-  return Rn.Fragment = t, Rn.jsx = n, Rn.jsxs = n, Rn;
+  return On.Fragment = t, On.jsx = n, On.jsxs = n, On;
 }
-var On = {};
-var Xs;
+var Dn = {};
+var qs;
 function Tc() {
-  return Xs || (Xs = 1, process.env.NODE_ENV !== "production" && (function() {
+  return qs || (qs = 1, process.env.NODE_ENV !== "production" && (function() {
     function e(f) {
       if (f == null) return null;
       if (typeof f == "function")
@@ -116,7 +116,7 @@ function Tc() {
     }
     function a(f, P) {
       function U() {
-        _t || (_t = !0, console.error(
+        Et || (Et = !0, console.error(
           "%s: `key` is not a prop. Trying to access it will result in `undefined` being returned. If you need to access the same value within the child component, you should pass it as a different prop. (https://react.dev/link/special-props)",
           P
         ));
@@ -183,7 +183,7 @@ function Tc() {
         var J = Object.keys(P).filter(function(Pe) {
           return Pe !== "key";
         });
-        X = 0 < J.length ? "{key: someKey, " + J.join(": ..., ") + ": ...}" : "{key: someKey}", dt[M + X] || (J = 0 < J.length ? "{" + J.join(": ..., ") + ": ...}" : "{}", console.error(
+        X = 0 < J.length ? "{key: someKey, " + J.join(": ..., ") + ": ...}" : "{key: someKey}", ft[M + X] || (J = 0 < J.length ? "{" + J.join(": ..., ") + ": ...}" : "{}", console.error(
           `A props object containing a "key" prop is being spread into JSX:
   let props = %s;
   <%s {...props} />
@@ -194,7 +194,7 @@ React keys must be passed directly to JSX without using spread:
           M,
           J,
           M
-        ), dt[M + X] = !0);
+        ), ft[M + X] = !0);
       }
       if (M = null, U !== void 0 && (n(U), M = "" + U), o(P) && (n(P.key), M = "" + P.key), "key" in P) {
         U = {};
@@ -227,49 +227,49 @@ React keys must be passed directly to JSX without using spread:
         return f();
       }
     };
-    var _t, it = {}, Zt = g.react_stack_bottom_frame.bind(
+    var Et, it = {}, Qt = g.react_stack_bottom_frame.bind(
       g,
       s
-    )(), Bt = Ce(i(s)), dt = {};
-    On.Fragment = y, On.jsx = function(f, P, U) {
+    )(), jt = Ce(i(s)), ft = {};
+    Dn.Fragment = y, Dn.jsx = function(f, P, U) {
       var X = 1e4 > se.recentlyCreatedOwnerStacks++;
       return u(
         f,
         P,
         U,
         !1,
-        X ? Error("react-stack-top-frame") : Zt,
-        X ? Ce(i(f)) : Bt
+        X ? Error("react-stack-top-frame") : Qt,
+        X ? Ce(i(f)) : jt
       );
-    }, On.jsxs = function(f, P, U) {
+    }, Dn.jsxs = function(f, P, U) {
       var X = 1e4 > se.recentlyCreatedOwnerStacks++;
       return u(
         f,
         P,
         U,
         !0,
-        X ? Error("react-stack-top-frame") : Zt,
-        X ? Ce(i(f)) : Bt
+        X ? Error("react-stack-top-frame") : Qt,
+        X ? Ce(i(f)) : jt
       );
     };
-  })()), On;
+  })()), Dn;
 }
-var qs;
+var $s;
 function Cc() {
-  return qs || (qs = 1, process.env.NODE_ENV === "production" ? ti.exports = Mc() : ti.exports = Tc()), ti.exports;
+  return $s || ($s = 1, process.env.NODE_ENV === "production" ? ni.exports = Mc() : ni.exports = Tc()), ni.exports;
 }
-var d = Cc(), cn = typeof self < "u" ? self : {};
-function Ut() {
+var d = Cc(), un = typeof self < "u" ? self : {};
+function Ht() {
   throw Error("Invalid UTF8");
 }
-function $s(e, t) {
+function Ks(e, t) {
   return t = String.fromCharCode.apply(null, t), e == null ? t : e + t;
 }
-let ni, nr;
+let ii, ir;
 const Pc = typeof TextDecoder < "u";
 let Lc;
 const zc = typeof TextEncoder < "u";
-function ga(e) {
+function ma(e) {
   if (zc) e = (Lc ||= new TextEncoder()).encode(e);
   else {
     let n = 0;
@@ -300,38 +300,38 @@ function ga(e) {
   }
   return e;
 }
-var Gr, mi;
+var Ur, yi;
 e: {
-  for (var Ks = ["CLOSURE_FLAGS"], ir = cn, rr = 0; rr < Ks.length; rr++) if ((ir = ir[Ks[rr]]) == null) {
-    mi = null;
+  for (var Js = ["CLOSURE_FLAGS"], rr = un, sr = 0; sr < Js.length; sr++) if ((rr = rr[Js[sr]]) == null) {
+    yi = null;
     break e;
   }
-  mi = ir;
+  yi = rr;
 }
-var Yn, Js = mi && mi[610401301];
-Gr = Js != null && Js;
-const Zs = cn.navigator;
-function yr(e) {
-  return !!Gr && !!Yn && Yn.brands.some((({ brand: t }) => t && t.indexOf(e) != -1));
+var Wn, Zs = yi && yi[610401301];
+Ur = Zs != null && Zs;
+const Qs = un.navigator;
+function br(e) {
+  return !!Ur && !!Wn && Wn.brands.some((({ brand: t }) => t && t.indexOf(e) != -1));
 }
 function We(e) {
   var t;
-  return (t = cn.navigator) && (t = t.userAgent) || (t = ""), t.indexOf(e) != -1;
+  return (t = un.navigator) && (t = t.userAgent) || (t = ""), t.indexOf(e) != -1;
 }
-function Mt() {
-  return !!Gr && !!Yn && Yn.brands.length > 0;
+function Tt() {
+  return !!Ur && !!Wn && Wn.brands.length > 0;
 }
-function sr() {
-  return Mt() ? yr("Chromium") : (We("Chrome") || We("CriOS")) && !(!Mt() && We("Edge")) || We("Silk");
+function or() {
+  return Tt() ? br("Chromium") : (We("Chrome") || We("CriOS")) && !(!Tt() && We("Edge")) || We("Silk");
 }
-function Ei(e) {
-  return Ei[" "](e), e;
+function Ai(e) {
+  return Ai[" "](e), e;
 }
-Yn = Zs && Zs.userAgentData || null, Ei[" "] = function() {
+Wn = Qs && Qs.userAgentData || null, Ai[" "] = function() {
 };
-var Rc = !Mt() && (We("Trident") || We("MSIE"));
-!We("Android") || sr(), sr(), We("Safari") && (sr() || !Mt() && We("Coast") || !Mt() && We("Opera") || !Mt() && We("Edge") || (Mt() ? yr("Microsoft Edge") : We("Edg/")) || Mt() && yr("Opera"));
-var ma = {}, In = null;
+var Rc = !Tt() && (We("Trident") || We("MSIE"));
+!We("Android") || or(), or(), We("Safari") && (or() || !Tt() && We("Coast") || !Tt() && We("Opera") || !Tt() && We("Edge") || (Tt() ? br("Microsoft Edge") : We("Edg/")) || Tt() && br("Opera"));
+var ya = {}, Nn = null;
 function Oc(e) {
   const t = e.length;
   let n = 3 * t / 4;
@@ -341,13 +341,13 @@ function Oc(e) {
   return (function(s, o) {
     function a(c) {
       for (; l < s.length; ) {
-        const u = s.charAt(l++), h = In[u];
+        const u = s.charAt(l++), h = Nn[u];
         if (h != null) return h;
         if (!/^[\s\xa0]*$/.test(u)) throw Error("Unknown base64 encoding at char: " + u);
       }
       return c;
     }
-    ya();
+    ba();
     let l = 0;
     for (; ; ) {
       const c = a(-1), u = a(0), h = a(64), p = a(64);
@@ -358,25 +358,25 @@ function Oc(e) {
     i[r++] = s;
   })), r !== n ? i.subarray(0, r) : i;
 }
-function ya() {
-  if (!In) {
-    In = {};
+function ba() {
+  if (!Nn) {
+    Nn = {};
     var e = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789".split(""), t = ["+/=", "+/", "-_=", "-_.", "-_"];
     for (let n = 0; n < 5; n++) {
       const i = e.concat(t[n].split(""));
-      ma[n] = i;
+      ya[n] = i;
       for (let r = 0; r < i.length; r++) {
         const s = i[r];
-        In[s] === void 0 && (In[s] = r);
+        Nn[s] === void 0 && (Nn[s] = r);
       }
     }
   }
 }
-var ba = typeof Uint8Array < "u", va = !Rc && typeof btoa == "function";
-function Qs(e) {
-  if (!va) {
+var va = typeof Uint8Array < "u", wa = !Rc && typeof btoa == "function";
+function eo(e) {
+  if (!wa) {
     var t;
-    t === void 0 && (t = 0), ya(), t = ma[t];
+    t === void 0 && (t = 0), ba(), t = ya[t];
     var n = Array(Math.floor(e.length / 3)), i = t[64] || "";
     let l = 0, c = 0;
     for (; l < e.length - 2; l += 3) {
@@ -394,92 +394,92 @@ function Qs(e) {
   for (t = "", n = 0, i = e.length - 10240; n < i; ) t += String.fromCharCode.apply(null, e.subarray(n, n += 10240));
   return t += String.fromCharCode.apply(null, n ? e.subarray(n) : e), btoa(t);
 }
-const eo = /[-_.]/g, Dc = { "-": "+", _: "/", ".": "=" };
+const to = /[-_.]/g, Dc = { "-": "+", _: "/", ".": "=" };
 function Fc(e) {
   return Dc[e] || "";
 }
-function wa(e) {
-  if (!va) return Oc(e);
-  eo.test(e) && (e = e.replace(eo, Fc)), e = atob(e);
+function xa(e) {
+  if (!wa) return Oc(e);
+  to.test(e) && (e = e.replace(to, Fc)), e = atob(e);
   const t = new Uint8Array(e.length);
   for (let n = 0; n < e.length; n++) t[n] = e.charCodeAt(n);
   return t;
 }
-function Xt(e) {
-  return ba && e != null && e instanceof Uint8Array;
+function qt(e) {
+  return va && e != null && e instanceof Uint8Array;
 }
-var un = {};
-function qt() {
-  return Ic ||= new bt(null, un);
+var hn = {};
+function $t() {
+  return Ic ||= new vt(null, hn);
 }
-function Ur(e) {
-  xa(un);
+function Hr(e) {
+  ka(hn);
   var t = e.g;
-  return (t = t == null || Xt(t) ? t : typeof t == "string" ? wa(t) : null) == null ? t : e.g = t;
+  return (t = t == null || qt(t) ? t : typeof t == "string" ? xa(t) : null) == null ? t : e.g = t;
 }
-var bt = class {
+var vt = class {
   h() {
-    return new Uint8Array(Ur(this) || 0);
+    return new Uint8Array(Hr(this) || 0);
   }
   constructor(e, t) {
-    if (xa(t), this.g = e, e != null && e.length === 0) throw Error("ByteString should be constructed with non-empty values");
+    if (ka(t), this.g = e, e != null && e.length === 0) throw Error("ByteString should be constructed with non-empty values");
   }
 };
 let Ic, Nc;
-function xa(e) {
-  if (e !== un) throw Error("illegal external caller");
+function ka(e) {
+  if (e !== hn) throw Error("illegal external caller");
 }
-function ka(e, t) {
+function Sa(e, t) {
   e.__closure__error__context__984382 || (e.__closure__error__context__984382 = {}), e.__closure__error__context__984382.severity = t;
 }
-function br(e) {
-  return ka(e = Error(e), "warning"), e;
+function vr(e) {
+  return Sa(e = Error(e), "warning"), e;
 }
-function Hr(e) {
+function Yr(e) {
   if (e != null) {
     var t = Nc ??= {}, n = t[e] || 0;
-    n >= 5 || (t[e] = n + 1, ka(e = Error(), "incident"), (function(i) {
-      cn.setTimeout((() => {
+    n >= 5 || (t[e] = n + 1, Sa(e = Error(), "incident"), (function(i) {
+      un.setTimeout((() => {
         throw i;
       }), 0);
     })(e));
   }
 }
-var Ai = typeof Symbol == "function" && typeof Symbol() == "symbol";
-function wn(e, t, n = !1) {
+var Mi = typeof Symbol == "function" && typeof Symbol() == "symbol";
+function xn(e, t, n = !1) {
   return typeof Symbol == "function" && typeof Symbol() == "symbol" ? n && Symbol.for && e ? Symbol.for(e) : e != null ? Symbol(e) : Symbol() : t;
 }
-var Bc = wn("jas", void 0, !0), to = wn(void 0, "0di"), Dn = wn(void 0, "1oa"), hn = wn(void 0, Symbol()), jc = wn(void 0, "0actk"), Sa = wn(void 0, "8utk");
-const _ = Ai ? Bc : "Ea", _a = { Ea: { value: 0, configurable: !0, writable: !0, enumerable: !1 } }, Ea = Object.defineProperties;
-function Mi(e, t) {
-  Ai || _ in e || Ea(e, _a), e[_] |= t;
+var Bc = xn("jas", void 0, !0), no = xn(void 0, "0di"), Fn = xn(void 0, "1oa"), dn = xn(void 0, Symbol()), jc = xn(void 0, "0actk"), _a = xn(void 0, "8utk");
+const _ = Mi ? Bc : "Ea", Ea = { Ea: { value: 0, configurable: !0, writable: !0, enumerable: !1 } }, Aa = Object.defineProperties;
+function Ti(e, t) {
+  Mi || _ in e || Aa(e, Ea), e[_] |= t;
 }
 function ce(e, t) {
-  Ai || _ in e || Ea(e, _a), e[_] = t;
+  Mi || _ in e || Aa(e, Ea), e[_] = t;
 }
-function xn(e) {
-  return Mi(e, 34), e;
+function kn(e) {
+  return Ti(e, 34), e;
 }
 function Gc(e, t) {
   ce(t, -15615 & (0 | e));
 }
-function vr(e, t) {
+function wr(e, t) {
   ce(t, -15581 & (34 | e));
 }
-function Ti() {
+function Ci() {
   return typeof BigInt == "function";
 }
 function Ae(e) {
   return Array.prototype.slice.call(e);
 }
-var Yr, Jn = {};
-function Ci(e) {
+var Wr, Zn = {};
+function Pi(e) {
   return e !== null && typeof e == "object" && !Array.isArray(e) && e.constructor === Object;
 }
-function Wr(e, t) {
+function Vr(e, t) {
   if (e != null) {
-    if (typeof e == "string") e = e ? new bt(e, un) : qt();
-    else if (e.constructor !== bt) if (Xt(e)) e = e.length ? new bt(new Uint8Array(e), un) : qt();
+    if (typeof e == "string") e = e ? new vt(e, hn) : $t();
+    else if (e.constructor !== vt) if (qt(e)) e = e.length ? new vt(new Uint8Array(e), hn) : $t();
     else {
       if (!t) throw Error();
       e = void 0;
@@ -487,12 +487,12 @@ function Wr(e, t) {
   }
   return e;
 }
-const no = [];
-function Dt(e) {
+const io = [];
+function Ft(e) {
   if (2 & e) throw Error();
 }
-ce(no, 55), Yr = Object.freeze(no);
-class io {
+ce(io, 55), Wr = Object.freeze(io);
+class ro {
   constructor(t, n, i) {
     this.g = t, this.h = n, this.l = i;
   }
@@ -504,24 +504,24 @@ class io {
     return this;
   }
 }
-function Vr(e) {
-  return hn ? e[hn] : void 0;
+function Xr(e) {
+  return dn ? e[dn] : void 0;
 }
 var Uc = Object.freeze({});
-function Pi(e) {
+function Li(e) {
   return e.Na = !0, e;
 }
-var Hc = Pi(((e) => typeof e == "number")), ro = Pi(((e) => typeof e == "string")), Yc = Pi(((e) => typeof e == "boolean")), Li = typeof cn.BigInt == "function" && typeof cn.BigInt(0) == "bigint";
-function Ct(e) {
+var Hc = Li(((e) => typeof e == "number")), so = Li(((e) => typeof e == "string")), Yc = Li(((e) => typeof e == "boolean")), zi = typeof un.BigInt == "function" && typeof un.BigInt(0) == "bigint";
+function Pt(e) {
   var t = e;
-  if (ro(t)) {
+  if (so(t)) {
     if (!/^\s*(?:-?[1-9]\d*|0)?\s*$/.test(t)) throw Error(String(t));
   } else if (Hc(t) && !Number.isSafeInteger(t)) throw Error(String(t));
-  return Li ? BigInt(e) : e = Yc(e) ? e ? "1" : "0" : ro(e) ? e.trim() || "0" : String(e);
+  return zi ? BigInt(e) : e = Yc(e) ? e ? "1" : "0" : so(e) ? e.trim() || "0" : String(e);
 }
-var wr = Pi(((e) => Li ? e >= Vc && e <= qc : e[0] === "-" ? so(e, Wc) : so(e, Xc)));
-const Wc = Number.MIN_SAFE_INTEGER.toString(), Vc = Li ? BigInt(Number.MIN_SAFE_INTEGER) : void 0, Xc = Number.MAX_SAFE_INTEGER.toString(), qc = Li ? BigInt(Number.MAX_SAFE_INTEGER) : void 0;
-function so(e, t) {
+var xr = Li(((e) => zi ? e >= Vc && e <= qc : e[0] === "-" ? oo(e, Wc) : oo(e, Xc)));
+const Wc = Number.MIN_SAFE_INTEGER.toString(), Vc = zi ? BigInt(Number.MIN_SAFE_INTEGER) : void 0, Xc = Number.MAX_SAFE_INTEGER.toString(), qc = zi ? BigInt(Number.MAX_SAFE_INTEGER) : void 0;
+function oo(e, t) {
   if (e.length > t.length) return !1;
   if (e.length < t.length || e === t) return !0;
   for (let n = 0; n < e.length; n++) {
@@ -531,51 +531,51 @@ function so(e, t) {
   }
 }
 const $c = typeof Uint8Array.prototype.slice == "function";
-let Aa, H = 0, ne = 0;
-function oo(e) {
+let Ma, H = 0, ne = 0;
+function ao(e) {
   const t = e >>> 0;
   H = t, ne = (e - t) / 4294967296 >>> 0;
 }
-function $t(e) {
+function Kt(e) {
   if (e < 0) {
-    oo(-e);
-    const [t, n] = Kr(H, ne);
+    ao(-e);
+    const [t, n] = Jr(H, ne);
     H = t >>> 0, ne = n >>> 0;
-  } else oo(e);
+  } else ao(e);
 }
-function Xr(e) {
-  const t = Aa ||= new DataView(new ArrayBuffer(8));
+function qr(e) {
+  const t = Ma ||= new DataView(new ArrayBuffer(8));
   t.setFloat32(0, +e, !0), ne = 0, H = t.getUint32(0, !0);
 }
-function qr(e, t) {
-  const n = 4294967296 * t + (e >>> 0);
-  return Number.isSafeInteger(n) ? n : Wn(e, t);
-}
 function $r(e, t) {
-  const n = 2147483648 & t;
-  return n && (t = ~t >>> 0, (e = 1 + ~e >>> 0) == 0 && (t = t + 1 >>> 0)), typeof (e = qr(e, t)) == "number" ? n ? -e : e : n ? "-" + e : e;
+  const n = 4294967296 * t + (e >>> 0);
+  return Number.isSafeInteger(n) ? n : Vn(e, t);
 }
-function Wn(e, t) {
+function Kr(e, t) {
+  const n = 2147483648 & t;
+  return n && (t = ~t >>> 0, (e = 1 + ~e >>> 0) == 0 && (t = t + 1 >>> 0)), typeof (e = $r(e, t)) == "number" ? n ? -e : e : n ? "-" + e : e;
+}
+function Vn(e, t) {
   if (e >>>= 0, (t >>>= 0) <= 2097151) var n = "" + (4294967296 * t + e);
-  else Ti() ? n = "" + (BigInt(t) << BigInt(32) | BigInt(e)) : (e = (16777215 & e) + 6777216 * (n = 16777215 & (e >>> 24 | t << 8)) + 6710656 * (t = t >> 16 & 65535), n += 8147497 * t, t *= 2, e >= 1e7 && (n += e / 1e7 >>> 0, e %= 1e7), n >= 1e7 && (t += n / 1e7 >>> 0, n %= 1e7), n = t + ao(n) + ao(e));
+  else Ci() ? n = "" + (BigInt(t) << BigInt(32) | BigInt(e)) : (e = (16777215 & e) + 6777216 * (n = 16777215 & (e >>> 24 | t << 8)) + 6710656 * (t = t >> 16 & 65535), n += 8147497 * t, t *= 2, e >= 1e7 && (n += e / 1e7 >>> 0, e %= 1e7), n >= 1e7 && (t += n / 1e7 >>> 0, n %= 1e7), n = t + lo(n) + lo(e));
   return n;
 }
-function ao(e) {
+function lo(e) {
   return e = String(e), "0000000".slice(e.length) + e;
 }
-function Ma() {
+function Ta() {
   var e = H, t = ne;
-  if (2147483648 & t) if (Ti()) e = "" + (BigInt(0 | t) << BigInt(32) | BigInt(e >>> 0));
+  if (2147483648 & t) if (Ci()) e = "" + (BigInt(0 | t) << BigInt(32) | BigInt(e >>> 0));
   else {
-    const [n, i] = Kr(e, t);
-    e = "-" + Wn(n, i);
+    const [n, i] = Jr(e, t);
+    e = "-" + Vn(n, i);
   }
-  else e = Wn(e, t);
+  else e = Vn(e, t);
   return e;
 }
-function zi(e) {
-  if (e.length < 16) $t(Number(e));
-  else if (Ti()) e = BigInt(e), H = Number(e & BigInt(4294967295)) >>> 0, ne = Number(e >> BigInt(32) & BigInt(4294967295));
+function Ri(e) {
+  if (e.length < 16) Kt(Number(e));
+  else if (Ci()) e = BigInt(e), H = Number(e & BigInt(4294967295)) >>> 0, ne = Number(e >> BigInt(32) & BigInt(4294967295));
   else {
     const t = +(e[0] === "-");
     ne = H = 0;
@@ -585,132 +585,132 @@ function zi(e) {
       ne *= 1e6, H = 1e6 * H + s, H >= 4294967296 && (ne += Math.trunc(H / 4294967296), ne >>>= 0, H >>>= 0);
     }
     if (t) {
-      const [i, r] = Kr(H, ne);
+      const [i, r] = Jr(H, ne);
       H = i, ne = r;
     }
   }
 }
-function Kr(e, t) {
+function Jr(e, t) {
   return t = ~t, e ? e = 1 + ~e : t += 1, [e, t];
 }
-const Vn = typeof BigInt == "function" ? BigInt.asIntN : void 0, Kc = typeof BigInt == "function" ? BigInt.asUintN : void 0, Pt = Number.isSafeInteger, Ri = Number.isFinite, dn = Math.trunc, Jc = Ct(0);
-function Ft(e) {
+const Xn = typeof BigInt == "function" ? BigInt.asIntN : void 0, Kc = typeof BigInt == "function" ? BigInt.asUintN : void 0, Lt = Number.isSafeInteger, Oi = Number.isFinite, fn = Math.trunc, Jc = Pt(0);
+function It(e) {
   return e == null || typeof e == "number" ? e : e === "NaN" || e === "Infinity" || e === "-Infinity" ? Number(e) : void 0;
 }
-function Ta(e) {
+function Ca(e) {
   return e == null || typeof e == "boolean" ? e : typeof e == "number" ? !!e : void 0;
 }
 const Zc = /^-?([1-9][0-9]*|0)(\.[0-9]+)?$/;
-function Xn(e) {
+function qn(e) {
   switch (typeof e) {
     case "bigint":
       return !0;
     case "number":
-      return Ri(e);
+      return Oi(e);
     case "string":
       return Zc.test(e);
     default:
       return !1;
   }
 }
-function kn(e) {
+function Sn(e) {
   if (e == null) return e;
   if (typeof e == "string" && e) e = +e;
   else if (typeof e != "number") return;
-  return Ri(e) ? 0 | e : void 0;
+  return Oi(e) ? 0 | e : void 0;
 }
-function Ca(e) {
+function Pa(e) {
   if (e == null) return e;
   if (typeof e == "string" && e) e = +e;
   else if (typeof e != "number") return;
-  return Ri(e) ? e >>> 0 : void 0;
+  return Oi(e) ? e >>> 0 : void 0;
 }
-function lo(e) {
+function co(e) {
   if (e[0] === "-") return !1;
   const t = e.length;
   return t < 20 || t === 20 && Number(e.substring(0, 6)) < 184467;
 }
-function Pa(e) {
+function La(e) {
   const t = e.length;
   return e[0] === "-" ? t < 20 || t === 20 && Number(e.substring(0, 7)) > -922337 : t < 19 || t === 19 && Number(e.substring(0, 6)) < 922337;
 }
-function La(e) {
-  return Pa(e) ? e : (zi(e), Ma());
-}
-function Jr(e) {
-  return e = dn(e), Pt(e) || ($t(e), e = $r(H, ne)), e;
-}
 function za(e) {
-  var t = dn(Number(e));
-  return Pt(t) ? String(t) : ((t = e.indexOf(".")) !== -1 && (e = e.substring(0, t)), La(e));
+  return La(e) ? e : (Ri(e), Ta());
 }
-function co(e) {
-  var t = dn(Number(e));
-  return Pt(t) ? Ct(t) : ((t = e.indexOf(".")) !== -1 && (e = e.substring(0, t)), Ti() ? Ct(Vn(64, BigInt(e))) : Ct(La(e)));
+function Zr(e) {
+  return e = fn(e), Lt(e) || (Kt(e), e = Kr(H, ne)), e;
+}
+function Ra(e) {
+  var t = fn(Number(e));
+  return Lt(t) ? String(t) : ((t = e.indexOf(".")) !== -1 && (e = e.substring(0, t)), za(e));
 }
 function uo(e) {
-  if (Pt(e)) e = Ct(Jr(e));
+  var t = fn(Number(e));
+  return Lt(t) ? Pt(t) : ((t = e.indexOf(".")) !== -1 && (e = e.substring(0, t)), Ci() ? Pt(Xn(64, BigInt(e))) : Pt(za(e)));
+}
+function ho(e) {
+  if (Lt(e)) e = Pt(Zr(e));
   else {
-    if (e = dn(e), Pt(e)) e = String(e);
+    if (e = fn(e), Lt(e)) e = String(e);
     else {
       const t = String(e);
-      Pa(t) ? e = t : ($t(e), e = Ma());
+      La(t) ? e = t : (Kt(e), e = Ta());
     }
-    e = Ct(e);
+    e = Pt(e);
   }
   return e;
 }
-function xr(e) {
-  return e == null ? e : typeof e == "bigint" ? (wr(e) ? e = Number(e) : (e = Vn(64, e), e = wr(e) ? Number(e) : String(e)), e) : Xn(e) ? typeof e == "number" ? Jr(e) : za(e) : void 0;
+function kr(e) {
+  return e == null ? e : typeof e == "bigint" ? (xr(e) ? e = Number(e) : (e = Xn(64, e), e = xr(e) ? Number(e) : String(e)), e) : qn(e) ? typeof e == "number" ? Zr(e) : Ra(e) : void 0;
 }
 function Qc(e) {
   if (e == null) return e;
   var t = typeof e;
   if (t === "bigint") return String(Kc(64, e));
-  if (Xn(e)) {
-    if (t === "string") return t = dn(Number(e)), Pt(t) && t >= 0 ? e = String(t) : ((t = e.indexOf(".")) !== -1 && (e = e.substring(0, t)), lo(e) || (zi(e), e = Wn(H, ne))), e;
-    if (t === "number") return (e = dn(e)) >= 0 && Pt(e) ? e : (function(n) {
+  if (qn(e)) {
+    if (t === "string") return t = fn(Number(e)), Lt(t) && t >= 0 ? e = String(t) : ((t = e.indexOf(".")) !== -1 && (e = e.substring(0, t)), co(e) || (Ri(e), e = Vn(H, ne))), e;
+    if (t === "number") return (e = fn(e)) >= 0 && Lt(e) ? e : (function(n) {
       if (n < 0) {
-        $t(n);
-        var i = Wn(H, ne);
-        return n = Number(i), Pt(n) ? n : i;
+        Kt(n);
+        var i = Vn(H, ne);
+        return n = Number(i), Lt(n) ? n : i;
       }
-      return lo(i = String(n)) ? i : ($t(n), qr(H, ne));
+      return co(i = String(n)) ? i : (Kt(n), $r(H, ne));
     })(e);
   }
 }
-function Ra(e) {
+function Oa(e) {
   if (typeof e != "string") throw Error();
   return e;
 }
-function Sn(e) {
+function _n(e) {
   if (e != null && typeof e != "string") throw Error();
   return e;
 }
-function fn(e) {
+function pn(e) {
   return e == null || typeof e == "string" ? e : void 0;
 }
-function Zr(e, t, n, i) {
-  if (e != null && typeof e == "object" && e.W === Jn) return e;
-  if (!Array.isArray(e)) return n ? 2 & i ? ((e = t[to]) || (xn((e = new t()).u), e = t[to] = e), t = e) : t = new t() : t = void 0, t;
+function Qr(e, t, n, i) {
+  if (e != null && typeof e == "object" && e.W === Zn) return e;
+  if (!Array.isArray(e)) return n ? 2 & i ? ((e = t[no]) || (kn((e = new t()).u), e = t[no] = e), t = e) : t = new t() : t = void 0, t;
   let r = n = 0 | e[_];
   return r === 0 && (r |= 32 & i), r |= 2 & i, r !== n && ce(e, r), new t(e);
 }
 function eu(e, t, n) {
   if (t) e: {
-    if (!Xn(t = e)) throw br("int64");
+    if (!qn(t = e)) throw vr("int64");
     switch (typeof t) {
       case "string":
-        t = co(t);
+        t = uo(t);
         break e;
       case "bigint":
-        t = Ct(Vn(64, t));
+        t = Pt(Xn(64, t));
         break e;
       default:
-        t = uo(t);
+        t = ho(t);
     }
   }
-  else e = typeof (t = e), t = t == null ? t : e === "bigint" ? Ct(Vn(64, t)) : Xn(t) ? e === "string" ? co(t) : uo(t) : void 0;
+  else e = typeof (t = e), t = t == null ? t : e === "bigint" ? Pt(Xn(64, t)) : qn(t) ? e === "string" ? uo(t) : ho(t) : void 0;
   return (e = t) == null ? n ? Jc : void 0 : e;
 }
 function tu(e) {
@@ -719,7 +719,7 @@ function tu(e) {
 const nu = {};
 let iu = (function() {
   try {
-    return Ei(new class extends Map {
+    return Ai(new class extends Map {
       constructor() {
         super();
       }
@@ -728,7 +728,7 @@ let iu = (function() {
     return !0;
   }
 })();
-class or {
+class ar {
   constructor() {
     this.g = /* @__PURE__ */ new Map();
   }
@@ -763,19 +763,19 @@ class or {
     return this.entries();
   }
 }
-const ru = iu ? (Object.setPrototypeOf(or.prototype, Map.prototype), Object.defineProperties(or.prototype, { size: { value: 0, configurable: !0, enumerable: !0, writable: !0 } }), or) : class extends Map {
+const ru = iu ? (Object.setPrototypeOf(ar.prototype, Map.prototype), Object.defineProperties(ar.prototype, { size: { value: 0, configurable: !0, enumerable: !0, writable: !0 } }), ar) : class extends Map {
   constructor() {
     super();
   }
 };
-function ho(e) {
+function fo(e) {
   return e;
 }
-function ar(e) {
+function lr(e) {
   if (2 & e.M) throw Error("Cannot mutate an immutable Map");
 }
-var ct = class extends ru {
-  constructor(e, t, n = ho, i = ho) {
+var ut = class extends ru {
+  constructor(e, t, n = fo, i = fo) {
     super();
     let r = 0 | e[_];
     r |= 64, ce(e, r), this.M = r, this.I = t, this.S = n, this.X = this.I ? su : i;
@@ -795,22 +795,22 @@ var ct = class extends ru {
     return t;
   }
   clear() {
-    ar(this), super.clear();
+    lr(this), super.clear();
   }
   delete(e) {
-    return ar(this), super.delete(this.S(e, !0, !1));
+    return lr(this), super.delete(this.S(e, !0, !1));
   }
   entries() {
     if (this.I) {
       var e = super.keys();
-      e = new io(e, au, this);
+      e = new ro(e, au, this);
     } else e = super.entries();
     return e;
   }
   values() {
     if (this.I) {
       var e = super.keys();
-      e = new io(e, ct.prototype.get, this);
+      e = new ro(e, ut.prototype.get, this);
     } else e = super.values();
     return e;
   }
@@ -820,7 +820,7 @@ var ct = class extends ru {
     })) : super.forEach(e, t);
   }
   set(e, t) {
-    return ar(this), (e = this.S(e, !0, !1)) == null ? this : t == null ? (super.delete(e), this) : super.set(e, this.X(t, !0, !0, this.I, !1, this.M));
+    return lr(this), (e = this.S(e, !0, !1)) == null ? this : t == null ? (super.delete(e), this) : super.set(e, this.X(t, !0, !0, this.I, !1, this.M));
   }
   Ja(e) {
     const t = this.S(e[0], !1, !0);
@@ -842,7 +842,7 @@ var ct = class extends ru {
   }
 };
 function su(e, t, n, i, r, s) {
-  return e = Zr(e, i, n, s), r && (e = Fi(e)), e;
+  return e = Qr(e, i, n, s), r && (e = Ii(e)), e;
 }
 function ou(e) {
   return e;
@@ -850,68 +850,68 @@ function ou(e) {
 function au(e) {
   return [e, this.get(e)];
 }
-let lu, Oa, Da, cu;
-function fo() {
-  return lu ||= new ct(xn([]), void 0, void 0, void 0, nu);
+let lu, Da, Fa, cu;
+function po() {
+  return lu ||= new ut(kn([]), void 0, void 0, void 0, nu);
 }
-function kr(e, t, n, i, r) {
+function Sr(e, t, n, i, r) {
   if (e != null) {
     if (Array.isArray(e)) {
       const s = 0 | e[_];
-      return e.length === 0 && 1 & s ? void 0 : r && 2 & s ? e : Oi(e, t, n, i !== void 0, r);
+      return e.length === 0 && 1 & s ? void 0 : r && 2 & s ? e : Di(e, t, n, i !== void 0, r);
     }
     return t(e, i);
   }
 }
-function Oi(e, t, n, i, r) {
+function Di(e, t, n, i, r) {
   const s = i || n ? 0 | e[_] : 0, o = i ? !!(32 & s) : void 0;
   let a = 0;
   const l = (i = Ae(e)).length;
   for (let b = 0; b < l; b++) {
     var c = i[b];
-    if (b === l - 1 && Ci(c)) {
+    if (b === l - 1 && Pi(c)) {
       var u = t, h = n, p = o, g = r;
       let m;
       for (let y in c) {
-        const w = kr(c[y], u, h, p, g);
+        const w = Sr(c[y], u, h, p, g);
         w != null && ((m ??= {})[y] = w);
       }
       c = m;
-    } else c = kr(i[b], t, n, o, r);
+    } else c = Sr(i[b], t, n, o, r);
     i[b] = c, c != null && (a = b + 1);
   }
-  return a < l && (i.length = a), n && ((e = Vr(e)) && (i[hn] = Ae(e)), n(s, i)), i;
+  return a < l && (i.length = a), n && ((e = Xr(e)) && (i[dn] = Ae(e)), n(s, i)), i;
 }
 function uu(e) {
-  return kr(e, Qr, void 0, void 0, !1);
+  return Sr(e, es, void 0, void 0, !1);
 }
-function Qr(e) {
+function es(e) {
   switch (typeof e) {
     case "number":
       return Number.isFinite(e) ? e : "" + e;
     case "bigint":
-      return wr(e) ? Number(e) : "" + e;
+      return xr(e) ? Number(e) : "" + e;
     case "boolean":
       return e ? 1 : 0;
     case "object":
-      if (Xt(e)) return Xt(e) && Hr(Sa), Qs(e);
-      if (e.W === Jn) return Fa(e);
-      if (e instanceof bt) {
+      if (qt(e)) return qt(e) && Yr(_a), eo(e);
+      if (e.W === Zn) return Ia(e);
+      if (e instanceof vt) {
         const t = e.g;
-        return t == null ? "" : typeof t == "string" ? t : e.g = Qs(t);
+        return t == null ? "" : typeof t == "string" ? t : e.g = eo(t);
       }
-      return e instanceof ct ? e.La() : void 0;
+      return e instanceof ut ? e.La() : void 0;
   }
   return e;
 }
-function Fa(e) {
+function Ia(e) {
   var t = e.u;
-  e = Oi(t, Qr, void 0, void 0, !1);
+  e = Di(t, es, void 0, void 0, !1);
   var n = 0 | t[_];
   if ((t = e.length) && !(512 & n)) {
     var i = e[t - 1], r = !1;
-    Ci(i) ? (t--, r = !0) : i = void 0;
-    var s = t - (n = 512 & n ? 0 : -1), o = (Oa ?? tu)(s, n, e, i);
+    Pi(i) ? (t--, r = !0) : i = void 0;
+    var s = t - (n = 512 & n ? 0 : -1), o = (Da ?? tu)(s, n, e, i);
     if (i && (e[t] = void 0), s < o && i) {
       for (var a in s = !0, i) {
         const l = +a;
@@ -928,23 +928,23 @@ function Fa(e) {
   }
   return e;
 }
-function Lt(e, t, n) {
-  return e = Ia(e, t[0], t[1], n ? 1 : 2), t !== Da && n && Mi(e, 8192), e;
+function zt(e, t, n) {
+  return e = Na(e, t[0], t[1], n ? 1 : 2), t !== Fa && n && Ti(e, 8192), e;
 }
-function Ia(e, t, n, i) {
+function Na(e, t, n, i) {
   if (e == null) {
     var r = 96;
     n ? (e = [n], r |= 512) : e = [], t && (r = -16760833 & r | (1023 & t) << 14);
   } else {
     if (!Array.isArray(e)) throw Error("narr");
-    if (8192 & (r = 0 | e[_]) || !(64 & r) || 2 & r || Hr(jc), 1024 & r) throw Error("farr");
+    if (8192 & (r = 0 | e[_]) || !(64 & r) || 2 & r || Yr(jc), 1024 & r) throw Error("farr");
     if (64 & r) return e;
     if (i === 1 || i === 2 || (r |= 64), n && (r |= 512, n !== e[0])) throw Error("mid");
     e: {
       var s = (n = e).length;
       if (s) {
         var o = s - 1;
-        if (Ci(i = n[o])) {
+        if (Pi(i = n[o])) {
           if ((o -= t = 512 & (r |= 256) ? 0 : -1) >= 1024) throw Error("pvtlmt");
           for (var a in i) (s = +a) < o && (n[s + t] = i[a], delete i[a]);
           r = -16760833 & r | (1023 & o) << 14;
@@ -959,18 +959,18 @@ function Ia(e, t, n, i) {
   }
   return ce(e, r), e;
 }
-function Sr(e, t, n = vr) {
+function _r(e, t, n = wr) {
   if (e != null) {
-    if (ba && e instanceof Uint8Array) return t ? e : new Uint8Array(e);
+    if (va && e instanceof Uint8Array) return t ? e : new Uint8Array(e);
     if (Array.isArray(e)) {
       var i = 0 | e[_];
-      return 2 & i ? e : (t &&= i === 0 || !!(32 & i) && !(64 & i || !(16 & i)), t ? (ce(e, 34 | i), 4 & i && Object.freeze(e), e) : Oi(e, Sr, 4 & i ? vr : n, !0, !0));
+      return 2 & i ? e : (t &&= i === 0 || !!(32 & i) && !(64 & i || !(16 & i)), t ? (ce(e, 34 | i), 4 & i && Object.freeze(e), e) : Di(e, _r, 4 & i ? wr : n, !0, !0));
     }
-    return e.W === Jn ? e = 2 & (i = 0 | (n = e.u)[_]) ? e : new e.constructor(Di(n, i, !0)) : e instanceof ct && !(2 & e.M) && (n = xn(e.da(Sr)), e = new ct(n, e.I, e.S, e.X)), e;
+    return e.W === Zn ? e = 2 & (i = 0 | (n = e.u)[_]) ? e : new e.constructor(Fi(n, i, !0)) : e instanceof ut && !(2 & e.M) && (n = kn(e.da(_r)), e = new ut(n, e.I, e.S, e.X)), e;
   }
 }
-function Di(e, t, n) {
-  const i = n || 2 & t ? vr : Gc, r = !!(32 & t);
+function Fi(e, t, n) {
+  const i = n || 2 & t ? wr : Gc, r = !!(32 & t);
   return e = (function(s, o, a) {
     const l = Ae(s);
     var c = l.length;
@@ -980,17 +980,17 @@ function Di(e, t, n) {
       o = l[o] = {};
       for (const h in u) o[h] = a(u[h]);
     }
-    return (s = Vr(s)) && (l[hn] = Ae(s)), l;
-  })(e, t, ((s) => Sr(s, r, i))), Mi(e, 32 | (n ? 2 : 0)), e;
+    return (s = Xr(s)) && (l[dn] = Ae(s)), l;
+  })(e, t, ((s) => _r(s, r, i))), Ti(e, 32 | (n ? 2 : 0)), e;
 }
-function Fi(e) {
+function Ii(e) {
   const t = e.u, n = 0 | t[_];
-  return 2 & n ? new e.constructor(Di(t, n, !1)) : e;
+  return 2 & n ? new e.constructor(Fi(t, n, !1)) : e;
 }
-function pn(e, t) {
-  return St(e = e.u, 0 | e[_], t);
+function gn(e, t) {
+  return _t(e = e.u, 0 | e[_], t);
 }
-function St(e, t, n) {
+function _t(e, t, n) {
   if (n === -1) return null;
   const i = n + (512 & t ? 0 : -1), r = e.length - 1;
   return i >= r && 256 & t ? e[r][n] : i <= r ? e[i] : void 0;
@@ -998,7 +998,7 @@ function St(e, t, n) {
 function Y(e, t, n) {
   const i = e.u;
   let r = 0 | i[_];
-  return Dt(r), Q(i, r, t, n), e;
+  return Ft(r), Q(i, r, t, n), e;
 }
 function Q(e, t, n, i) {
   const r = 512 & t ? 0 : -1, s = n + r;
@@ -1007,126 +1007,126 @@ function Q(e, t, n, i) {
 }
 function ci(e, t) {
   let n = 0 | (e = e.u)[_];
-  const i = St(e, n, t), r = Ft(i);
+  const i = _t(e, n, t), r = It(i);
   return r != null && r !== i && Q(e, n, t, r), r;
 }
-function Na(e) {
+function Ba(e) {
   let t = 0 | (e = e.u)[_];
-  const n = St(e, t, 1), i = Wr(n, !0);
+  const n = _t(e, t, 1), i = Vr(n, !0);
   return i != null && i !== n && Q(e, t, 1, i), i;
 }
-function Yt() {
+function Wt() {
   return Uc === void 0 ? 2 : 4;
 }
-function Wt(e, t, n, i, r) {
+function Vt(e, t, n, i, r) {
   const s = e.u, o = 2 & (e = 0 | s[_]) ? 1 : i;
   r = !!r;
-  let a = 0 | (i = es(s, e, t))[_];
+  let a = 0 | (i = ts(s, e, t))[_];
   if (!(4 & a)) {
-    4 & a && (i = Ae(i), a = vt(a, e), e = Q(s, e, t, i));
+    4 & a && (i = Ae(i), a = wt(a, e), e = Q(s, e, t, i));
     let l = 0, c = 0;
     for (; l < i.length; l++) {
       const u = n(i[l]);
       u != null && (i[c++] = u);
     }
-    c < l && (i.length = c), a = ts(a, e), n = -2049 & (20 | a), a = n &= -4097, ce(i, a), 2 & a && Object.freeze(i);
+    c < l && (i.length = c), a = ns(a, e), n = -2049 & (20 | a), a = n &= -4097, ce(i, a), 2 & a && Object.freeze(i);
   }
-  return o === 1 || o === 4 && 32 & a ? yt(a) || (r = a, a |= 2, a !== r && ce(i, a), Object.freeze(i)) : (o === 2 && yt(a) && (i = Ae(i), a = vt(a, e), a = zt(a, e, r), ce(i, a), e = Q(s, e, t, i)), yt(a) || (t = a, a = zt(a, e, r), a !== t && ce(i, a))), i;
+  return o === 1 || o === 4 && 32 & a ? bt(a) || (r = a, a |= 2, a !== r && ce(i, a), Object.freeze(i)) : (o === 2 && bt(a) && (i = Ae(i), a = wt(a, e), a = Rt(a, e, r), ce(i, a), e = Q(s, e, t, i)), bt(a) || (t = a, a = Rt(a, e, r), a !== t && ce(i, a))), i;
 }
-function es(e, t, n) {
-  return e = St(e, t, n), Array.isArray(e) ? e : Yr;
+function ts(e, t, n) {
+  return e = _t(e, t, n), Array.isArray(e) ? e : Wr;
 }
-function ts(e, t) {
-  return e === 0 && (e = vt(e, t)), 1 | e;
+function ns(e, t) {
+  return e === 0 && (e = wt(e, t)), 1 | e;
 }
-function yt(e) {
+function bt(e) {
   return !!(2 & e) && !!(4 & e) || !!(1024 & e);
 }
-function Ba(e) {
+function ja(e) {
   e = Ae(e);
   for (let t = 0; t < e.length; t++) {
     const n = e[t] = Ae(e[t]);
-    Array.isArray(n[1]) && (n[1] = xn(n[1]));
+    Array.isArray(n[1]) && (n[1] = kn(n[1]));
   }
   return e;
 }
-function _r(e, t, n, i) {
+function Er(e, t, n, i) {
   let r = 0 | (e = e.u)[_];
-  Dt(r), Q(e, r, t, (i === "0" ? Number(n) === 0 : n === i) ? void 0 : n);
+  Ft(r), Q(e, r, t, (i === "0" ? Number(n) === 0 : n === i) ? void 0 : n);
 }
-function _n(e, t, n, i) {
-  Dt(t);
-  let r = es(e, t, n);
-  const s = r !== Yr;
+function En(e, t, n, i) {
+  Ft(t);
+  let r = ts(e, t, n);
+  const s = r !== Wr;
   if (64 & t || !(8192 & t) || !s) {
     const o = s ? 0 | r[_] : 0;
     let a = o;
-    (!s || 2 & a || yt(a) || 4 & a && !(32 & a)) && (r = Ae(r), a = vt(a, t), t = Q(e, t, n, r)), a = -13 & ts(a, t), a = zt(i ? -17 & a : 16 | a, t, !0), a !== o && ce(r, a);
+    (!s || 2 & a || bt(a) || 4 & a && !(32 & a)) && (r = Ae(r), a = wt(a, t), t = Q(e, t, n, r)), a = -13 & ns(a, t), a = Rt(i ? -17 & a : 16 | a, t, !0), a !== o && ce(r, a);
   }
   return r;
 }
-function lr(e, t) {
-  var n = Ml;
-  return is(ns(e = e.u), e, 0 | e[_], n) === t ? t : -1;
+function cr(e, t) {
+  var n = Tl;
+  return rs(is(e = e.u), e, 0 | e[_], n) === t ? t : -1;
 }
-function ns(e) {
-  if (Ai) return e[Dn] ?? (e[Dn] = /* @__PURE__ */ new Map());
-  if (Dn in e) return e[Dn];
+function is(e) {
+  if (Mi) return e[Fn] ?? (e[Fn] = /* @__PURE__ */ new Map());
+  if (Fn in e) return e[Fn];
   const t = /* @__PURE__ */ new Map();
-  return Object.defineProperty(e, Dn, { value: t }), t;
+  return Object.defineProperty(e, Fn, { value: t }), t;
 }
-function ja(e, t, n, i) {
-  const r = ns(e), s = is(r, e, t, n);
+function Ga(e, t, n, i) {
+  const r = is(e), s = rs(r, e, t, n);
   return s !== i && (s && (t = Q(e, t, s)), r.set(n, i)), t;
 }
-function is(e, t, n, i) {
+function rs(e, t, n, i) {
   let r = e.get(i);
   if (r != null) return r;
   r = 0;
   for (let s = 0; s < i.length; s++) {
     const o = i[s];
-    St(t, n, o) != null && (r !== 0 && (n = Q(t, n, r)), r = o);
+    _t(t, n, o) != null && (r !== 0 && (n = Q(t, n, r)), r = o);
   }
   return e.set(i, r), r;
 }
-function rs(e, t, n) {
+function ss(e, t, n) {
   let i = 0 | e[_];
-  const r = St(e, i, n);
+  const r = _t(e, i, n);
   let s;
-  if (r != null && r.W === Jn) return (t = Fi(r)) !== r && Q(e, i, n, t), t.u;
+  if (r != null && r.W === Zn) return (t = Ii(r)) !== r && Q(e, i, n, t), t.u;
   if (Array.isArray(r)) {
     const o = 0 | r[_];
-    s = 2 & o ? Lt(Di(r, o, !1), t, !0) : 64 & o ? r : Lt(s, t, !0);
-  } else s = Lt(void 0, t, !0);
+    s = 2 & o ? zt(Fi(r, o, !1), t, !0) : 64 & o ? r : zt(s, t, !0);
+  } else s = zt(void 0, t, !0);
   return s !== r && Q(e, i, n, s), s;
 }
-function Ga(e, t, n) {
+function Ua(e, t, n) {
   let i = 0 | (e = e.u)[_];
-  const r = St(e, i, n);
-  return (t = Zr(r, t, !1, i)) !== r && t != null && Q(e, i, n, t), t;
+  const r = _t(e, i, n);
+  return (t = Qr(r, t, !1, i)) !== r && t != null && Q(e, i, n, t), t;
 }
 function F(e, t, n) {
-  if ((t = Ga(e, t, n)) == null) return t;
+  if ((t = Ua(e, t, n)) == null) return t;
   let i = 0 | (e = e.u)[_];
   if (!(2 & i)) {
-    const r = Fi(t);
+    const r = Ii(t);
     r !== t && Q(e, i, n, t = r);
   }
   return t;
 }
-function Ua(e, t, n, i, r, s, o) {
+function Ha(e, t, n, i, r, s, o) {
   e = e.u;
   var a = !!(2 & t);
   const l = a ? 1 : r;
   s = !!s, o &&= !a;
-  var c = 0 | (r = es(e, t, i))[_];
+  var c = 0 | (r = ts(e, t, i))[_];
   if (!(a = !!(4 & c))) {
     var u = r, h = t;
-    const p = !!(2 & (c = ts(c, t)));
+    const p = !!(2 & (c = ns(c, t)));
     p && (h |= 2);
     let g = !p, b = !0, m = 0, y = 0;
     for (; m < u.length; m++) {
-      const w = Zr(u[m], n, !1, h);
+      const w = Qr(u[m], n, !1, h);
       if (w instanceof n) {
         if (!p) {
           const L = !!(2 & (0 | w.u[_]));
@@ -1138,59 +1138,59 @@ function Ua(e, t, n, i, r, s, o) {
     y < m && (u.length = y), c |= 4, c = b ? 16 | c : -17 & c, ce(u, c = g ? 8 | c : -9 & c), p && Object.freeze(u);
   }
   if (o && !(8 & c || !r.length && (l === 1 || l === 4 && 32 & c))) {
-    for (yt(c) && (r = Ae(r), c = vt(c, t), t = Q(e, t, i, r)), n = r, o = c, u = 0; u < n.length; u++) (c = n[u]) !== (h = Fi(c)) && (n[u] = h);
+    for (bt(c) && (r = Ae(r), c = wt(c, t), t = Q(e, t, i, r)), n = r, o = c, u = 0; u < n.length; u++) (c = n[u]) !== (h = Ii(c)) && (n[u] = h);
     o |= 8, ce(n, o = n.length ? -17 & o : 16 | o), c = o;
   }
-  return l === 1 || l === 4 && 32 & c ? yt(c) || (t = c, (c |= !r.length || 16 & c && (!a || 32 & c) ? 2 : 1024) !== t && ce(r, c), Object.freeze(r)) : (l === 2 && yt(c) && (ce(r = Ae(r), c = zt(c = vt(c, t), t, s)), t = Q(e, t, i, r)), yt(c) || (i = c, (c = zt(c, t, s)) !== i && ce(r, c))), r;
+  return l === 1 || l === 4 && 32 & c ? bt(c) || (t = c, (c |= !r.length || 16 & c && (!a || 32 & c) ? 2 : 1024) !== t && ce(r, c), Object.freeze(r)) : (l === 2 && bt(c) && (ce(r = Ae(r), c = Rt(c = wt(c, t), t, s)), t = Q(e, t, i, r)), bt(c) || (i = c, (c = Rt(c, t, s)) !== i && ce(r, c))), r;
 }
-function xt(e, t, n) {
+function kt(e, t, n) {
   const i = 0 | e.u[_];
-  return Ua(e, i, t, n, Yt(), !1, !(2 & i));
+  return Ha(e, i, t, n, Wt(), !1, !(2 & i));
 }
 function A(e, t, n, i) {
   return i == null && (i = void 0), Y(e, n, i);
 }
-function Bn(e, t, n, i) {
+function jn(e, t, n, i) {
   i == null && (i = void 0);
   e: {
     let r = 0 | (e = e.u)[_];
-    if (Dt(r), i == null) {
-      const s = ns(e);
-      if (is(s, e, r, n) !== t) break e;
+    if (Ft(r), i == null) {
+      const s = is(e);
+      if (rs(s, e, r, n) !== t) break e;
       s.set(n, 0);
-    } else r = ja(e, r, n, t);
+    } else r = Ga(e, r, n, t);
     Q(e, r, t, i);
   }
 }
-function vt(e, t) {
+function wt(e, t) {
   return -1025 & (e = 32 | (2 & t ? 2 | e : -3 & e));
 }
-function zt(e, t, n) {
+function Rt(e, t, n) {
   return 32 & t && n || (e &= -33), e;
 }
-function Ii(e, t, n) {
-  Dt(0 | e.u[_]), Wt(e, t, fn, 2, !0).push(Ra(n));
+function Ni(e, t, n) {
+  Ft(0 | e.u[_]), Vt(e, t, pn, 2, !0).push(Oa(n));
 }
-function yi(e, t, n, i) {
+function bi(e, t, n, i) {
   const r = 0 | e.u[_];
-  Dt(r), e = Ua(e, r, n, t, 2, !0), i = i ?? new n(), e.push(i), e[_] = 2 & (0 | i.u[_]) ? -9 & e[_] : -17 & e[_];
+  Ft(r), e = Ha(e, r, n, t, 2, !0), i = i ?? new n(), e.push(i), e[_] = 2 & (0 | i.u[_]) ? -9 & e[_] : -17 & e[_];
 }
 function Ve(e, t) {
-  return kn(pn(e, t));
+  return Sn(gn(e, t));
 }
 function Xe(e, t) {
-  return fn(pn(e, t));
+  return pn(gn(e, t));
 }
 function ae(e, t) {
   return ci(e, t) ?? 0;
 }
-function qn(e, t, n) {
+function $n(e, t, n) {
   if (n != null && typeof n != "boolean") throw e = typeof n, Error(`Expected boolean but got ${e != "object" ? e : n ? Array.isArray(n) ? "array" : e : "null"}: ${n}`);
   Y(e, t, n);
 }
-function ut(e, t, n) {
+function ht(e, t, n) {
   if (n != null) {
-    if (typeof n != "number" || !Ri(n)) throw br("int32");
+    if (typeof n != "number" || !Oi(n)) throw vr("int32");
     n |= 0;
   }
   Y(e, t, n);
@@ -1199,40 +1199,40 @@ function k(e, t, n) {
   if (n != null && typeof n != "number") throw Error(`Value of float/double field must be a number, found ${typeof n}: ${n}`);
   Y(e, t, n);
 }
-function bi(e, t, n) {
+function vi(e, t, n) {
   {
     const o = e.u;
     let a = 0 | o[_];
-    if (Dt(a), n == null) Q(o, a, t);
+    if (Ft(a), n == null) Q(o, a, t);
     else {
-      var i = e = 0 | n[_], r = yt(e), s = r || Object.isFrozen(n);
-      for (r || (e = 0), s || (n = Ae(n), i = 0, e = zt(e = vt(e, a), a, !0), s = !1), e |= 21, r = 0; r < n.length; r++) {
-        const l = n[r], c = Ra(l);
-        Object.is(l, c) || (s && (n = Ae(n), i = 0, e = zt(e = vt(e, a), a, !0), s = !1), n[r] = c);
+      var i = e = 0 | n[_], r = bt(e), s = r || Object.isFrozen(n);
+      for (r || (e = 0), s || (n = Ae(n), i = 0, e = Rt(e = wt(e, a), a, !0), s = !1), e |= 21, r = 0; r < n.length; r++) {
+        const l = n[r], c = Oa(l);
+        Object.is(l, c) || (s && (n = Ae(n), i = 0, e = Rt(e = wt(e, a), a, !0), s = !1), n[r] = c);
       }
-      e !== i && (s && (n = Ae(n), e = zt(e = vt(e, a), a, !0)), ce(n, e)), Q(o, a, t, n);
+      e !== i && (s && (n = Ae(n), e = Rt(e = wt(e, a), a, !0)), ce(n, e)), Q(o, a, t, n);
     }
   }
 }
-function Ha(e, t) {
+function Ya(e, t) {
   return Error(`Invalid wire type: ${e} (at position ${t})`);
 }
-function ss() {
+function os() {
   return Error("Failed to read varint, encoding is invalid.");
 }
-function Ya(e, t) {
+function Wa(e, t) {
   return Error(`Tried to read past the end of the data ${t} > ${e}`);
 }
-function os(e) {
-  if (typeof e == "string") return { buffer: wa(e), O: !1 };
+function as(e) {
+  if (typeof e == "string") return { buffer: xa(e), O: !1 };
   if (Array.isArray(e)) return { buffer: new Uint8Array(e), O: !1 };
   if (e.constructor === Uint8Array) return { buffer: e, O: !1 };
   if (e.constructor === ArrayBuffer) return { buffer: new Uint8Array(e), O: !1 };
-  if (e.constructor === bt) return { buffer: Ur(e) || new Uint8Array(0), O: !0 };
+  if (e.constructor === vt) return { buffer: Hr(e) || new Uint8Array(0), O: !0 };
   if (e instanceof Uint8Array) return { buffer: new Uint8Array(e.buffer, e.byteOffset, e.byteLength), O: !1 };
   throw Error("Type not convertible to a Uint8Array, expected a Uint8Array, an ArrayBuffer, a base64 encoded string, a ByteString or an Array of numbers");
 }
-function as(e, t) {
+function ls(e, t) {
   let n, i = 0, r = 0, s = 0;
   const o = e.h;
   let a = e.g;
@@ -1240,90 +1240,90 @@ function as(e, t) {
     n = o[a++], i |= (127 & n) << s, s += 7;
   while (s < 32 && 128 & n);
   for (s > 32 && (r |= (127 & n) >> 4), s = 3; s < 32 && 128 & n; s += 7) n = o[a++], r |= (127 & n) << s;
-  if (Vt(e, a), n < 128) return t(i >>> 0, r >>> 0);
-  throw ss();
+  if (Xt(e, a), n < 128) return t(i >>> 0, r >>> 0);
+  throw os();
 }
-function ls(e) {
+function cs(e) {
   let t = 0, n = e.g;
   const i = n + 10, r = e.h;
   for (; n < i; ) {
     const s = r[n++];
-    if (t |= s, (128 & s) == 0) return Vt(e, n), !!(127 & t);
+    if (t |= s, (128 & s) == 0) return Xt(e, n), !!(127 & t);
   }
-  throw ss();
+  throw os();
 }
-function Rt(e) {
+function Ot(e) {
   const t = e.h;
   let n = e.g, i = t[n++], r = 127 & i;
-  if (128 & i && (i = t[n++], r |= (127 & i) << 7, 128 & i && (i = t[n++], r |= (127 & i) << 14, 128 & i && (i = t[n++], r |= (127 & i) << 21, 128 & i && (i = t[n++], r |= i << 28, 128 & i && 128 & t[n++] && 128 & t[n++] && 128 & t[n++] && 128 & t[n++] && 128 & t[n++]))))) throw ss();
-  return Vt(e, n), r;
+  if (128 & i && (i = t[n++], r |= (127 & i) << 7, 128 & i && (i = t[n++], r |= (127 & i) << 14, 128 & i && (i = t[n++], r |= (127 & i) << 21, 128 & i && (i = t[n++], r |= i << 28, 128 & i && 128 & t[n++] && 128 & t[n++] && 128 & t[n++] && 128 & t[n++] && 128 & t[n++]))))) throw os();
+  return Xt(e, n), r;
 }
-function kt(e) {
-  return Rt(e) >>> 0;
-}
-function Er(e) {
-  var t = e.h;
-  const n = e.g, i = t[n], r = t[n + 1], s = t[n + 2];
-  return t = t[n + 3], Vt(e, e.g + 4), (i << 0 | r << 8 | s << 16 | t << 24) >>> 0;
+function St(e) {
+  return Ot(e) >>> 0;
 }
 function Ar(e) {
-  var t = Er(e);
+  var t = e.h;
+  const n = e.g, i = t[n], r = t[n + 1], s = t[n + 2];
+  return t = t[n + 3], Xt(e, e.g + 4), (i << 0 | r << 8 | s << 16 | t << 24) >>> 0;
+}
+function Mr(e) {
+  var t = Ar(e);
   e = 2 * (t >> 31) + 1;
   const n = t >>> 23 & 255;
   return t &= 8388607, n == 255 ? t ? NaN : e * (1 / 0) : n == 0 ? 1401298464324817e-60 * e * t : e * Math.pow(2, n - 150) * (t + 8388608);
 }
 function hu(e) {
-  return Rt(e);
+  return Ot(e);
 }
-function cr(e, t, { aa: n = !1 } = {}) {
-  e.aa = n, t && (t = os(t), e.h = t.buffer, e.m = t.O, e.j = 0, e.l = e.h.length, e.g = e.j);
+function ur(e, t, { aa: n = !1 } = {}) {
+  e.aa = n, t && (t = as(t), e.h = t.buffer, e.m = t.O, e.j = 0, e.l = e.h.length, e.g = e.j);
 }
-function Vt(e, t) {
-  if (e.g = t, t > e.l) throw Ya(e.l, t);
-}
-function Wa(e, t) {
-  if (t < 0) throw Error(`Tried to read a negative byte length: ${t}`);
-  const n = e.g, i = n + t;
-  if (i > e.l) throw Ya(t, e.l - n);
-  return e.g = i, n;
+function Xt(e, t) {
+  if (e.g = t, t > e.l) throw Wa(e.l, t);
 }
 function Va(e, t) {
-  if (t == 0) return qt();
-  var n = Wa(e, t);
-  return e.aa && e.m ? n = e.h.subarray(n, n + t) : (e = e.h, n = n === (t = n + t) ? new Uint8Array(0) : $c ? e.slice(n, t) : new Uint8Array(e.subarray(n, t))), n.length == 0 ? qt() : new bt(n, un);
+  if (t < 0) throw Error(`Tried to read a negative byte length: ${t}`);
+  const n = e.g, i = n + t;
+  if (i > e.l) throw Wa(t, e.l - n);
+  return e.g = i, n;
 }
-ct.prototype.toJSON = void 0;
-var po = [];
-function Xa(e) {
+function Xa(e, t) {
+  if (t == 0) return $t();
+  var n = Va(e, t);
+  return e.aa && e.m ? n = e.h.subarray(n, n + t) : (e = e.h, n = n === (t = n + t) ? new Uint8Array(0) : $c ? e.slice(n, t) : new Uint8Array(e.subarray(n, t))), n.length == 0 ? $t() : new vt(n, hn);
+}
+ut.prototype.toJSON = void 0;
+var go = [];
+function qa(e) {
   var t = e.g;
   if (t.g == t.l) return !1;
   e.l = e.g.g;
-  var n = kt(e.g);
-  if (t = n >>> 3, !((n &= 7) >= 0 && n <= 5)) throw Ha(n, e.l);
+  var n = St(e.g);
+  if (t = n >>> 3, !((n &= 7) >= 0 && n <= 5)) throw Ya(n, e.l);
   if (t < 1) throw Error(`Invalid field number: ${t} (at position ${e.l})`);
   return e.m = t, e.h = n, !0;
 }
 function ui(e) {
   switch (e.h) {
     case 0:
-      e.h != 0 ? ui(e) : ls(e.g);
+      e.h != 0 ? ui(e) : cs(e.g);
       break;
     case 1:
-      Vt(e = e.g, e.g + 8);
+      Xt(e = e.g, e.g + 8);
       break;
     case 2:
       if (e.h != 2) ui(e);
       else {
-        var t = kt(e.g);
-        Vt(e = e.g, e.g + t);
+        var t = St(e.g);
+        Xt(e = e.g, e.g + t);
       }
       break;
     case 5:
-      Vt(e = e.g, e.g + 4);
+      Xt(e = e.g, e.g + 4);
       break;
     case 3:
       for (t = e.m; ; ) {
-        if (!Xa(e)) throw Error("Unmatched start-group tag: stream EOF");
+        if (!qa(e)) throw Error("Unmatched start-group tag: stream EOF");
         if (e.h == 4) {
           if (e.m != t) throw Error("Unmatched end-group tag");
           break;
@@ -1332,68 +1332,68 @@ function ui(e) {
       }
       break;
     default:
-      throw Ha(e.h, e.l);
+      throw Ya(e.h, e.l);
   }
 }
-function Zn(e, t, n) {
-  const i = e.g.l, r = kt(e.g), s = e.g.g + r;
+function Qn(e, t, n) {
+  const i = e.g.l, r = St(e.g), s = e.g.g + r;
   let o = s - i;
   if (o <= 0 && (e.g.l = s, n(t, e, void 0, void 0, void 0), o = s - e.g.g), o) throw Error(`Message parsing ended unexpectedly. Expected to read ${r} bytes, instead read ${r - o} bytes, either the data ended unexpectedly or the message misreported its own length`);
   return e.g.g = s, e.g.l = i, t;
 }
-function cs(e) {
-  var t = kt(e.g), n = Wa(e = e.g, t);
+function us(e) {
+  var t = St(e.g), n = Va(e = e.g, t);
   if (e = e.h, Pc) {
     var i, r = e;
-    (i = nr) || (i = nr = new TextDecoder("utf-8", { fatal: !0 })), t = n + t, r = n === 0 && t === r.length ? r : r.subarray(n, t);
+    (i = ir) || (i = ir = new TextDecoder("utf-8", { fatal: !0 })), t = n + t, r = n === 0 && t === r.length ? r : r.subarray(n, t);
     try {
       var s = i.decode(r);
     } catch (a) {
-      if (ni === void 0) {
+      if (ii === void 0) {
         try {
           i.decode(new Uint8Array([128]));
         } catch {
         }
         try {
-          i.decode(new Uint8Array([97])), ni = !0;
+          i.decode(new Uint8Array([97])), ii = !0;
         } catch {
-          ni = !1;
+          ii = !1;
         }
       }
-      throw !ni && (nr = void 0), a;
+      throw !ii && (ir = void 0), a;
     }
   } else {
     t = (s = n) + t, n = [];
     let a, l = null;
     for (; s < t; ) {
       var o = e[s++];
-      o < 128 ? n.push(o) : o < 224 ? s >= t ? Ut() : (a = e[s++], o < 194 || (192 & a) != 128 ? (s--, Ut()) : n.push((31 & o) << 6 | 63 & a)) : o < 240 ? s >= t - 1 ? Ut() : (a = e[s++], (192 & a) != 128 || o === 224 && a < 160 || o === 237 && a >= 160 || (192 & (i = e[s++])) != 128 ? (s--, Ut()) : n.push((15 & o) << 12 | (63 & a) << 6 | 63 & i)) : o <= 244 ? s >= t - 2 ? Ut() : (a = e[s++], (192 & a) != 128 || a - 144 + (o << 28) >> 30 != 0 || (192 & (i = e[s++])) != 128 || (192 & (r = e[s++])) != 128 ? (s--, Ut()) : (o = (7 & o) << 18 | (63 & a) << 12 | (63 & i) << 6 | 63 & r, o -= 65536, n.push(55296 + (o >> 10 & 1023), 56320 + (1023 & o)))) : Ut(), n.length >= 8192 && (l = $s(l, n), n.length = 0);
+      o < 128 ? n.push(o) : o < 224 ? s >= t ? Ht() : (a = e[s++], o < 194 || (192 & a) != 128 ? (s--, Ht()) : n.push((31 & o) << 6 | 63 & a)) : o < 240 ? s >= t - 1 ? Ht() : (a = e[s++], (192 & a) != 128 || o === 224 && a < 160 || o === 237 && a >= 160 || (192 & (i = e[s++])) != 128 ? (s--, Ht()) : n.push((15 & o) << 12 | (63 & a) << 6 | 63 & i)) : o <= 244 ? s >= t - 2 ? Ht() : (a = e[s++], (192 & a) != 128 || a - 144 + (o << 28) >> 30 != 0 || (192 & (i = e[s++])) != 128 || (192 & (r = e[s++])) != 128 ? (s--, Ht()) : (o = (7 & o) << 18 | (63 & a) << 12 | (63 & i) << 6 | 63 & r, o -= 65536, n.push(55296 + (o >> 10 & 1023), 56320 + (1023 & o)))) : Ht(), n.length >= 8192 && (l = Ks(l, n), n.length = 0);
     }
-    s = $s(l, n);
+    s = Ks(l, n);
   }
   return s;
 }
-function qa(e) {
-  const t = kt(e.g);
-  return Va(e.g, t);
+function $a(e) {
+  const t = St(e.g);
+  return Xa(e.g, t);
 }
-function Ni(e, t, n) {
-  var i = kt(e.g);
+function Bi(e, t, n) {
+  var i = St(e.g);
   for (i = e.g.g + i; e.g.g < i; ) n.push(t(e.g));
 }
-var ii = [];
+var ri = [];
 function Qe(e, t, n) {
   t.g ? t.m(e, t.g, t.h, n) : t.m(e, t.h, n);
 }
 var x = class {
   constructor(e, t) {
-    this.u = Ia(e, t);
+    this.u = Na(e, t);
   }
   toJSON() {
     try {
-      var e = Fa(this);
+      var e = Ia(this);
     } finally {
-      Oa = void 0;
+      Da = void 0;
     }
     return e;
   }
@@ -1403,70 +1403,70 @@ var x = class {
   }
   clone() {
     const e = this.u;
-    return new this.constructor(Di(e, 0 | e[_], !1));
+    return new this.constructor(Fi(e, 0 | e[_], !1));
   }
   O() {
     return !!(2 & (0 | this.u[_]));
   }
 };
-function go(e) {
-  return e ? /^\d+$/.test(e) ? (zi(e), new Mr(H, ne)) : null : du ||= new Mr(0, 0);
+function mo(e) {
+  return e ? /^\d+$/.test(e) ? (Ri(e), new Tr(H, ne)) : null : du ||= new Tr(0, 0);
 }
-x.prototype.W = Jn, x.prototype.toString = function() {
+x.prototype.W = Zn, x.prototype.toString = function() {
   return this.u.toString();
 };
-var Mr = class {
-  constructor(e, t) {
-    this.h = e >>> 0, this.g = t >>> 0;
-  }
-};
-let du;
-function mo(e) {
-  return e ? /^-?\d+$/.test(e) ? (zi(e), new Tr(H, ne)) : null : fu ||= new Tr(0, 0);
-}
 var Tr = class {
   constructor(e, t) {
     this.h = e >>> 0, this.g = t >>> 0;
   }
 };
+let du;
+function yo(e) {
+  return e ? /^-?\d+$/.test(e) ? (Ri(e), new Cr(H, ne)) : null : fu ||= new Cr(0, 0);
+}
+var Cr = class {
+  constructor(e, t) {
+    this.h = e >>> 0, this.g = t >>> 0;
+  }
+};
 let fu;
-function on(e, t, n) {
+function an(e, t, n) {
   for (; n > 0 || t > 127; ) e.g.push(127 & t | 128), t = (t >>> 7 | n << 25) >>> 0, n >>>= 7;
   e.g.push(t);
 }
-function En(e, t) {
+function An(e, t) {
   for (; t > 127; ) e.g.push(127 & t | 128), t >>>= 7;
   e.g.push(t);
 }
-function Bi(e, t) {
-  if (t >= 0) En(e, t);
+function ji(e, t) {
+  if (t >= 0) An(e, t);
   else {
     for (let n = 0; n < 9; n++) e.g.push(127 & t | 128), t >>= 7;
     e.g.push(1);
   }
 }
-function $n(e, t) {
+function Kn(e, t) {
   e.g.push(t >>> 0 & 255), e.g.push(t >>> 8 & 255), e.g.push(t >>> 16 & 255), e.g.push(t >>> 24 & 255);
 }
-function gn(e, t) {
+function mn(e, t) {
   t.length !== 0 && (e.l.push(t), e.h += t.length);
 }
 function Ne(e, t, n) {
-  En(e.g, 8 * t + n);
-}
-function us(e, t) {
-  return Ne(e, t, 2), t = e.g.end(), gn(e, t), t.push(e.h), t;
+  An(e.g, 8 * t + n);
 }
 function hs(e, t) {
+  return Ne(e, t, 2), t = e.g.end(), mn(e, t), t.push(e.h), t;
+}
+function ds(e, t) {
   var n = t.pop();
   for (n = e.h + e.g.length() - n; n > 127; ) t.push(127 & n | 128), n >>>= 7, e.h++;
   t.push(n), e.h++;
 }
-function ji(e, t, n) {
-  Ne(e, t, 2), En(e.g, n.length), gn(e, e.g.end()), gn(e, n);
+function Gi(e, t, n) {
+  Ne(e, t, 2), An(e.g, n.length), mn(e, e.g.end()), mn(e, n);
 }
-function vi(e, t, n, i) {
-  n != null && (t = us(e, t), i(n, e), hs(e, t));
+function wi(e, t, n, i) {
+  n != null && (t = hs(e, t), i(n, e), ds(e, t));
 }
 function et() {
   const e = class {
@@ -1476,31 +1476,31 @@ function et() {
   };
   return Object.setPrototypeOf(e, e.prototype), e;
 }
-var ds = et(), $a = et(), fs = et(), ps = et(), Ka = et(), Ja = et(), gs = et(), Za = et(), Qa = et(), An = class {
+var fs = et(), Ka = et(), ps = et(), gs = et(), Ja = et(), Za = et(), ms = et(), Qa = et(), el = et(), Mn = class {
   constructor(e, t, n) {
-    this.g = e, this.h = t, e = ds, this.l = !!e && n === e || !1;
+    this.g = e, this.h = t, e = fs, this.l = !!e && n === e || !1;
   }
 };
-function Gi(e, t) {
-  return new An(e, t, ds);
+function Ui(e, t) {
+  return new Mn(e, t, fs);
 }
-function el(e, t, n, i, r) {
-  vi(e, n, rl(t, i), r);
+function tl(e, t, n, i, r) {
+  wi(e, n, sl(t, i), r);
 }
-const pu = Gi((function(e, t, n, i, r) {
-  return e.h === 2 && (Zn(e, rs(t, i, n), r), !0);
-}), el), gu = Gi((function(e, t, n, i, r) {
-  return e.h === 2 && (Zn(e, rs(t, i, n), r), !0);
-}), el);
-var Ui = Symbol(), ms = Symbol(), yo = Symbol(), bo = Symbol();
-let tl, nl;
-function Kt(e, t, n, i) {
+const pu = Ui((function(e, t, n, i, r) {
+  return e.h === 2 && (Qn(e, ss(t, i, n), r), !0);
+}), tl), gu = Ui((function(e, t, n, i, r) {
+  return e.h === 2 && (Qn(e, ss(t, i, n), r), !0);
+}), tl);
+var Hi = Symbol(), ys = Symbol(), bo = Symbol(), vo = Symbol();
+let nl, il;
+function Jt(e, t, n, i) {
   var r = i[e];
   if (r) return r;
   (r = {}).Ma = i, r.T = (function(h) {
     switch (typeof h) {
       case "boolean":
-        return Da ||= [0, void 0, !0];
+        return Fa ||= [0, void 0, !0];
       case "number":
         return h > 0 ? void 0 : h === 0 ? cu ||= [0, void 0] : [-h, void 0];
       case "string":
@@ -1511,7 +1511,7 @@ function Kt(e, t, n, i) {
   })(i[0]);
   var s = i[1];
   let o = 1;
-  s && s.constructor === Object && (r.ga = s, typeof (s = i[++o]) == "function" && (r.la = !0, tl ??= s, nl ??= i[o + 1], s = i[o += 2]));
+  s && s.constructor === Object && (r.ga = s, typeof (s = i[++o]) == "function" && (r.la = !0, nl ??= s, il ??= i[o + 1], s = i[o += 2]));
   const a = {};
   for (; s && Array.isArray(s) && s.length && typeof s[0] == "number" && s[0] > 0; ) {
     for (var l = 0; l < s.length; l++) a[s[l]] = s;
@@ -1521,7 +1521,7 @@ function Kt(e, t, n, i) {
     let h;
     typeof s == "number" && (l += s, s = i[++o]);
     var c = void 0;
-    if (s instanceof An ? h = s : (h = pu, o--), h?.l) {
+    if (s instanceof Mn ? h = s : (h = pu, o--), h?.l) {
       s = i[++o], c = i;
       var u = o;
       typeof s == "function" && (s = s(), c[u] = s), c = s;
@@ -1533,65 +1533,65 @@ function Kt(e, t, n, i) {
   }
   return i[e] = r;
 }
-function il(e) {
-  return Array.isArray(e) ? e[0] instanceof An ? e : [gu, e] : [e, void 0];
+function rl(e) {
+  return Array.isArray(e) ? e[0] instanceof Mn ? e : [gu, e] : [e, void 0];
 }
-function rl(e, t) {
-  return e instanceof x ? e.u : Array.isArray(e) ? Lt(e, t, !1) : void 0;
+function sl(e, t) {
+  return e instanceof x ? e.u : Array.isArray(e) ? zt(e, t, !1) : void 0;
 }
-function ys(e, t, n, i) {
+function bs(e, t, n, i) {
   const r = n.g;
   e[t] = i ? (s, o, a) => r(s, o, a, i) : r;
 }
-function bs(e, t, n, i, r) {
+function vs(e, t, n, i, r) {
   const s = n.g;
   let o, a;
-  e[t] = (l, c, u) => s(l, c, u, a ||= Kt(ms, ys, bs, i).T, o ||= vs(i), r);
+  e[t] = (l, c, u) => s(l, c, u, a ||= Jt(ys, bs, vs, i).T, o ||= ws(i), r);
 }
-function vs(e) {
-  let t = e[yo];
+function ws(e) {
+  let t = e[bo];
   if (t != null) return t;
-  const n = Kt(ms, ys, bs, e);
-  return t = n.la ? (i, r) => tl(i, r, n) : (i, r) => {
+  const n = Jt(ys, bs, vs, e);
+  return t = n.la ? (i, r) => nl(i, r, n) : (i, r) => {
     const s = 0 | i[_];
-    for (; Xa(r) && r.h != 4; ) {
+    for (; qa(r) && r.h != 4; ) {
       var o = r.m, a = n[o];
       if (a == null) {
         var l = n.ga;
         l && (l = l[o]) && (l = mu(l)) != null && (a = n[o] = l);
       }
-      a != null && a(r, i, o) || (o = (a = r).l, ui(a), a.fa ? a = void 0 : (l = a.g.g - o, a.g.g = o, a = Va(a.g, l)), o = i, a && ((l = o[hn]) ? l.push(a) : o[hn] = [a]));
+      a != null && a(r, i, o) || (o = (a = r).l, ui(a), a.fa ? a = void 0 : (l = a.g.g - o, a.g.g = o, a = Xa(a.g, l)), o = i, a && ((l = o[dn]) ? l.push(a) : o[dn] = [a]));
     }
-    return 8192 & s && xn(i), !0;
-  }, e[yo] = t;
+    return 8192 & s && kn(i), !0;
+  }, e[bo] = t;
 }
 function mu(e) {
-  const t = (e = il(e))[0].g;
+  const t = (e = rl(e))[0].g;
   if (e = e[1]) {
-    const n = vs(e), i = Kt(ms, ys, bs, e).T;
+    const n = ws(e), i = Jt(ys, bs, vs, e).T;
     return (r, s, o) => t(r, s, o, i, n);
   }
   return t;
 }
-function Hi(e, t, n) {
+function Yi(e, t, n) {
   e[t] = n.h;
 }
-function Yi(e, t, n, i) {
+function Wi(e, t, n, i) {
   let r, s;
   const o = n.h;
-  e[t] = (a, l, c) => o(a, l, c, s ||= Kt(Ui, Hi, Yi, i).T, r ||= sl(i));
+  e[t] = (a, l, c) => o(a, l, c, s ||= Jt(Hi, Yi, Wi, i).T, r ||= ol(i));
 }
-function sl(e) {
-  let t = e[bo];
+function ol(e) {
+  let t = e[vo];
   if (!t) {
-    const n = Kt(Ui, Hi, Yi, e);
-    t = (i, r) => ol(i, r, n), e[bo] = t;
+    const n = Jt(Hi, Yi, Wi, e);
+    t = (i, r) => al(i, r, n), e[vo] = t;
   }
   return t;
 }
-function ol(e, t, n) {
+function al(e, t, n) {
   (function(i, r, s) {
-    const o = 512 & r ? 0 : -1, a = i.length, l = a + ((r = 64 & r ? 256 & r : !!a && Ci(i[a - 1])) ? -1 : 0);
+    const o = 512 & r ? 0 : -1, a = i.length, l = a + ((r = 64 & r ? 256 & r : !!a && Pi(i[a - 1])) ? -1 : 0);
     for (let c = 0; c < l; c++) s(c - o, i[c]);
     if (r) {
       i = i[a - 1];
@@ -1603,22 +1603,22 @@ function ol(e, t, n) {
         var l = o[a];
         if (l) return l;
         if ((l = o.ga) && (l = l[a])) {
-          var c = (l = il(l))[0].h;
+          var c = (l = rl(l))[0].h;
           if (l = l[1]) {
-            const u = sl(l), h = Kt(Ui, Hi, Yi, l).T;
-            l = o.la ? nl(h, u) : (p, g, b) => c(p, g, b, h, u);
+            const u = ol(l), h = Jt(Hi, Yi, Wi, l).T;
+            l = o.la ? il(h, u) : (p, g, b) => c(p, g, b, h, u);
           } else l = c;
           return o[a] = l;
         }
       })(n, i);
       s && s(t, r, i);
     }
-  })), (e = Vr(e)) && (function(i, r) {
-    gn(i, i.g.end());
-    for (let s = 0; s < r.length; s++) gn(i, Ur(r[s]) || new Uint8Array(0));
+  })), (e = Xr(e)) && (function(i, r) {
+    mn(i, i.g.end());
+    for (let s = 0; s < r.length; s++) mn(i, Hr(r[s]) || new Uint8Array(0));
   })(t, e);
 }
-function Mn(e, t) {
+function Tn(e, t) {
   if (Array.isArray(t)) {
     var n = 0 | t[_];
     if (4 & n) return t;
@@ -1630,183 +1630,183 @@ function Mn(e, t) {
   }
 }
 function xe(e, t, n) {
-  return new An(e, t, n);
+  return new Mn(e, t, n);
 }
-function Tn(e, t, n) {
-  return new An(e, t, n);
+function Cn(e, t, n) {
+  return new Mn(e, t, n);
 }
 function ke(e, t, n) {
   Q(e, 0 | e[_], t, n);
 }
-var yu = Gi((function(e, t, n, i, r) {
-  return e.h === 2 && (e = Zn(e, Lt([void 0, void 0], i, !0), r), Dt(i = 0 | t[_]), (r = St(t, i, n)) instanceof ct ? (2 & r.M) != 0 ? ((r = r.da()).push(e), Q(t, i, n, r)) : r.Ja(e) : Array.isArray(r) ? (2 & (0 | r[_]) && Q(t, i, n, r = Ba(r)), r.push(e)) : Q(t, i, n, [e]), !0);
+var yu = Ui((function(e, t, n, i, r) {
+  return e.h === 2 && (e = Qn(e, zt([void 0, void 0], i, !0), r), Ft(i = 0 | t[_]), (r = _t(t, i, n)) instanceof ut ? (2 & r.M) != 0 ? ((r = r.da()).push(e), Q(t, i, n, r)) : r.Ja(e) : Array.isArray(r) ? (2 & (0 | r[_]) && Q(t, i, n, r = ja(r)), r.push(e)) : Q(t, i, n, [e]), !0);
 }), (function(e, t, n, i, r) {
-  if (t instanceof ct) t.forEach(((s, o) => {
-    vi(e, n, Lt([o, s], i, !1), r);
+  if (t instanceof ut) t.forEach(((s, o) => {
+    wi(e, n, zt([o, s], i, !1), r);
   }));
   else if (Array.isArray(t)) for (let s = 0; s < t.length; s++) {
     const o = t[s];
-    Array.isArray(o) && vi(e, n, Lt(o, i, !1), r);
+    Array.isArray(o) && wi(e, n, zt(o, i, !1), r);
   }
 }));
-function al(e, t, n) {
+function ll(e, t, n) {
   if (t = (function(i) {
     if (i == null) return i;
     const r = typeof i;
-    if (r === "bigint") return String(Vn(64, i));
-    if (Xn(i)) {
-      if (r === "string") return za(i);
-      if (r === "number") return Jr(i);
+    if (r === "bigint") return String(Xn(64, i));
+    if (qn(i)) {
+      if (r === "string") return Ra(i);
+      if (r === "number") return Zr(i);
     }
-  })(t), t != null && (typeof t == "string" && mo(t), t != null))
+  })(t), t != null && (typeof t == "string" && yo(t), t != null))
     switch (Ne(e, n, 0), typeof t) {
       case "number":
-        e = e.g, $t(t), on(e, H, ne);
+        e = e.g, Kt(t), an(e, H, ne);
         break;
       case "bigint":
-        n = BigInt.asUintN(64, t), n = new Tr(Number(n & BigInt(4294967295)), Number(n >> BigInt(32))), on(e.g, n.h, n.g);
+        n = BigInt.asUintN(64, t), n = new Cr(Number(n & BigInt(4294967295)), Number(n >> BigInt(32))), an(e.g, n.h, n.g);
         break;
       default:
-        n = mo(t), on(e.g, n.h, n.g);
+        n = yo(t), an(e.g, n.h, n.g);
     }
 }
-function ll(e, t, n) {
-  (t = kn(t)) != null && t != null && (Ne(e, n, 0), Bi(e.g, t));
-}
 function cl(e, t, n) {
-  (t = Ta(t)) != null && (Ne(e, n, 0), e.g.g.push(t ? 1 : 0));
+  (t = Sn(t)) != null && t != null && (Ne(e, n, 0), ji(e.g, t));
 }
 function ul(e, t, n) {
-  (t = fn(t)) != null && ji(e, n, ga(t));
+  (t = Ca(t)) != null && (Ne(e, n, 0), e.g.g.push(t ? 1 : 0));
 }
-function hl(e, t, n, i, r) {
-  vi(e, n, rl(t, i), r);
+function hl(e, t, n) {
+  (t = pn(t)) != null && Gi(e, n, ma(t));
 }
-function dl(e, t, n) {
-  t == null || typeof t == "string" || t instanceof bt || (Xt(t) ? Xt(t) && Hr(Sa) : t = void 0), t != null && ji(e, n, os(t).buffer);
+function dl(e, t, n, i, r) {
+  wi(e, n, sl(t, i), r);
 }
 function fl(e, t, n) {
-  return (e.h === 5 || e.h === 2) && (t = _n(t, 0 | t[_], n, !1), e.h == 2 ? Ni(e, Ar, t) : t.push(Ar(e.g)), !0);
+  t == null || typeof t == "string" || t instanceof vt || (qt(t) ? qt(t) && Yr(_a) : t = void 0), t != null && Gi(e, n, as(t).buffer);
 }
-var gt = xe((function(e, t, n) {
+function pl(e, t, n) {
+  return (e.h === 5 || e.h === 2) && (t = En(t, 0 | t[_], n, !1), e.h == 2 ? Bi(e, Mr, t) : t.push(Mr(e.g)), !0);
+}
+var mt = xe((function(e, t, n) {
   if (e.h !== 1) return !1;
   var i = e.g;
-  e = Er(i);
-  const r = Er(i);
+  e = Ar(i);
+  const r = Ar(i);
   i = 2 * (r >> 31) + 1;
   const s = r >>> 20 & 2047;
   return e = 4294967296 * (1048575 & r) + e, ke(t, n, s == 2047 ? e ? NaN : i * (1 / 0) : s == 0 ? 5e-324 * i * e : i * Math.pow(2, s - 1075) * (e + 4503599627370496)), !0;
 }), (function(e, t, n) {
-  (t = Ft(t)) != null && (Ne(e, n, 1), e = e.g, (n = Aa ||= new DataView(new ArrayBuffer(8))).setFloat64(0, +t, !0), H = n.getUint32(0, !0), ne = n.getUint32(4, !0), $n(e, H), $n(e, ne));
+  (t = It(t)) != null && (Ne(e, n, 1), e = e.g, (n = Ma ||= new DataView(new ArrayBuffer(8))).setFloat64(0, +t, !0), H = n.getUint32(0, !0), ne = n.getUint32(4, !0), Kn(e, H), Kn(e, ne));
 }), et()), ue = xe((function(e, t, n) {
-  return e.h === 5 && (ke(t, n, Ar(e.g)), !0);
+  return e.h === 5 && (ke(t, n, Mr(e.g)), !0);
 }), (function(e, t, n) {
-  (t = Ft(t)) != null && (Ne(e, n, 5), e = e.g, Xr(t), $n(e, H));
-}), gs), bu = Tn(fl, (function(e, t, n) {
-  if ((t = Mn(Ft, t)) != null) for (let o = 0; o < t.length; o++) {
+  (t = It(t)) != null && (Ne(e, n, 5), e = e.g, qr(t), Kn(e, H));
+}), ms), bu = Cn(pl, (function(e, t, n) {
+  if ((t = Tn(It, t)) != null) for (let o = 0; o < t.length; o++) {
     var i = e, r = n, s = t[o];
-    s != null && (Ne(i, r, 5), i = i.g, Xr(s), $n(i, H));
+    s != null && (Ne(i, r, 5), i = i.g, qr(s), Kn(i, H));
   }
-}), gs), ws = Tn(fl, (function(e, t, n) {
-  if ((t = Mn(Ft, t)) != null && t.length) {
-    Ne(e, n, 2), En(e.g, 4 * t.length);
-    for (let i = 0; i < t.length; i++) n = e.g, Xr(t[i]), $n(n, H);
+}), ms), xs = Cn(pl, (function(e, t, n) {
+  if ((t = Tn(It, t)) != null && t.length) {
+    Ne(e, n, 2), An(e.g, 4 * t.length);
+    for (let i = 0; i < t.length; i++) n = e.g, qr(t[i]), Kn(n, H);
   }
-}), gs), Ot = xe((function(e, t, n) {
-  return e.h === 0 && (ke(t, n, as(e.g, $r)), !0);
-}), al, Ja), ur = xe((function(e, t, n) {
-  return e.h === 0 && (ke(t, n, (e = as(e.g, $r)) === 0 ? void 0 : e), !0);
-}), al, Ja), vu = xe((function(e, t, n) {
-  return e.h === 0 && (ke(t, n, as(e.g, qr)), !0);
+}), ms), Dt = xe((function(e, t, n) {
+  return e.h === 0 && (ke(t, n, ls(e.g, Kr)), !0);
+}), ll, Za), hr = xe((function(e, t, n) {
+  return e.h === 0 && (ke(t, n, (e = ls(e.g, Kr)) === 0 ? void 0 : e), !0);
+}), ll, Za), vu = xe((function(e, t, n) {
+  return e.h === 0 && (ke(t, n, ls(e.g, $r)), !0);
 }), (function(e, t, n) {
-  if ((t = Qc(t)) != null && (typeof t == "string" && go(t), t != null))
+  if ((t = Qc(t)) != null && (typeof t == "string" && mo(t), t != null))
     switch (Ne(e, n, 0), typeof t) {
       case "number":
-        e = e.g, $t(t), on(e, H, ne);
+        e = e.g, Kt(t), an(e, H, ne);
         break;
       case "bigint":
-        n = BigInt.asUintN(64, t), n = new Mr(Number(n & BigInt(4294967295)), Number(n >> BigInt(32))), on(e.g, n.h, n.g);
+        n = BigInt.asUintN(64, t), n = new Tr(Number(n & BigInt(4294967295)), Number(n >> BigInt(32))), an(e.g, n.h, n.g);
         break;
       default:
-        n = go(t), on(e.g, n.h, n.g);
+        n = mo(t), an(e.g, n.h, n.g);
     }
 }), et()), ie = xe((function(e, t, n) {
-  return e.h === 0 && (ke(t, n, Rt(e.g)), !0);
-}), ll, ps), Wi = Tn((function(e, t, n) {
-  return (e.h === 0 || e.h === 2) && (t = _n(t, 0 | t[_], n, !1), e.h == 2 ? Ni(e, Rt, t) : t.push(Rt(e.g)), !0);
+  return e.h === 0 && (ke(t, n, Ot(e.g)), !0);
+}), cl, gs), Vi = Cn((function(e, t, n) {
+  return (e.h === 0 || e.h === 2) && (t = En(t, 0 | t[_], n, !1), e.h == 2 ? Bi(e, Ot, t) : t.push(Ot(e.g)), !0);
 }), (function(e, t, n) {
-  if ((t = Mn(kn, t)) != null && t.length) {
-    n = us(e, n);
-    for (let i = 0; i < t.length; i++) Bi(e.g, t[i]);
-    hs(e, n);
+  if ((t = Tn(Sn, t)) != null && t.length) {
+    n = hs(e, n);
+    for (let i = 0; i < t.length; i++) ji(e.g, t[i]);
+    ds(e, n);
   }
-}), ps), rn = xe((function(e, t, n) {
-  return e.h === 0 && (ke(t, n, (e = Rt(e.g)) === 0 ? void 0 : e), !0);
-}), ll, ps), $ = xe((function(e, t, n) {
-  return e.h === 0 && (ke(t, n, ls(e.g)), !0);
-}), cl, $a), an = xe((function(e, t, n) {
-  return e.h === 0 && (ke(t, n, (e = ls(e.g)) === !1 ? void 0 : e), !0);
-}), cl, $a), be = Tn((function(e, t, n) {
-  return e.h === 2 && (e = cs(e), _n(t, 0 | t[_], n, !1).push(e), !0);
+}), gs), sn = xe((function(e, t, n) {
+  return e.h === 0 && (ke(t, n, (e = Ot(e.g)) === 0 ? void 0 : e), !0);
+}), cl, gs), $ = xe((function(e, t, n) {
+  return e.h === 0 && (ke(t, n, cs(e.g)), !0);
+}), ul, Ka), ln = xe((function(e, t, n) {
+  return e.h === 0 && (ke(t, n, (e = cs(e.g)) === !1 ? void 0 : e), !0);
+}), ul, Ka), be = Cn((function(e, t, n) {
+  return e.h === 2 && (e = us(e), En(t, 0 | t[_], n, !1).push(e), !0);
 }), (function(e, t, n) {
-  if ((t = Mn(fn, t)) != null) for (let o = 0; o < t.length; o++) {
+  if ((t = Tn(pn, t)) != null) for (let o = 0; o < t.length; o++) {
     var i = e, r = n, s = t[o];
-    s != null && ji(i, r, ga(s));
+    s != null && Gi(i, r, ma(s));
   }
-}), fs), Tt = xe((function(e, t, n) {
-  return e.h === 2 && (ke(t, n, (e = cs(e)) === "" ? void 0 : e), !0);
-}), ul, fs), G = xe((function(e, t, n) {
-  return e.h === 2 && (ke(t, n, cs(e)), !0);
-}), ul, fs), fe = (function(e, t, n = ds) {
-  return new An(e, t, n);
+}), ps), Ct = xe((function(e, t, n) {
+  return e.h === 2 && (ke(t, n, (e = us(e)) === "" ? void 0 : e), !0);
+}), hl, ps), G = xe((function(e, t, n) {
+  return e.h === 2 && (ke(t, n, us(e)), !0);
+}), hl, ps), fe = (function(e, t, n = fs) {
+  return new Mn(e, t, n);
 })((function(e, t, n, i, r) {
-  return e.h === 2 && (i = Lt(void 0, i, !0), _n(t, 0 | t[_], n, !0).push(i), Zn(e, i, r), !0);
+  return e.h === 2 && (i = zt(void 0, i, !0), En(t, 0 | t[_], n, !0).push(i), Qn(e, i, r), !0);
 }), (function(e, t, n, i, r) {
-  if (Array.isArray(t)) for (let s = 0; s < t.length; s++) hl(e, t[s], n, i, r);
-})), j = Gi((function(e, t, n, i, r, s) {
-  return e.h === 2 && (ja(t, 0 | t[_], s, n), Zn(e, t = rs(t, i, n), r), !0);
-}), hl), pl = xe((function(e, t, n) {
-  return e.h === 2 && (ke(t, n, qa(e)), !0);
-}), dl, Za), wu = Tn((function(e, t, n) {
-  return (e.h === 0 || e.h === 2) && (t = _n(t, 0 | t[_], n, !1), e.h == 2 ? Ni(e, kt, t) : t.push(kt(e.g)), !0);
+  if (Array.isArray(t)) for (let s = 0; s < t.length; s++) dl(e, t[s], n, i, r);
+})), j = Ui((function(e, t, n, i, r, s) {
+  return e.h === 2 && (Ga(t, 0 | t[_], s, n), Qn(e, t = ss(t, i, n), r), !0);
+}), dl), gl = xe((function(e, t, n) {
+  return e.h === 2 && (ke(t, n, $a(e)), !0);
+}), fl, Qa), wu = Cn((function(e, t, n) {
+  return (e.h === 0 || e.h === 2) && (t = En(t, 0 | t[_], n, !1), e.h == 2 ? Bi(e, St, t) : t.push(St(e.g)), !0);
 }), (function(e, t, n) {
-  if ((t = Mn(Ca, t)) != null) for (let o = 0; o < t.length; o++) {
+  if ((t = Tn(Pa, t)) != null) for (let o = 0; o < t.length; o++) {
     var i = e, r = n, s = t[o];
-    s != null && (Ne(i, r, 0), En(i.g, s));
+    s != null && (Ne(i, r, 0), An(i.g, s));
   }
-}), Ka), xu = xe((function(e, t, n) {
-  return e.h === 0 && (ke(t, n, (e = kt(e.g)) === 0 ? void 0 : e), !0);
+}), Ja), xu = xe((function(e, t, n) {
+  return e.h === 0 && (ke(t, n, (e = St(e.g)) === 0 ? void 0 : e), !0);
 }), (function(e, t, n) {
-  (t = Ca(t)) != null && t != null && (Ne(e, n, 0), En(e.g, t));
-}), Ka), Fe = xe((function(e, t, n) {
-  return e.h === 0 && (ke(t, n, Rt(e.g)), !0);
+  (t = Pa(t)) != null && t != null && (Ne(e, n, 0), An(e.g, t));
+}), Ja), Fe = xe((function(e, t, n) {
+  return e.h === 0 && (ke(t, n, Ot(e.g)), !0);
 }), (function(e, t, n) {
-  (t = kn(t)) != null && (t = parseInt(t, 10), Ne(e, n, 0), Bi(e.g, t));
-}), Qa);
+  (t = Sn(t)) != null && (t = parseInt(t, 10), Ne(e, n, 0), ji(e.g, t));
+}), el);
 class ku {
   constructor(t, n) {
     this.h = t, this.g = n, this.l = F, this.m = A, this.defaultValue = void 0;
   }
   register() {
-    Ei(this);
+    Ai(this);
   }
 }
 function tt(e, t) {
   return new ku(e, t);
 }
-function It(e, t) {
+function Nt(e, t) {
   return (n, i) => {
-    if (ii.length) {
-      const s = ii.pop();
-      s.o(i), cr(s.g, n, i), n = s;
+    if (ri.length) {
+      const s = ri.pop();
+      s.o(i), ur(s.g, n, i), n = s;
     } else n = new class {
       constructor(s, o) {
-        if (po.length) {
-          const a = po.pop();
-          cr(a, s, o), s = a;
+        if (go.length) {
+          const a = go.pop();
+          ur(a, s, o), s = a;
         } else s = new class {
           constructor(a, l) {
-            this.h = null, this.m = !1, this.g = this.l = this.j = 0, cr(this, a, l);
+            this.h = null, this.m = !1, this.g = this.l = this.j = 0, ur(this, a, l);
           }
           clear() {
             this.h = null, this.m = !1, this.g = this.l = this.j = 0, this.aa = !1;
@@ -1820,15 +1820,15 @@ function It(e, t) {
     }(n, i);
     try {
       const s = new e(), o = s.u;
-      vs(t)(o, n);
+      ws(t)(o, n);
       var r = s;
     } finally {
-      n.g.clear(), n.m = -1, n.h = -1, ii.length < 100 && ii.push(n);
+      n.g.clear(), n.m = -1, n.h = -1, ri.length < 100 && ri.push(n);
     }
     return r;
   };
 }
-function Vi(e) {
+function Xi(e) {
   return function() {
     const t = new class {
       constructor() {
@@ -1846,7 +1846,7 @@ function Vi(e) {
         }();
       }
     }();
-    ol(this.u, t, Kt(Ui, Hi, Yi, e)), gn(t, t.g.end());
+    al(this.u, t, Jt(Hi, Yi, Wi, e)), mn(t, t.g.end());
     const n = new Uint8Array(t.h), i = t.l, r = i.length;
     let s = 0;
     for (let o = 0; o < r; o++) {
@@ -1856,35 +1856,35 @@ function Vi(e) {
     return t.l = [n], n;
   };
 }
-var vo = class extends x {
+var wo = class extends x {
   constructor(e) {
     super(e);
   }
-}, wo = [0, Tt, xe((function(e, t, n) {
-  return e.h === 2 && (ke(t, n, (e = qa(e)) === qt() ? void 0 : e), !0);
+}, xo = [0, Ct, xe((function(e, t, n) {
+  return e.h === 2 && (ke(t, n, (e = $a(e)) === $t() ? void 0 : e), !0);
 }), (function(e, t, n) {
   if (t != null) {
     if (t instanceof x) {
       const i = t.Oa;
-      return void (i && (t = i(t), t != null && ji(e, n, os(t).buffer)));
+      return void (i && (t = i(t), t != null && Gi(e, n, as(t).buffer)));
     }
     if (Array.isArray(t)) return;
   }
-  dl(e, t, n);
-}), Za)];
-let hr, xo = globalThis.trustedTypes;
-function ko(e) {
-  hr === void 0 && (hr = (function() {
+  fl(e, t, n);
+}), Qa)];
+let dr, ko = globalThis.trustedTypes;
+function So(e) {
+  dr === void 0 && (dr = (function() {
     let n = null;
-    if (!xo) return n;
+    if (!ko) return n;
     try {
       const i = (r) => r;
-      n = xo.createPolicy("goog#html", { createHTML: i, createScript: i, createScriptURL: i });
+      n = ko.createPolicy("goog#html", { createHTML: i, createScript: i, createScriptURL: i });
     } catch {
     }
     return n;
   })());
-  var t = hr;
+  var t = dr;
   return new class {
     constructor(n) {
       this.g = n;
@@ -1895,42 +1895,42 @@ function ko(e) {
   }(t ? t.createScriptURL(e) : e);
 }
 function Su(e, ...t) {
-  if (t.length === 0) return ko(e[0]);
+  if (t.length === 0) return So(e[0]);
   let n = e[0];
   for (let i = 0; i < t.length; i++) n += encodeURIComponent(t[i]) + e[i + 1];
-  return ko(n);
+  return So(n);
 }
-var gl = [0, ie, Fe, $, -1, Wi, Fe, -1], _u = class extends x {
+var ml = [0, ie, Fe, $, -1, Vi, Fe, -1], _u = class extends x {
   constructor(e) {
     super(e);
   }
-}, ml = [0, $, G, $, Fe, -1, Tn((function(e, t, n) {
-  return (e.h === 0 || e.h === 2) && (t = _n(t, 0 | t[_], n, !1), e.h == 2 ? Ni(e, hu, t) : t.push(Rt(e.g)), !0);
+}, yl = [0, $, G, $, Fe, -1, Cn((function(e, t, n) {
+  return (e.h === 0 || e.h === 2) && (t = En(t, 0 | t[_], n, !1), e.h == 2 ? Bi(e, hu, t) : t.push(Ot(e.g)), !0);
 }), (function(e, t, n) {
-  if ((t = Mn(kn, t)) != null && t.length) {
-    n = us(e, n);
-    for (let i = 0; i < t.length; i++) Bi(e.g, t[i]);
-    hs(e, n);
+  if ((t = Tn(Sn, t)) != null && t.length) {
+    n = hs(e, n);
+    for (let i = 0; i < t.length; i++) ji(e.g, t[i]);
+    ds(e, n);
   }
-}), Qa), G, -1, [0, $, -1], Fe, $, -1], yl = [0, G, -2], So = class extends x {
+}), el), G, -1, [0, $, -1], Fe, $, -1], bl = [0, G, -2], _o = class extends x {
   constructor(e) {
     super(e);
   }
-}, bl = [0], vl = [0, ie, $, 1, $, -3], Ie = class extends x {
+}, vl = [0], wl = [0, ie, $, 1, $, -3], Ie = class extends x {
   constructor(e) {
     super(e, 2);
   }
 }, he = {};
-he[336783863] = [0, G, $, -1, ie, [0, [1, 2, 3, 4, 5, 6, 7, 8, 9], j, bl, j, ml, j, yl, j, vl, j, gl, j, [0, G, -2], j, [0, G, Fe], j, [0, Fe, G, -1], j, [0, Fe, -1]], [0, G], $, [0, [1, 3], [2, 4], j, [0, Wi], -1, j, [0, be], -1, fe, [0, G, -1]], G];
-var _o = [0, ur, -1, an, -3, ur, Wi, Tt, rn, ur, -1, an, rn, an, -2, Tt];
+he[336783863] = [0, G, $, -1, ie, [0, [1, 2, 3, 4, 5, 6, 7, 8, 9], j, vl, j, yl, j, bl, j, wl, j, ml, j, [0, G, -2], j, [0, G, Fe], j, [0, Fe, G, -1], j, [0, Fe, -1]], [0, G], $, [0, [1, 3], [2, 4], j, [0, Vi], -1, j, [0, be], -1, fe, [0, G, -1]], G];
+var Eo = [0, hr, -1, ln, -3, hr, Vi, Ct, sn, hr, -1, ln, sn, ln, -2, Ct];
 function Be(e, t) {
-  _r(e, 2, Sn(t), "");
+  Er(e, 2, _n(t), "");
 }
 function W(e, t) {
-  Ii(e, 3, t);
+  Ni(e, 3, t);
 }
 function O(e, t) {
-  Ii(e, 4, t);
+  Ni(e, 4, t);
 }
 var we = class extends x {
   constructor(e) {
@@ -1939,15 +1939,15 @@ var we = class extends x {
   o(e) {
     return A(this, 0, 7, e);
   }
-}, jn = [-1, {}], Eo = [0, G, 1, jn], Ao = [0, G, be, jn];
+}, Gn = [-1, {}], Ao = [0, G, 1, Gn], Mo = [0, G, be, Gn];
 function je(e, t) {
-  yi(e, 1, we, t);
+  bi(e, 1, we, t);
 }
 function V(e, t) {
-  Ii(e, 10, t);
+  Ni(e, 10, t);
 }
 function I(e, t) {
-  Ii(e, 15, t);
+  Ni(e, 15, t);
 }
 var Te = class extends x {
   constructor(e) {
@@ -1956,20 +1956,20 @@ var Te = class extends x {
   o(e) {
     return A(this, 0, 1001, e);
   }
-}, wl = [-500, fe, [-500, Tt, -1, be, -3, [-2, he, $], fe, wo, rn, -1, Eo, Ao, fe, [0, Tt, an], Tt, _o, rn, be, 987, be], 4, fe, [-500, G, -1, [-1, {}], 998, G], fe, [-500, G, be, -1, [-2, {}, $], 997, be, -1], rn, fe, [-500, G, be, jn, 998, be], be, rn, Eo, Ao, fe, [0, Tt, -1, jn], be, -2, _o, Tt, -1, an, [0, an, xu], 978, jn, fe, wo];
-Te.prototype.g = Vi(wl);
-var Eu = It(Te, wl), Au = class extends x {
+}, xl = [-500, fe, [-500, Ct, -1, be, -3, [-2, he, $], fe, xo, sn, -1, Ao, Mo, fe, [0, Ct, ln], Ct, Eo, sn, be, 987, be], 4, fe, [-500, G, -1, [-1, {}], 998, G], fe, [-500, G, be, -1, [-2, {}, $], 997, be, -1], sn, fe, [-500, G, be, Gn, 998, be], be, sn, Ao, Mo, fe, [0, Ct, -1, Gn], be, -2, Eo, Ct, -1, ln, [0, ln, xu], 978, Gn, fe, xo];
+Te.prototype.g = Xi(xl);
+var Eu = Nt(Te, xl), Au = class extends x {
   constructor(e) {
     super(e);
   }
-}, xl = class extends x {
+}, kl = class extends x {
   constructor(e) {
     super(e);
   }
   g() {
-    return xt(this, Au, 1);
+    return kt(this, Au, 1);
   }
-}, kl = [0, fe, [0, ie, ue, G, -1]], Xi = It(xl, kl), Mu = class extends x {
+}, Sl = [0, fe, [0, ie, ue, G, -1]], qi = Nt(kl, Sl), Mu = class extends x {
   constructor(e) {
     super(e);
   }
@@ -1977,7 +1977,7 @@ var Eu = It(Te, wl), Au = class extends x {
   constructor(e) {
     super(e);
   }
-}, dr = class extends x {
+}, fr = class extends x {
   constructor(e) {
     super(e);
   }
@@ -1985,25 +1985,25 @@ var Eu = It(Te, wl), Au = class extends x {
     return F(this, Mu, 2);
   }
   g() {
-    return xt(this, Tu, 5);
+    return kt(this, Tu, 5);
   }
-}, Sl = It(class extends x {
+}, _l = Nt(class extends x {
   constructor(e) {
     super(e);
   }
-}, [0, be, Wi, ws, [0, Fe, [0, ie, -3], [0, ue, -3], [0, ie, -1, [0, fe, [0, ie, -2]]], fe, [0, ue, -1, G, ue]], G, -1, Ot, fe, [0, ie, ue], be, Ot]), _l = class extends x {
+}, [0, be, Vi, xs, [0, Fe, [0, ie, -3], [0, ue, -3], [0, ie, -1, [0, fe, [0, ie, -2]]], fe, [0, ue, -1, G, ue]], G, -1, Dt, fe, [0, ie, ue], be, Dt]), El = class extends x {
   constructor(e) {
     super(e);
   }
-}, ln = It(class extends x {
+}, cn = Nt(class extends x {
   constructor(e) {
     super(e);
   }
-}, [0, fe, [0, ue, -4]]), El = class extends x {
+}, [0, fe, [0, ue, -4]]), Al = class extends x {
   constructor(e) {
     super(e);
   }
-}, Qn = It(class extends x {
+}, ei = Nt(class extends x {
   constructor(e) {
     super(e);
   }
@@ -2011,21 +2011,21 @@ var Eu = It(Te, wl), Au = class extends x {
   constructor(e) {
     super(e);
   }
-}, Pu = [0, ie, -1, ws, Fe], Al = class extends x {
+}, Pu = [0, ie, -1, xs, Fe], Ml = class extends x {
   constructor(e) {
     super(e);
   }
 };
-Al.prototype.g = Vi([0, ue, -4, Ot]);
+Ml.prototype.g = Xi([0, ue, -4, Dt]);
 var Lu = class extends x {
   constructor(e) {
     super(e);
   }
-}, zu = It(class extends x {
+}, zu = Nt(class extends x {
   constructor(e) {
     super(e);
   }
-}, [0, fe, [0, 1, ie, G, kl], Ot]), Mo = class extends x {
+}, [0, fe, [0, 1, ie, G, Sl], Dt]), To = class extends x {
   constructor(e) {
     super(e);
   }
@@ -2034,35 +2034,35 @@ var Lu = class extends x {
     super(e);
   }
   ma() {
-    const e = Na(this);
-    return e ?? qt();
+    const e = Ba(this);
+    return e ?? $t();
   }
 }, Ou = class extends x {
   constructor(e) {
     super(e);
   }
-}, Ml = [1, 2], Du = It(class extends x {
+}, Tl = [1, 2], Du = Nt(class extends x {
   constructor(e) {
     super(e);
   }
-}, [0, fe, [0, Ml, j, [0, ws], j, [0, pl], ie, G], Ot]), xs = class extends x {
+}, [0, fe, [0, Tl, j, [0, xs], j, [0, gl], ie, G], Dt]), ks = class extends x {
   constructor(e) {
     super(e);
   }
-}, Tl = [0, G, ie, ue, be, -1], To = class extends x {
+}, Cl = [0, G, ie, ue, be, -1], Co = class extends x {
   constructor(e) {
     super(e);
   }
-}, Fu = [0, $, -1], Co = class extends x {
+}, Fu = [0, $, -1], Po = class extends x {
   constructor(e) {
     super(e);
   }
-}, hi = [1, 2, 3, 4, 5], wi = class extends x {
+}, hi = [1, 2, 3, 4, 5], xi = class extends x {
   constructor(e) {
     super(e);
   }
   g() {
-    return Na(this) != null;
+    return Ba(this) != null;
   }
   h() {
     return Xe(this, 2) != null;
@@ -2072,59 +2072,47 @@ var Lu = class extends x {
     super(e);
   }
   g() {
-    return Ta(pn(this, 2)) ?? !1;
+    return Ca(gn(this, 2)) ?? !1;
   }
-}, Cl = [0, pl, G, [0, ie, Ot, -1], [0, vu, Ot]], le = [0, Cl, $, [0, hi, j, vl, j, ml, j, gl, j, bl, j, yl], Fe], qi = class extends x {
+}, Pl = [0, gl, G, [0, ie, Dt, -1], [0, vu, Dt]], le = [0, Pl, $, [0, hi, j, wl, j, yl, j, ml, j, vl, j, bl], Fe], $i = class extends x {
   constructor(e) {
     super(e);
   }
-}, ks = [0, le, ue, -1, ie], Iu = tt(502141897, qi);
-he[502141897] = ks;
-var Nu = It(class extends x {
+}, Ss = [0, le, ue, -1, ie], Iu = tt(502141897, $i);
+he[502141897] = Ss;
+var Nu = Nt(class extends x {
   constructor(e) {
     super(e);
   }
-}, [0, [0, Fe, -1, bu, wu], Pu]), Pl = class extends x {
+}, [0, [0, Fe, -1, bu, wu], Pu]), Ll = class extends x {
   constructor(e) {
     super(e);
   }
-}, Ll = class extends x {
+}, zl = class extends x {
   constructor(e) {
     super(e);
   }
-}, Ss = [0, le, ue, [0, le], $], zl = [0, le, ks, Ss, ue, [0, [0, Cl]]], Bu = tt(508968150, Ll);
-he[508968150] = zl, he[508968149] = Ss;
-var Rl = class extends x {
+}, _s = [0, le, ue, [0, le], $], Rl = [0, le, Ss, _s, ue, [0, [0, Pl]]], Bu = tt(508968150, zl);
+he[508968150] = Rl, he[508968149] = _s;
+var Ol = class extends x {
   constructor(e) {
     super(e);
   }
-}, ju = tt(513916220, Rl);
-he[513916220] = [0, le, zl, ie];
-var tn = class extends x {
+}, ju = tt(513916220, Ol);
+he[513916220] = [0, le, Rl, ie];
+var nn = class extends x {
   constructor(e) {
     super(e);
   }
   h() {
-    return F(this, xs, 2);
+    return F(this, ks, 2);
   }
   g() {
     Y(this, 2);
   }
-}, Ol = [0, le, Tl];
-he[478825465] = Ol;
+}, Dl = [0, le, Cl];
+he[478825465] = Dl;
 var Gu = class extends x {
-  constructor(e) {
-    super(e);
-  }
-}, Dl = class extends x {
-  constructor(e) {
-    super(e);
-  }
-}, _s = class extends x {
-  constructor(e) {
-    super(e);
-  }
-}, Es = class extends x {
   constructor(e) {
     super(e);
   }
@@ -2132,15 +2120,23 @@ var Gu = class extends x {
   constructor(e) {
     super(e);
   }
-}, Po = [0, le, [0, le], Ol, -1], Il = [0, le, ue, ie], As = [0, le, ue], Nl = [0, le, Il, As, ue], Uu = tt(479097054, Fl);
-he[479097054] = [0, le, Nl, Po], he[463370452] = Po, he[464864288] = Il;
-var Hu = tt(462713202, Es);
-he[462713202] = Nl, he[474472470] = As;
-var Yu = class extends x {
+}, Es = class extends x {
   constructor(e) {
     super(e);
   }
-}, Bl = class extends x {
+}, As = class extends x {
+  constructor(e) {
+    super(e);
+  }
+}, Il = class extends x {
+  constructor(e) {
+    super(e);
+  }
+}, Lo = [0, le, [0, le], Dl, -1], Nl = [0, le, ue, ie], Ms = [0, le, ue], Bl = [0, le, Nl, Ms, ue], Uu = tt(479097054, Il);
+he[479097054] = [0, le, Bl, Lo], he[463370452] = Lo, he[464864288] = Nl;
+var Hu = tt(462713202, As);
+he[462713202] = Bl, he[474472470] = Ms;
+var Yu = class extends x {
   constructor(e) {
     super(e);
   }
@@ -2152,29 +2148,33 @@ var Yu = class extends x {
   constructor(e) {
     super(e);
   }
-}, Ms = [0, le, ue, -1, ie], Cr = [0, le, ue, $];
-Gl.prototype.g = Vi([0, le, As, [0, le], ks, Ss, Ms, Cr]);
-var Ul = class extends x {
+}, Ul = class extends x {
   constructor(e) {
     super(e);
   }
-}, Wu = tt(456383383, Ul);
-he[456383383] = [0, le, Tl];
+}, Ts = [0, le, ue, -1, ie], Pr = [0, le, ue, $];
+Ul.prototype.g = Xi([0, le, Ms, [0, le], Ss, _s, Ts, Pr]);
 var Hl = class extends x {
   constructor(e) {
     super(e);
   }
-}, Vu = tt(476348187, Hl);
-he[476348187] = [0, le, Fu];
+}, Wu = tt(456383383, Hl);
+he[456383383] = [0, le, Cl];
 var Yl = class extends x {
   constructor(e) {
     super(e);
   }
-}, Lo = class extends x {
+}, Vu = tt(476348187, Yl);
+he[476348187] = [0, le, Fu];
+var Wl = class extends x {
   constructor(e) {
     super(e);
   }
-}, Wl = [0, Fe, -1], Xu = tt(458105876, class extends x {
+}, zo = class extends x {
+  constructor(e) {
+    super(e);
+  }
+}, Vl = [0, Fe, -1], Xu = tt(458105876, class extends x {
   constructor(e) {
     super(e);
   }
@@ -2182,99 +2182,99 @@ var Yl = class extends x {
     var e = this.u;
     const t = 0 | e[_], n = 2 & t;
     return e = (function(i, r, s) {
-      var o = Lo;
+      var o = zo;
       const a = 2 & r;
       let l = !1;
       if (s == null) {
-        if (a) return fo();
+        if (a) return po();
         s = [];
-      } else if (s.constructor === ct) {
+      } else if (s.constructor === ut) {
         if ((2 & s.M) == 0 || a) return s;
         s = s.da();
       } else Array.isArray(s) ? l = !!(2 & (0 | s[_])) : s = [];
       if (a) {
-        if (!s.length) return fo();
-        l || (l = !0, xn(s));
-      } else l && (l = !1, s = Ba(s));
-      return l || (64 & (0 | s[_]) ? s[_] &= -33 : 32 & r && Mi(s, 32)), Q(i, r, 2, o = new ct(s, o, eu, void 0)), o;
-    })(e, t, St(e, t, 2)), !n && Lo && (e.pa = !0), e;
+        if (!s.length) return po();
+        l || (l = !0, kn(s));
+      } else l && (l = !1, s = ja(s));
+      return l || (64 & (0 | s[_]) ? s[_] &= -33 : 32 & r && Ti(s, 32)), Q(i, r, 2, o = new ut(s, o, eu, void 0)), o;
+    })(e, t, _t(e, t, 2)), !n && zo && (e.pa = !0), e;
   }
 });
-he[458105876] = [0, Wl, yu, [!0, Ot, [0, G, -1, be]]];
-var Ts = class extends x {
+he[458105876] = [0, Vl, yu, [!0, Dt, [0, G, -1, be]]];
+var Cs = class extends x {
   constructor(e) {
     super(e);
   }
-}, Vl = tt(458105758, Ts);
-he[458105758] = [0, le, G, Wl];
-var Xl = class extends x {
-  constructor(e) {
-    super(e);
-  }
-}, qu = tt(443442058, Xl);
-he[443442058] = [0, le, G, ie, ue, be, -1, $, ue], he[514774813] = Ms;
+}, Xl = tt(458105758, Cs);
+he[458105758] = [0, le, G, Vl];
 var ql = class extends x {
   constructor(e) {
     super(e);
   }
-}, $u = tt(516587230, ql);
-function Pr(e, t) {
-  return t = t ? t.clone() : new xs(), e.displayNamesLocale !== void 0 ? Y(t, 1, Sn(e.displayNamesLocale)) : e.displayNamesLocale === void 0 && Y(t, 1), e.maxResults !== void 0 ? ut(t, 2, e.maxResults) : "maxResults" in e && Y(t, 2), e.scoreThreshold !== void 0 ? k(t, 3, e.scoreThreshold) : "scoreThreshold" in e && Y(t, 3), e.categoryAllowlist !== void 0 ? bi(t, 4, e.categoryAllowlist) : "categoryAllowlist" in e && Y(t, 4), e.categoryDenylist !== void 0 ? bi(t, 5, e.categoryDenylist) : "categoryDenylist" in e && Y(t, 5), t;
+}, qu = tt(443442058, ql);
+he[443442058] = [0, le, G, ie, ue, be, -1, $, ue], he[514774813] = Ts;
+var $l = class extends x {
+  constructor(e) {
+    super(e);
+  }
+}, $u = tt(516587230, $l);
+function Lr(e, t) {
+  return t = t ? t.clone() : new ks(), e.displayNamesLocale !== void 0 ? Y(t, 1, _n(e.displayNamesLocale)) : e.displayNamesLocale === void 0 && Y(t, 1), e.maxResults !== void 0 ? ht(t, 2, e.maxResults) : "maxResults" in e && Y(t, 2), e.scoreThreshold !== void 0 ? k(t, 3, e.scoreThreshold) : "scoreThreshold" in e && Y(t, 3), e.categoryAllowlist !== void 0 ? vi(t, 4, e.categoryAllowlist) : "categoryAllowlist" in e && Y(t, 4), e.categoryDenylist !== void 0 ? vi(t, 5, e.categoryDenylist) : "categoryDenylist" in e && Y(t, 5), t;
 }
-function Cs(e, t = -1, n = "") {
+function Ps(e, t = -1, n = "") {
   return { categories: e.map(((i) => ({ index: Ve(i, 1) ?? 0 ?? -1, score: ae(i, 2) ?? 0, categoryName: Xe(i, 3) ?? "" ?? "", displayName: Xe(i, 4) ?? "" ?? "" }))), headIndex: t, headName: n };
 }
-function $l(e) {
-  var t = Wt(e, 3, Ft, Yt()), n = Wt(e, 2, kn, Yt()), i = Wt(e, 1, fn, Yt()), r = Wt(e, 9, fn, Yt());
+function Kl(e) {
+  var t = Vt(e, 3, It, Wt()), n = Vt(e, 2, Sn, Wt()), i = Vt(e, 1, pn, Wt()), r = Vt(e, 9, pn, Wt());
   const s = { categories: [], keypoints: [] };
   for (let o = 0; o < t.length; o++) s.categories.push({ score: t[o], index: n[o] ?? -1, categoryName: i[o] ?? "", displayName: r[o] ?? "" });
-  if ((t = F(e, dr, 4)?.h()) && (s.boundingBox = { originX: Ve(t, 1) ?? 0, originY: Ve(t, 2) ?? 0, width: Ve(t, 3) ?? 0, height: Ve(t, 4) ?? 0, angle: 0 }), F(e, dr, 4)?.g().length) for (const o of F(e, dr, 4).g()) s.keypoints.push({ x: ci(o, 1) ?? 0, y: ci(o, 2) ?? 0, score: ci(o, 4) ?? 0, label: Xe(o, 3) ?? "" });
+  if ((t = F(e, fr, 4)?.h()) && (s.boundingBox = { originX: Ve(t, 1) ?? 0, originY: Ve(t, 2) ?? 0, width: Ve(t, 3) ?? 0, height: Ve(t, 4) ?? 0, angle: 0 }), F(e, fr, 4)?.g().length) for (const o of F(e, fr, 4).g()) s.keypoints.push({ x: ci(o, 1) ?? 0, y: ci(o, 2) ?? 0, score: ci(o, 4) ?? 0, label: Xe(o, 3) ?? "" });
   return s;
 }
-function $i(e) {
+function Ki(e) {
   const t = [];
-  for (const n of xt(e, El, 1)) t.push({ x: ae(n, 1) ?? 0, y: ae(n, 2) ?? 0, z: ae(n, 3) ?? 0, visibility: ae(n, 4) ?? 0 });
+  for (const n of kt(e, Al, 1)) t.push({ x: ae(n, 1) ?? 0, y: ae(n, 2) ?? 0, z: ae(n, 3) ?? 0, visibility: ae(n, 4) ?? 0 });
   return t;
 }
-function Gn(e) {
+function Un(e) {
   const t = [];
-  for (const n of xt(e, _l, 1)) t.push({ x: ae(n, 1) ?? 0, y: ae(n, 2) ?? 0, z: ae(n, 3) ?? 0, visibility: ae(n, 4) ?? 0 });
+  for (const n of kt(e, El, 1)) t.push({ x: ae(n, 1) ?? 0, y: ae(n, 2) ?? 0, z: ae(n, 3) ?? 0, visibility: ae(n, 4) ?? 0 });
   return t;
 }
-function zo(e) {
+function Ro(e) {
   return Array.from(e, ((t) => t > 127 ? t - 256 : t));
 }
-function Ro(e, t) {
+function Oo(e, t) {
   if (e.length !== t.length) throw Error(`Cannot compute cosine similarity between embeddings of different sizes (${e.length} vs. ${t.length}).`);
   let n = 0, i = 0, r = 0;
   for (let s = 0; s < e.length; s++) n += e[s] * t[s], i += e[s] * e[s], r += t[s] * t[s];
   if (i <= 0 || r <= 0) throw Error("Cannot compute cosine similarity on embedding with 0 norm.");
   return n / Math.sqrt(i * r);
 }
-let ri;
-he[516587230] = [0, le, Ms, Cr, ue], he[518928384] = Cr;
+let si;
+he[516587230] = [0, le, Ts, Pr, ue], he[518928384] = Pr;
 const Ku = new Uint8Array([0, 97, 115, 109, 1, 0, 0, 0, 1, 5, 1, 96, 0, 1, 123, 3, 2, 1, 0, 10, 10, 1, 8, 0, 65, 0, 253, 15, 253, 98, 11]);
-async function Kl() {
-  if (ri === void 0) try {
-    await WebAssembly.instantiate(Ku), ri = !0;
+async function Jl() {
+  if (si === void 0) try {
+    await WebAssembly.instantiate(Ku), si = !0;
   } catch {
-    ri = !1;
+    si = !1;
   }
-  return ri;
+  return si;
 }
-async function Fn(e, t = Su``) {
-  const n = await Kl() ? "wasm_internal" : "wasm_nosimd_internal";
+async function In(e, t = Su``) {
+  const n = await Jl() ? "wasm_internal" : "wasm_nosimd_internal";
   return { wasmLoaderPath: `${t}/${e}_${n}.js`, wasmBinaryPath: `${t}/${e}_${n}.wasm` };
 }
-var Ht = class {
+var Yt = class {
 };
-function Jl() {
+function Zl() {
   var e = navigator;
   return typeof OffscreenCanvas < "u" && (!(function(t = navigator) {
     return (t = t.userAgent).includes("Safari") && !t.includes("Chrome");
   })(e) || !!((e = e.userAgent.match(/Version\/([\d]+).*Safari/)) && e.length >= 1 && Number(e[1]) >= 17));
 }
-async function Oo(e) {
+async function Do(e) {
   if (typeof importScripts != "function") {
     const t = document.createElement("script");
     return t.src = e.toString(), t.crossOrigin = "anonymous", new Promise(((n, i) => {
@@ -2287,20 +2287,20 @@ async function Oo(e) {
   }
   importScripts(e.toString());
 }
-function Zl(e) {
+function Ql(e) {
   return e.videoWidth !== void 0 ? [e.videoWidth, e.videoHeight] : e.naturalWidth !== void 0 ? [e.naturalWidth, e.naturalHeight] : e.displayWidth !== void 0 ? [e.displayWidth, e.displayHeight] : [e.width, e.height];
 }
 function S(e, t, n) {
   e.m || console.error("No wasm multistream support detected: ensure dependency inclusion of :gl_graph_runner_internal_multi_input target"), n(t = e.i.stringToNewUTF8(t)), e.i._free(t);
 }
-function Do(e, t, n) {
+function Fo(e, t, n) {
   if (!e.i.canvas) throw Error("No OpenGL canvas configured.");
   if (n ? e.i._bindTextureToStream(n) : e.i._bindTextureToCanvas(), !(n = e.i.canvas.getContext("webgl2") || e.i.canvas.getContext("webgl"))) throw Error("Failed to obtain WebGL context from the provided canvas. `getContext()` should only be invoked with `webgl` or `webgl2`.");
   e.i.gpuOriginForWebTexturesIsBottomLeft && n.pixelStorei(n.UNPACK_FLIP_Y_WEBGL, !0), n.texImage2D(n.TEXTURE_2D, 0, n.RGBA, n.RGBA, n.UNSIGNED_BYTE, t), e.i.gpuOriginForWebTexturesIsBottomLeft && n.pixelStorei(n.UNPACK_FLIP_Y_WEBGL, !1);
-  const [i, r] = Zl(t);
+  const [i, r] = Ql(t);
   return !e.l || i === e.i.canvas.width && r === e.i.canvas.height || (e.i.canvas.width = i, e.i.canvas.height = r), [i, r];
 }
-function Fo(e, t, n) {
+function Io(e, t, n) {
   e.m || console.error("No wasm multistream support detected: ensure dependency inclusion of :gl_graph_runner_internal_multi_input target");
   const i = new Uint32Array(t.length);
   for (let r = 0; r < t.length; r++) i[r] = e.i.stringToNewUTF8(t[r]);
@@ -2311,36 +2311,36 @@ function Fo(e, t, n) {
 function st(e, t, n) {
   e.i.simpleListeners = e.i.simpleListeners || {}, e.i.simpleListeners[t] = n;
 }
-function At(e, t, n) {
+function Mt(e, t, n) {
   let i = [];
   e.i.simpleListeners = e.i.simpleListeners || {}, e.i.simpleListeners[t] = (r, s, o) => {
     s ? (n(i, o), i = []) : i.push(r);
   };
 }
-Ht.forVisionTasks = function(e) {
-  return Fn("vision", e);
-}, Ht.forTextTasks = function(e) {
-  return Fn("text", e);
-}, Ht.forGenAiExperimentalTasks = function(e) {
-  return Fn("genai_experimental", e);
-}, Ht.forGenAiTasks = function(e) {
-  return Fn("genai", e);
-}, Ht.forAudioTasks = function(e) {
-  return Fn("audio", e);
-}, Ht.isSimdSupported = function() {
-  return Kl();
+Yt.forVisionTasks = function(e) {
+  return In("vision", e);
+}, Yt.forTextTasks = function(e) {
+  return In("text", e);
+}, Yt.forGenAiExperimentalTasks = function(e) {
+  return In("genai_experimental", e);
+}, Yt.forGenAiTasks = function(e) {
+  return In("genai", e);
+}, Yt.forAudioTasks = function(e) {
+  return In("audio", e);
+}, Yt.isSimdSupported = function() {
+  return Jl();
 };
 async function Ju(e, t, n, i) {
   return e = await (async (r, s, o, a, l) => {
-    if (s && await Oo(s), !self.ModuleFactory || o && (await Oo(o), !self.ModuleFactory)) throw Error("ModuleFactory not set.");
+    if (s && await Do(s), !self.ModuleFactory || o && (await Do(o), !self.ModuleFactory)) throw Error("ModuleFactory not set.");
     return self.Module && l && ((s = self.Module).locateFile = l.locateFile, l.mainScriptUrlOrBlob && (s.mainScriptUrlOrBlob = l.mainScriptUrlOrBlob)), l = await self.ModuleFactory(self.Module || l), self.ModuleFactory = self.Module = void 0, new r(l, a);
   })(e, n.wasmLoaderPath, n.assetLoaderPath, t, { locateFile: (r) => r.endsWith(".wasm") ? n.wasmBinaryPath.toString() : n.assetBinaryPath && r.endsWith(".data") ? n.assetBinaryPath.toString() : r }), await e.o(i), e;
 }
-function fr(e, t) {
-  const n = F(e.baseOptions, wi, 1) || new wi();
-  typeof t == "string" ? (Y(n, 2, Sn(t)), Y(n, 1)) : t instanceof Uint8Array && (Y(n, 1, Wr(t, !1)), Y(n, 2)), A(e.baseOptions, 0, 1, n);
+function pr(e, t) {
+  const n = F(e.baseOptions, xi, 1) || new xi();
+  typeof t == "string" ? (Y(n, 2, _n(t)), Y(n, 1)) : t instanceof Uint8Array && (Y(n, 1, Vr(t, !1)), Y(n, 2)), A(e.baseOptions, 0, 1, n);
 }
-function Io(e) {
+function No(e) {
   try {
     const t = e.G.length;
     if (t === 1) throw Error(e.G[0].message);
@@ -2352,16 +2352,16 @@ function Io(e) {
 function v(e, t) {
   e.B = Math.max(e.B, t);
 }
-function Ki(e, t) {
+function Ji(e, t) {
   e.A = new we(), Be(e.A, "PassThroughCalculator"), W(e.A, "free_memory"), O(e.A, "free_memory_unused_out"), V(t, "free_memory"), je(t, e.A);
 }
-function mn(e, t) {
+function yn(e, t) {
   W(e.A, t), O(e.A, t + "_unused_out");
 }
-function Ji(e) {
+function Zi(e) {
   e.g.addBoolToStream(!0, "free_memory", e.B);
 }
-var Lr = class {
+var zr = class {
   constructor(e) {
     this.g = e, this.G = [], this.B = 0, this.g.setAutoRenderToScreen(!1);
   }
@@ -2369,14 +2369,14 @@ var Lr = class {
     if (t) {
       const n = e.baseOptions || {};
       if (e.baseOptions?.modelAssetBuffer && e.baseOptions?.modelAssetPath) throw Error("Cannot set both baseOptions.modelAssetPath and baseOptions.modelAssetBuffer");
-      if (!(F(this.baseOptions, wi, 1)?.g() || F(this.baseOptions, wi, 1)?.h() || e.baseOptions?.modelAssetBuffer || e.baseOptions?.modelAssetPath)) throw Error("Either baseOptions.modelAssetPath or baseOptions.modelAssetBuffer must be set");
+      if (!(F(this.baseOptions, xi, 1)?.g() || F(this.baseOptions, xi, 1)?.h() || e.baseOptions?.modelAssetBuffer || e.baseOptions?.modelAssetPath)) throw Error("Either baseOptions.modelAssetPath or baseOptions.modelAssetBuffer must be set");
       if ((function(i, r) {
-        let s = F(i.baseOptions, Co, 3);
+        let s = F(i.baseOptions, Po, 3);
         if (!s) {
-          var o = s = new Co(), a = new So();
-          Bn(o, 4, hi, a);
+          var o = s = new Po(), a = new _o();
+          jn(o, 4, hi, a);
         }
-        "delegate" in r && (r.delegate === "GPU" ? (r = s, o = new _u(), Bn(r, 2, hi, o)) : (r = s, o = new So(), Bn(r, 4, hi, o))), A(i.baseOptions, 0, 3, s);
+        "delegate" in r && (r.delegate === "GPU" ? (r = s, o = new _u(), jn(r, 2, hi, o)) : (r = s, o = new _o(), jn(r, 4, hi, o))), A(i.baseOptions, 0, 3, s);
       })(this, n), n.modelAssetPath) return fetch(n.modelAssetPath.toString()).then(((i) => {
         if (i.ok) return i.arrayBuffer();
         throw Error(`Failed to fetch model: ${n.modelAssetPath} (${i.status})`);
@@ -2385,9 +2385,9 @@ var Lr = class {
           this.g.i.FS_unlink("/model.dat");
         } catch {
         }
-        this.g.i.FS_createDataFile("/", "model.dat", new Uint8Array(i), !0, !1, !1), fr(this, "/model.dat"), this.m(), this.J();
+        this.g.i.FS_createDataFile("/", "model.dat", new Uint8Array(i), !0, !1, !1), pr(this, "/model.dat"), this.m(), this.J();
       }));
-      if (n.modelAssetBuffer instanceof Uint8Array) fr(this, n.modelAssetBuffer);
+      if (n.modelAssetBuffer instanceof Uint8Array) pr(this, n.modelAssetBuffer);
       else if (n.modelAssetBuffer) return (async function(i) {
         const r = [];
         for (var s = 0; ; ) {
@@ -2401,7 +2401,7 @@ var Lr = class {
         for (const o of r) i.set(o, s), s += o.length;
         return i;
       })(n.modelAssetBuffer).then(((i) => {
-        fr(this, i), this.m(), this.J();
+        pr(this, i), this.m(), this.J();
       }));
     }
     return this.m(), this.J(), Promise.resolve();
@@ -2418,20 +2418,20 @@ var Lr = class {
   setGraph(e, t) {
     this.g.attachErrorListener(((n, i) => {
       this.G.push(Error(i));
-    })), this.g.Ha(), this.g.setGraph(e, t), this.A = void 0, Io(this);
+    })), this.g.Ha(), this.g.setGraph(e, t), this.A = void 0, No(this);
   }
   finishProcessing() {
-    this.g.finishProcessing(), Io(this);
+    this.g.finishProcessing(), No(this);
   }
   close() {
     this.A = void 0, this.g.closeGraph();
   }
 };
-function wt(e, t) {
+function xt(e, t) {
   if (!e) throw Error(`Unable to obtain required WebGL resource: ${t}`);
   return e;
 }
-Lr.prototype.close = Lr.prototype.close;
+zr.prototype.close = zr.prototype.close;
 class Zu {
   constructor(t, n, i, r) {
     this.g = t, this.h = n, this.m = i, this.l = r;
@@ -2443,37 +2443,37 @@ class Zu {
     this.g.deleteVertexArray(this.h), this.g.deleteBuffer(this.m), this.g.deleteBuffer(this.l);
   }
 }
-function No(e, t, n) {
+function Bo(e, t, n) {
   const i = e.g;
-  if (n = wt(i.createShader(n), "Failed to create WebGL shader"), i.shaderSource(n, t), i.compileShader(n), !i.getShaderParameter(n, i.COMPILE_STATUS)) throw Error(`Could not compile WebGL shader: ${i.getShaderInfoLog(n)}`);
+  if (n = xt(i.createShader(n), "Failed to create WebGL shader"), i.shaderSource(n, t), i.compileShader(n), !i.getShaderParameter(n, i.COMPILE_STATUS)) throw Error(`Could not compile WebGL shader: ${i.getShaderInfoLog(n)}`);
   return i.attachShader(e.h, n), n;
 }
-function Bo(e, t) {
-  const n = e.g, i = wt(n.createVertexArray(), "Failed to create vertex array");
+function jo(e, t) {
+  const n = e.g, i = xt(n.createVertexArray(), "Failed to create vertex array");
   n.bindVertexArray(i);
-  const r = wt(n.createBuffer(), "Failed to create buffer");
+  const r = xt(n.createBuffer(), "Failed to create buffer");
   n.bindBuffer(n.ARRAY_BUFFER, r), n.enableVertexAttribArray(e.P), n.vertexAttribPointer(e.P, 2, n.FLOAT, !1, 0, 0), n.bufferData(n.ARRAY_BUFFER, new Float32Array([-1, -1, -1, 1, 1, 1, 1, -1]), n.STATIC_DRAW);
-  const s = wt(n.createBuffer(), "Failed to create buffer");
+  const s = xt(n.createBuffer(), "Failed to create buffer");
   return n.bindBuffer(n.ARRAY_BUFFER, s), n.enableVertexAttribArray(e.J), n.vertexAttribPointer(e.J, 2, n.FLOAT, !1, 0, 0), n.bufferData(n.ARRAY_BUFFER, new Float32Array(t ? [0, 1, 0, 0, 1, 0, 1, 1] : [0, 0, 0, 1, 1, 1, 1, 0]), n.STATIC_DRAW), n.bindBuffer(n.ARRAY_BUFFER, null), n.bindVertexArray(null), new Zu(n, i, r, s);
 }
-function Ps(e, t) {
+function Ls(e, t) {
   if (e.g) {
     if (t !== e.g) throw Error("Cannot change GL context once initialized");
   } else e.g = t;
 }
-function Ls(e, t, n, i) {
-  return Ps(e, t), e.h || (e.m(), e.C()), n ? (e.s || (e.s = Bo(e, !0)), n = e.s) : (e.v || (e.v = Bo(e, !1)), n = e.v), t.useProgram(e.h), n.bind(), e.l(), e = i(), n.g.bindVertexArray(null), e;
-}
-function Zi(e, t, n) {
-  return Ps(e, t), e = wt(t.createTexture(), "Failed to create texture"), t.bindTexture(t.TEXTURE_2D, e), t.texParameteri(t.TEXTURE_2D, t.TEXTURE_WRAP_S, t.CLAMP_TO_EDGE), t.texParameteri(t.TEXTURE_2D, t.TEXTURE_WRAP_T, t.CLAMP_TO_EDGE), t.texParameteri(t.TEXTURE_2D, t.TEXTURE_MIN_FILTER, n ?? t.LINEAR), t.texParameteri(t.TEXTURE_2D, t.TEXTURE_MAG_FILTER, n ?? t.LINEAR), t.bindTexture(t.TEXTURE_2D, null), e;
+function zs(e, t, n, i) {
+  return Ls(e, t), e.h || (e.m(), e.C()), n ? (e.s || (e.s = jo(e, !0)), n = e.s) : (e.v || (e.v = jo(e, !1)), n = e.v), t.useProgram(e.h), n.bind(), e.l(), e = i(), n.g.bindVertexArray(null), e;
 }
 function Qi(e, t, n) {
-  Ps(e, t), e.A || (e.A = wt(t.createFramebuffer(), "Failed to create framebuffe.")), t.bindFramebuffer(t.FRAMEBUFFER, e.A), t.framebufferTexture2D(t.FRAMEBUFFER, t.COLOR_ATTACHMENT0, t.TEXTURE_2D, n, 0);
+  return Ls(e, t), e = xt(t.createTexture(), "Failed to create texture"), t.bindTexture(t.TEXTURE_2D, e), t.texParameteri(t.TEXTURE_2D, t.TEXTURE_WRAP_S, t.CLAMP_TO_EDGE), t.texParameteri(t.TEXTURE_2D, t.TEXTURE_WRAP_T, t.CLAMP_TO_EDGE), t.texParameteri(t.TEXTURE_2D, t.TEXTURE_MIN_FILTER, n ?? t.LINEAR), t.texParameteri(t.TEXTURE_2D, t.TEXTURE_MAG_FILTER, n ?? t.LINEAR), t.bindTexture(t.TEXTURE_2D, null), e;
 }
-function zs(e) {
+function er(e, t, n) {
+  Ls(e, t), e.A || (e.A = xt(t.createFramebuffer(), "Failed to create framebuffe.")), t.bindFramebuffer(t.FRAMEBUFFER, e.A), t.framebufferTexture2D(t.FRAMEBUFFER, t.COLOR_ATTACHMENT0, t.TEXTURE_2D, n, 0);
+}
+function Rs(e) {
   e.g?.bindFramebuffer(e.g.FRAMEBUFFER, null);
 }
-var Rs = class {
+var Os = class {
   G() {
     return `
   precision mediump float;
@@ -2486,14 +2486,14 @@ var Rs = class {
   }
   m() {
     const e = this.g;
-    if (this.h = wt(e.createProgram(), "Failed to create WebGL program"), this.Z = No(this, `
+    if (this.h = xt(e.createProgram(), "Failed to create WebGL program"), this.Z = Bo(this, `
   attribute vec2 aVertex;
   attribute vec2 aTex;
   varying vec2 vTex;
   void main(void) {
     gl_Position = vec4(aVertex, 0.0, 1.0);
     vTex = aTex;
-  }`, e.VERTEX_SHADER), this.Y = No(this, this.G(), e.FRAGMENT_SHADER), e.linkProgram(this.h), !e.getProgramParameter(this.h, e.LINK_STATUS)) throw Error(`Error during program linking: ${e.getProgramInfoLog(this.h)}`);
+  }`, e.VERTEX_SHADER), this.Y = Bo(this, this.G(), e.FRAGMENT_SHADER), e.linkProgram(this.h), !e.getProgramParameter(this.h, e.LINK_STATUS)) throw Error(`Error during program linking: ${e.getProgramInfoLog(this.h)}`);
     this.P = e.getAttribLocation(this.h, "aVertex"), this.J = e.getAttribLocation(this.h, "aTex");
   }
   C() {
@@ -2508,7 +2508,7 @@ var Rs = class {
     this.A && this.g.deleteFramebuffer(this.A), this.v && this.v.close(), this.s && this.s.close();
   }
 };
-function mt(e, t) {
+function yt(e, t) {
   switch (t) {
     case 0:
       return e.g.find(((n) => n instanceof Uint8Array));
@@ -2520,15 +2520,15 @@ function mt(e, t) {
       throw Error(`Type is not supported: ${t}`);
   }
 }
-function zr(e) {
-  var t = mt(e, 1);
+function Rr(e) {
+  var t = yt(e, 1);
   if (!t) {
-    if (t = mt(e, 0)) t = new Float32Array(t).map(((i) => i / 255));
+    if (t = yt(e, 0)) t = new Float32Array(t).map(((i) => i / 255));
     else {
       t = new Float32Array(e.width * e.height);
-      const i = yn(e);
-      var n = Os(e);
-      if (Qi(n, i, Ql(e)), "iPad Simulator;iPhone Simulator;iPod Simulator;iPad;iPhone;iPod".split(";").includes(navigator.platform) || navigator.userAgent.includes("Mac") && "document" in self && "ontouchend" in self.document) {
+      const i = bn(e);
+      var n = Ds(e);
+      if (er(n, i, ec(e)), "iPad Simulator;iPhone Simulator;iPod Simulator;iPad;iPhone;iPod".split(";").includes(navigator.platform) || navigator.userAgent.includes("Mac") && "document" in self && "ontouchend" in self.document) {
         n = new Float32Array(e.width * e.height * 4), i.readPixels(0, 0, e.width, e.height, i.RGBA, i.FLOAT, n);
         for (let r = 0, s = 0; r < t.length; ++r, s += 4) t[r] = n[s];
       } else i.readPixels(0, 0, e.width, e.height, i.RED, i.FLOAT, t);
@@ -2537,62 +2537,62 @@ function zr(e) {
   }
   return t;
 }
-function Ql(e) {
-  let t = mt(e, 2);
+function ec(e) {
+  let t = yt(e, 2);
   if (!t) {
-    const n = yn(e);
-    t = tc(e);
-    const i = zr(e), r = ec(e);
-    n.texImage2D(n.TEXTURE_2D, 0, r, e.width, e.height, 0, n.RED, n.FLOAT, i), Rr(e);
+    const n = bn(e);
+    t = nc(e);
+    const i = Rr(e), r = tc(e);
+    n.texImage2D(n.TEXTURE_2D, 0, r, e.width, e.height, 0, n.RED, n.FLOAT, i), Or(e);
   }
   return t;
 }
-function yn(e) {
+function bn(e) {
   if (!e.canvas) throw Error("Conversion to different image formats require that a canvas is passed when initializing the image.");
-  return e.h || (e.h = wt(e.canvas.getContext("webgl2"), "You cannot use a canvas that is already bound to a different type of rendering context.")), e.h;
-}
-function ec(e) {
-  if (e = yn(e), !si) if (e.getExtension("EXT_color_buffer_float") && e.getExtension("OES_texture_float_linear") && e.getExtension("EXT_float_blend")) si = e.R32F;
-  else {
-    if (!e.getExtension("EXT_color_buffer_half_float")) throw Error("GPU does not fully support 4-channel float32 or float16 formats");
-    si = e.R16F;
-  }
-  return si;
-}
-function Os(e) {
-  return e.l || (e.l = new Rs()), e.l;
+  return e.h || (e.h = xt(e.canvas.getContext("webgl2"), "You cannot use a canvas that is already bound to a different type of rendering context.")), e.h;
 }
 function tc(e) {
-  const t = yn(e);
-  t.viewport(0, 0, e.width, e.height), t.activeTexture(t.TEXTURE0);
-  let n = mt(e, 2);
-  return n || (n = Zi(Os(e), t, e.m ? t.LINEAR : t.NEAREST), e.g.push(n), e.j = !0), t.bindTexture(t.TEXTURE_2D, n), n;
+  if (e = bn(e), !oi) if (e.getExtension("EXT_color_buffer_float") && e.getExtension("OES_texture_float_linear") && e.getExtension("EXT_float_blend")) oi = e.R32F;
+  else {
+    if (!e.getExtension("EXT_color_buffer_half_float")) throw Error("GPU does not fully support 4-channel float32 or float16 formats");
+    oi = e.R16F;
+  }
+  return oi;
 }
-function Rr(e) {
+function Ds(e) {
+  return e.l || (e.l = new Os()), e.l;
+}
+function nc(e) {
+  const t = bn(e);
+  t.viewport(0, 0, e.width, e.height), t.activeTexture(t.TEXTURE0);
+  let n = yt(e, 2);
+  return n || (n = Qi(Ds(e), t, e.m ? t.LINEAR : t.NEAREST), e.g.push(n), e.j = !0), t.bindTexture(t.TEXTURE_2D, n), n;
+}
+function Or(e) {
   e.h.bindTexture(e.h.TEXTURE_2D, null);
 }
-var si, pe = class {
+var oi, pe = class {
   constructor(e, t, n, i, r, s, o) {
-    this.g = e, this.m = t, this.j = n, this.canvas = i, this.l = r, this.width = s, this.height = o, this.j && --jo === 0 && console.error("You seem to be creating MPMask instances without invoking .close(). This leaks resources.");
+    this.g = e, this.m = t, this.j = n, this.canvas = i, this.l = r, this.width = s, this.height = o, this.j && --Go === 0 && console.error("You seem to be creating MPMask instances without invoking .close(). This leaks resources.");
   }
   Da() {
-    return !!mt(this, 0);
+    return !!yt(this, 0);
   }
   ja() {
-    return !!mt(this, 1);
+    return !!yt(this, 1);
   }
   R() {
-    return !!mt(this, 2);
+    return !!yt(this, 2);
   }
   ia() {
-    return (t = mt(e = this, 0)) || (t = zr(e), t = new Uint8Array(t.map(((n) => 255 * n))), e.g.push(t)), t;
+    return (t = yt(e = this, 0)) || (t = Rr(e), t = new Uint8Array(t.map(((n) => 255 * n))), e.g.push(t)), t;
     var e, t;
   }
   ha() {
-    return zr(this);
+    return Rr(this);
   }
   N() {
-    return Ql(this);
+    return ec(this);
   }
   clone() {
     const e = [];
@@ -2603,12 +2603,12 @@ var si, pe = class {
       else {
         if (!(t instanceof WebGLTexture)) throw Error(`Type is not supported: ${t}`);
         {
-          const i = yn(this), r = Os(this);
-          i.activeTexture(i.TEXTURE1), n = Zi(r, i, this.m ? i.LINEAR : i.NEAREST), i.bindTexture(i.TEXTURE_2D, n);
-          const s = ec(this);
-          i.texImage2D(i.TEXTURE_2D, 0, s, this.width, this.height, 0, i.RED, i.FLOAT, null), i.bindTexture(i.TEXTURE_2D, null), Qi(r, i, n), Ls(r, i, !1, (() => {
-            tc(this), i.clearColor(0, 0, 0, 0), i.clear(i.COLOR_BUFFER_BIT), i.drawArrays(i.TRIANGLE_FAN, 0, 4), Rr(this);
-          })), zs(r), Rr(this);
+          const i = bn(this), r = Ds(this);
+          i.activeTexture(i.TEXTURE1), n = Qi(r, i, this.m ? i.LINEAR : i.NEAREST), i.bindTexture(i.TEXTURE_2D, n);
+          const s = tc(this);
+          i.texImage2D(i.TEXTURE_2D, 0, s, this.width, this.height, 0, i.RED, i.FLOAT, null), i.bindTexture(i.TEXTURE_2D, null), er(r, i, n), zs(r, i, !1, (() => {
+            nc(this), i.clearColor(0, 0, 0, 0), i.clear(i.COLOR_BUFFER_BIT), i.drawArrays(i.TRIANGLE_FAN, 0, 4), Or(this);
+          })), Rs(r), Or(this);
         }
       }
       e.push(n);
@@ -2616,12 +2616,12 @@ var si, pe = class {
     return new pe(e, this.m, this.R(), this.canvas, this.l, this.width, this.height);
   }
   close() {
-    this.j && yn(this).deleteTexture(mt(this, 2)), jo = -1;
+    this.j && bn(this).deleteTexture(yt(this, 2)), Go = -1;
   }
 };
 pe.prototype.close = pe.prototype.close, pe.prototype.clone = pe.prototype.clone, pe.prototype.getAsWebGLTexture = pe.prototype.N, pe.prototype.getAsFloat32Array = pe.prototype.ha, pe.prototype.getAsUint8Array = pe.prototype.ia, pe.prototype.hasWebGLTexture = pe.prototype.R, pe.prototype.hasFloat32Array = pe.prototype.ja, pe.prototype.hasUint8Array = pe.prototype.Da;
-var jo = 250;
-function lt(e, t) {
+var Go = 250;
+function ct(e, t) {
   switch (t) {
     case 0:
       return e.g.find(((n) => n instanceof ImageData));
@@ -2633,44 +2633,44 @@ function lt(e, t) {
       throw Error(`Type is not supported: ${t}`);
   }
 }
-function nc(e) {
-  var t = lt(e, 0);
+function ic(e) {
+  var t = ct(e, 0);
   if (!t) {
-    t = bn(e);
-    const n = er(e), i = new Uint8Array(e.width * e.height * 4);
-    Qi(n, t, di(e)), t.readPixels(0, 0, e.width, e.height, t.RGBA, t.UNSIGNED_BYTE, i), zs(n), t = new ImageData(new Uint8ClampedArray(i.buffer), e.width, e.height), e.g.push(t);
+    t = vn(e);
+    const n = tr(e), i = new Uint8Array(e.width * e.height * 4);
+    er(n, t, di(e)), t.readPixels(0, 0, e.width, e.height, t.RGBA, t.UNSIGNED_BYTE, i), Rs(n), t = new ImageData(new Uint8ClampedArray(i.buffer), e.width, e.height), e.g.push(t);
   }
   return t;
 }
 function di(e) {
-  let t = lt(e, 2);
+  let t = ct(e, 2);
   if (!t) {
-    const n = bn(e);
+    const n = vn(e);
     t = fi(e);
-    const i = lt(e, 1) || nc(e);
-    n.texImage2D(n.TEXTURE_2D, 0, n.RGBA, n.RGBA, n.UNSIGNED_BYTE, i), Nn(e);
+    const i = ct(e, 1) || ic(e);
+    n.texImage2D(n.TEXTURE_2D, 0, n.RGBA, n.RGBA, n.UNSIGNED_BYTE, i), Bn(e);
   }
   return t;
 }
-function bn(e) {
+function vn(e) {
   if (!e.canvas) throw Error("Conversion to different image formats require that a canvas is passed when initializing the image.");
-  return e.h || (e.h = wt(e.canvas.getContext("webgl2"), "You cannot use a canvas that is already bound to a different type of rendering context.")), e.h;
+  return e.h || (e.h = xt(e.canvas.getContext("webgl2"), "You cannot use a canvas that is already bound to a different type of rendering context.")), e.h;
 }
-function er(e) {
-  return e.l || (e.l = new Rs()), e.l;
+function tr(e) {
+  return e.l || (e.l = new Os()), e.l;
 }
 function fi(e) {
-  const t = bn(e);
+  const t = vn(e);
   t.viewport(0, 0, e.width, e.height), t.activeTexture(t.TEXTURE0);
-  let n = lt(e, 2);
-  return n || (n = Zi(er(e), t), e.g.push(n), e.m = !0), t.bindTexture(t.TEXTURE_2D, n), n;
+  let n = ct(e, 2);
+  return n || (n = Qi(tr(e), t), e.g.push(n), e.m = !0), t.bindTexture(t.TEXTURE_2D, n), n;
 }
-function Nn(e) {
+function Bn(e) {
   e.h.bindTexture(e.h.TEXTURE_2D, null);
 }
-function Go(e) {
-  const t = bn(e);
-  return Ls(er(e), t, !0, (() => (function(n, i) {
+function Uo(e) {
+  const t = vn(e);
+  return zs(tr(e), t, !0, (() => (function(n, i) {
     const r = n.canvas;
     if (r.width === n.width && r.height === n.height) return i();
     const s = r.width, o = r.height;
@@ -2682,23 +2682,23 @@ function Go(e) {
 }
 var ge = class {
   constructor(e, t, n, i, r, s, o) {
-    this.g = e, this.j = t, this.m = n, this.canvas = i, this.l = r, this.width = s, this.height = o, (this.j || this.m) && --Uo === 0 && console.error("You seem to be creating MPImage instances without invoking .close(). This leaks resources.");
+    this.g = e, this.j = t, this.m = n, this.canvas = i, this.l = r, this.width = s, this.height = o, (this.j || this.m) && --Ho === 0 && console.error("You seem to be creating MPImage instances without invoking .close(). This leaks resources.");
   }
   Ca() {
-    return !!lt(this, 0);
+    return !!ct(this, 0);
   }
   ka() {
-    return !!lt(this, 1);
+    return !!ct(this, 1);
   }
   R() {
-    return !!lt(this, 2);
+    return !!ct(this, 2);
   }
   Aa() {
-    return nc(this);
+    return ic(this);
   }
   za() {
-    var e = lt(this, 1);
-    return e || (di(this), fi(this), e = Go(this), Nn(this), this.g.push(e), this.j = !0), e;
+    var e = ct(this, 1);
+    return e || (di(this), fi(this), e = Uo(this), Bn(this), this.g.push(e), this.j = !0), e;
   }
   N() {
     return di(this);
@@ -2709,24 +2709,24 @@ var ge = class {
       let n;
       if (t instanceof ImageData) n = new ImageData(t.data, this.width, this.height);
       else if (t instanceof WebGLTexture) {
-        const i = bn(this), r = er(this);
-        i.activeTexture(i.TEXTURE1), n = Zi(r, i), i.bindTexture(i.TEXTURE_2D, n), i.texImage2D(i.TEXTURE_2D, 0, i.RGBA, this.width, this.height, 0, i.RGBA, i.UNSIGNED_BYTE, null), i.bindTexture(i.TEXTURE_2D, null), Qi(r, i, n), Ls(r, i, !1, (() => {
-          fi(this), i.clearColor(0, 0, 0, 0), i.clear(i.COLOR_BUFFER_BIT), i.drawArrays(i.TRIANGLE_FAN, 0, 4), Nn(this);
-        })), zs(r), Nn(this);
+        const i = vn(this), r = tr(this);
+        i.activeTexture(i.TEXTURE1), n = Qi(r, i), i.bindTexture(i.TEXTURE_2D, n), i.texImage2D(i.TEXTURE_2D, 0, i.RGBA, this.width, this.height, 0, i.RGBA, i.UNSIGNED_BYTE, null), i.bindTexture(i.TEXTURE_2D, null), er(r, i, n), zs(r, i, !1, (() => {
+          fi(this), i.clearColor(0, 0, 0, 0), i.clear(i.COLOR_BUFFER_BIT), i.drawArrays(i.TRIANGLE_FAN, 0, 4), Bn(this);
+        })), Rs(r), Bn(this);
       } else {
         if (!(t instanceof ImageBitmap)) throw Error(`Type is not supported: ${t}`);
-        di(this), fi(this), n = Go(this), Nn(this);
+        di(this), fi(this), n = Uo(this), Bn(this);
       }
       e.push(n);
     }
     return new ge(e, this.ka(), this.R(), this.canvas, this.l, this.width, this.height);
   }
   close() {
-    this.j && lt(this, 1).close(), this.m && bn(this).deleteTexture(lt(this, 2)), Uo = -1;
+    this.j && ct(this, 1).close(), this.m && vn(this).deleteTexture(ct(this, 2)), Ho = -1;
   }
 };
 ge.prototype.close = ge.prototype.close, ge.prototype.clone = ge.prototype.clone, ge.prototype.getAsWebGLTexture = ge.prototype.N, ge.prototype.getAsImageBitmap = ge.prototype.za, ge.prototype.getAsImageData = ge.prototype.Aa, ge.prototype.hasWebGLTexture = ge.prototype.R, ge.prototype.hasImageBitmap = ge.prototype.ka, ge.prototype.hasImageData = ge.prototype.Ca;
-var Uo = 250;
+var Ho = 250;
 function nt(...e) {
   return e.map((([t, n]) => ({ start: t, end: n })));
 }
@@ -2736,9 +2736,9 @@ const Qu = /* @__PURE__ */ (function(e) {
       this.i._registerModelResourcesGraphService();
     }
   };
-})((Ho = class {
+})((Yo = class {
   constructor(e, t) {
-    this.l = !0, this.i = e, this.g = null, this.h = 0, this.m = typeof this.i._addIntToInputStream == "function", t !== void 0 ? this.i.canvas = t : Jl() ? this.i.canvas = new OffscreenCanvas(1, 1) : (console.warn("OffscreenCanvas not supported and GraphRunner constructor glCanvas parameter is undefined. Creating backup canvas."), this.i.canvas = document.createElement("canvas"));
+    this.l = !0, this.i = e, this.g = null, this.h = 0, this.m = typeof this.i._addIntToInputStream == "function", t !== void 0 ? this.i.canvas = t : Zl() ? this.i.canvas = new OffscreenCanvas(1, 1) : (console.warn("OffscreenCanvas not supported and GraphRunner constructor glCanvas parameter is undefined. Creating backup canvas."), this.i.canvas = document.createElement("canvas"));
   }
   async initializeGraph(e) {
     const t = await (await fetch(e)).arrayBuffer();
@@ -2791,7 +2791,7 @@ const Qu = /* @__PURE__ */ (function(e) {
   }
   addGpuBufferToStream(e, t, n) {
     S(this, t, ((i) => {
-      const [r, s] = Do(this, e, i);
+      const [r, s] = Fo(this, e, i);
       this.i._addBoundTextureToStream(i, r, s, n);
     }));
   }
@@ -2829,8 +2829,8 @@ const Qu = /* @__PURE__ */ (function(e) {
   }
   addStringRecordToStream(e, t, n) {
     S(this, t, ((i) => {
-      Fo(this, Object.keys(e), ((r) => {
-        Fo(this, Object.values(e), ((s) => {
+      Io(this, Object.keys(e), ((r) => {
+        Io(this, Object.values(e), ((s) => {
           this.i._addFlatHashMapToInputStream(r, s, Object.keys(e).length, i, n);
         }));
       }));
@@ -2995,7 +2995,7 @@ const Qu = /* @__PURE__ */ (function(e) {
     }));
   }
   attachBoolVectorListener(e, t) {
-    At(this, e, t), S(this, e, ((n) => {
+    Mt(this, e, t), S(this, e, ((n) => {
       this.i._attachBoolVectorListener(n);
     }));
   }
@@ -3005,7 +3005,7 @@ const Qu = /* @__PURE__ */ (function(e) {
     }));
   }
   attachIntVectorListener(e, t) {
-    At(this, e, t), S(this, e, ((n) => {
+    Mt(this, e, t), S(this, e, ((n) => {
       this.i._attachIntVectorListener(n);
     }));
   }
@@ -3015,7 +3015,7 @@ const Qu = /* @__PURE__ */ (function(e) {
     }));
   }
   attachUintVectorListener(e, t) {
-    At(this, e, t), S(this, e, ((n) => {
+    Mt(this, e, t), S(this, e, ((n) => {
       this.i._attachUintVectorListener(n);
     }));
   }
@@ -3025,7 +3025,7 @@ const Qu = /* @__PURE__ */ (function(e) {
     }));
   }
   attachDoubleVectorListener(e, t) {
-    At(this, e, t), S(this, e, ((n) => {
+    Mt(this, e, t), S(this, e, ((n) => {
       this.i._attachDoubleVectorListener(n);
     }));
   }
@@ -3035,7 +3035,7 @@ const Qu = /* @__PURE__ */ (function(e) {
     }));
   }
   attachFloatVectorListener(e, t) {
-    At(this, e, t), S(this, e, ((n) => {
+    Mt(this, e, t), S(this, e, ((n) => {
       this.i._attachFloatVectorListener(n);
     }));
   }
@@ -3045,7 +3045,7 @@ const Qu = /* @__PURE__ */ (function(e) {
     }));
   }
   attachStringVectorListener(e, t) {
-    At(this, e, t), S(this, e, ((n) => {
+    Mt(this, e, t), S(this, e, ((n) => {
       this.i._attachStringVectorListener(n);
     }));
   }
@@ -3055,7 +3055,7 @@ const Qu = /* @__PURE__ */ (function(e) {
     }));
   }
   attachProtoVectorListener(e, t, n) {
-    At(this, e, t), S(this, e, ((i) => {
+    Mt(this, e, t), S(this, e, ((i) => {
       this.i._attachProtoVectorListener(i, n || !1);
     }));
   }
@@ -3072,13 +3072,13 @@ const Qu = /* @__PURE__ */ (function(e) {
   closeGraph() {
     this.i._closeGraph(), this.i.simpleListeners = void 0, this.i.emptyPacketListeners = void 0;
   }
-}, class extends Ho {
+}, class extends Yo {
   get ea() {
     return this.i;
   }
   oa(e, t, n) {
     S(this, t, ((i) => {
-      const [r, s] = Do(this, e, i);
+      const [r, s] = Fo(this, e, i);
       this.ea._addBoundTextureAsImageToStream(i, r, s, n);
     }));
   }
@@ -3088,21 +3088,21 @@ const Qu = /* @__PURE__ */ (function(e) {
     }));
   }
   ba(e, t) {
-    At(this, e, t), S(this, e, ((n) => {
+    Mt(this, e, t), S(this, e, ((n) => {
       this.ea._attachImageVectorListener(n);
     }));
   }
 }));
-var Ho, qe = class extends Qu {
+var Yo, qe = class extends Qu {
 };
 async function R(e, t, n) {
   return (async function(i, r, s, o) {
     return Ju(i, r, s, o);
-  })(e, n.canvas ?? (Jl() ? void 0 : document.createElement("canvas")), t, n);
+  })(e, n.canvas ?? (Zl() ? void 0 : document.createElement("canvas")), t, n);
 }
-function ic(e, t, n, i) {
+function rc(e, t, n, i) {
   if (e.U) {
-    const s = new Al();
+    const s = new Ml();
     if (n?.regionOfInterest) {
       if (!e.na) throw Error("This task doesn't support region-of-interest.");
       var r = n.regionOfInterest;
@@ -3113,7 +3113,7 @@ function ic(e, t, n, i) {
     if (n?.rotationDegrees) {
       if (n?.rotationDegrees % 90 != 0) throw Error("Expected rotation to be a multiple of 90°.");
       if (k(s, 5, -Math.PI * n.rotationDegrees / 180), n?.rotationDegrees % 180 != 0) {
-        const [o, a] = Zl(t);
+        const [o, a] = Ql(t);
         n = ae(s, 3) * a / o, r = ae(s, 4) * o / a, k(s, 4, n), k(s, 3, r);
       }
     }
@@ -3123,24 +3123,24 @@ function ic(e, t, n, i) {
 }
 function $e(e, t, n) {
   if (e.baseOptions?.g()) throw Error("Task is not initialized with image mode. 'runningMode' must be set to 'IMAGE'.");
-  ic(e, t, n, e.B + 1);
+  rc(e, t, n, e.B + 1);
 }
-function ht(e, t, n, i) {
+function dt(e, t, n, i) {
   if (!e.baseOptions?.g()) throw Error("Task is not initialized with video mode. 'runningMode' must be set to 'VIDEO'.");
-  ic(e, t, n, i);
+  rc(e, t, n, i);
 }
-function vn(e, t, n, i) {
+function wn(e, t, n, i) {
   var r = t.data;
   const s = t.width, o = s * (t = t.height);
   if ((r instanceof Uint8Array || r instanceof Float32Array) && r.length !== o) throw Error("Unsupported channel count: " + r.length / o);
   return e = new pe([r], n, !1, e.g.i.canvas, e.P, s, t), i ? e.clone() : e;
 }
-var Me = class extends Lr {
+var Me = class extends zr {
   constructor(e, t, n, i) {
-    super(e), this.g = e, this.Z = t, this.U = n, this.na = i, this.P = new Rs();
+    super(e), this.g = e, this.Z = t, this.U = n, this.na = i, this.P = new Os();
   }
   l(e, t = !0) {
-    if ("runningMode" in e && qn(this.baseOptions, 2, !!e.runningMode && e.runningMode !== "IMAGE"), e.canvas !== void 0 && this.g.i.canvas !== e.canvas) throw Error("You must create a new task to reset the canvas.");
+    if ("runningMode" in e && $n(this.baseOptions, 2, !!e.runningMode && e.runningMode !== "IMAGE"), e.canvas !== void 0 && this.g.i.canvas !== e.canvas) throw Error("You must create a new task to reset the canvas.");
     return super.l(e, t);
   }
   close() {
@@ -3150,7 +3150,7 @@ var Me = class extends Lr {
 Me.prototype.close = Me.prototype.close;
 var Ue = class extends Me {
   constructor(e, t) {
-    super(new qe(e, t), "image_in", "norm_rect_in", !1), this.j = { detections: [] }, A(e = this.h = new qi(), 0, 1, t = new K()), k(this.h, 2, 0.5), k(this.h, 3, 0.3);
+    super(new qe(e, t), "image_in", "norm_rect_in", !1), this.j = { detections: [] }, A(e = this.h = new $i(), 0, 1, t = new K()), k(this.h, 2, 0.5), k(this.h, 3, 0.3);
   }
   get baseOptions() {
     return F(this.h, K, 1);
@@ -3165,7 +3165,7 @@ var Ue = class extends Me {
     return this.j = { detections: [] }, $e(this, e, t), this.j;
   }
   F(e, t, n) {
-    return this.j = { detections: [] }, ht(this, e, n, t), this.j;
+    return this.j = { detections: [] }, dt(this, e, n, t), this.j;
   }
   m() {
     var e = new Te();
@@ -3174,7 +3174,7 @@ var Ue = class extends Me {
     Qe(t, Iu, this.h);
     const n = new we();
     Be(n, "mediapipe.tasks.vision.face_detector.FaceDetectorGraph"), W(n, "IMAGE:image_in"), W(n, "NORM_RECT:norm_rect_in"), O(n, "DETECTIONS:detections"), n.o(t), je(e, n), this.g.attachProtoVectorListener("detections", ((i, r) => {
-      for (const s of i) i = Sl(s), this.j.detections.push($l(i));
+      for (const s of i) i = _l(s), this.j.detections.push(Kl(i));
       v(this, r);
     })), this.g.attachEmptyPacketListener("detections", ((i) => {
       v(this, i);
@@ -3188,13 +3188,13 @@ Ue.prototype.detectForVideo = Ue.prototype.F, Ue.prototype.detect = Ue.prototype
 }, Ue.createFromOptions = function(e, t) {
   return R(Ue, e, t);
 };
-var Ds = nt([61, 146], [146, 91], [91, 181], [181, 84], [84, 17], [17, 314], [314, 405], [405, 321], [321, 375], [375, 291], [61, 185], [185, 40], [40, 39], [39, 37], [37, 0], [0, 267], [267, 269], [269, 270], [270, 409], [409, 291], [78, 95], [95, 88], [88, 178], [178, 87], [87, 14], [14, 317], [317, 402], [402, 318], [318, 324], [324, 308], [78, 191], [191, 80], [80, 81], [81, 82], [82, 13], [13, 312], [312, 311], [311, 310], [310, 415], [415, 308]), Fs = nt([263, 249], [249, 390], [390, 373], [373, 374], [374, 380], [380, 381], [381, 382], [382, 362], [263, 466], [466, 388], [388, 387], [387, 386], [386, 385], [385, 384], [384, 398], [398, 362]), Is = nt([276, 283], [283, 282], [282, 295], [295, 285], [300, 293], [293, 334], [334, 296], [296, 336]), rc = nt([474, 475], [475, 476], [476, 477], [477, 474]), Ns = nt([33, 7], [7, 163], [163, 144], [144, 145], [145, 153], [153, 154], [154, 155], [155, 133], [33, 246], [246, 161], [161, 160], [160, 159], [159, 158], [158, 157], [157, 173], [173, 133]), Bs = nt([46, 53], [53, 52], [52, 65], [65, 55], [70, 63], [63, 105], [105, 66], [66, 107]), sc = nt([469, 470], [470, 471], [471, 472], [472, 469]), js = nt([10, 338], [338, 297], [297, 332], [332, 284], [284, 251], [251, 389], [389, 356], [356, 454], [454, 323], [323, 361], [361, 288], [288, 397], [397, 365], [365, 379], [379, 378], [378, 400], [400, 377], [377, 152], [152, 148], [148, 176], [176, 149], [149, 150], [150, 136], [136, 172], [172, 58], [58, 132], [132, 93], [93, 234], [234, 127], [127, 162], [162, 21], [21, 54], [54, 103], [103, 67], [67, 109], [109, 10]), oc = [...Ds, ...Fs, ...Is, ...Ns, ...Bs, ...js], ac = nt([127, 34], [34, 139], [139, 127], [11, 0], [0, 37], [37, 11], [232, 231], [231, 120], [120, 232], [72, 37], [37, 39], [39, 72], [128, 121], [121, 47], [47, 128], [232, 121], [121, 128], [128, 232], [104, 69], [69, 67], [67, 104], [175, 171], [171, 148], [148, 175], [118, 50], [50, 101], [101, 118], [73, 39], [39, 40], [40, 73], [9, 151], [151, 108], [108, 9], [48, 115], [115, 131], [131, 48], [194, 204], [204, 211], [211, 194], [74, 40], [40, 185], [185, 74], [80, 42], [42, 183], [183, 80], [40, 92], [92, 186], [186, 40], [230, 229], [229, 118], [118, 230], [202, 212], [212, 214], [214, 202], [83, 18], [18, 17], [17, 83], [76, 61], [61, 146], [146, 76], [160, 29], [29, 30], [30, 160], [56, 157], [157, 173], [173, 56], [106, 204], [204, 194], [194, 106], [135, 214], [214, 192], [192, 135], [203, 165], [165, 98], [98, 203], [21, 71], [71, 68], [68, 21], [51, 45], [45, 4], [4, 51], [144, 24], [24, 23], [23, 144], [77, 146], [146, 91], [91, 77], [205, 50], [50, 187], [187, 205], [201, 200], [200, 18], [18, 201], [91, 106], [106, 182], [182, 91], [90, 91], [91, 181], [181, 90], [85, 84], [84, 17], [17, 85], [206, 203], [203, 36], [36, 206], [148, 171], [171, 140], [140, 148], [92, 40], [40, 39], [39, 92], [193, 189], [189, 244], [244, 193], [159, 158], [158, 28], [28, 159], [247, 246], [246, 161], [161, 247], [236, 3], [3, 196], [196, 236], [54, 68], [68, 104], [104, 54], [193, 168], [168, 8], [8, 193], [117, 228], [228, 31], [31, 117], [189, 193], [193, 55], [55, 189], [98, 97], [97, 99], [99, 98], [126, 47], [47, 100], [100, 126], [166, 79], [79, 218], [218, 166], [155, 154], [154, 26], [26, 155], [209, 49], [49, 131], [131, 209], [135, 136], [136, 150], [150, 135], [47, 126], [126, 217], [217, 47], [223, 52], [52, 53], [53, 223], [45, 51], [51, 134], [134, 45], [211, 170], [170, 140], [140, 211], [67, 69], [69, 108], [108, 67], [43, 106], [106, 91], [91, 43], [230, 119], [119, 120], [120, 230], [226, 130], [130, 247], [247, 226], [63, 53], [53, 52], [52, 63], [238, 20], [20, 242], [242, 238], [46, 70], [70, 156], [156, 46], [78, 62], [62, 96], [96, 78], [46, 53], [53, 63], [63, 46], [143, 34], [34, 227], [227, 143], [123, 117], [117, 111], [111, 123], [44, 125], [125, 19], [19, 44], [236, 134], [134, 51], [51, 236], [216, 206], [206, 205], [205, 216], [154, 153], [153, 22], [22, 154], [39, 37], [37, 167], [167, 39], [200, 201], [201, 208], [208, 200], [36, 142], [142, 100], [100, 36], [57, 212], [212, 202], [202, 57], [20, 60], [60, 99], [99, 20], [28, 158], [158, 157], [157, 28], [35, 226], [226, 113], [113, 35], [160, 159], [159, 27], [27, 160], [204, 202], [202, 210], [210, 204], [113, 225], [225, 46], [46, 113], [43, 202], [202, 204], [204, 43], [62, 76], [76, 77], [77, 62], [137, 123], [123, 116], [116, 137], [41, 38], [38, 72], [72, 41], [203, 129], [129, 142], [142, 203], [64, 98], [98, 240], [240, 64], [49, 102], [102, 64], [64, 49], [41, 73], [73, 74], [74, 41], [212, 216], [216, 207], [207, 212], [42, 74], [74, 184], [184, 42], [169, 170], [170, 211], [211, 169], [170, 149], [149, 176], [176, 170], [105, 66], [66, 69], [69, 105], [122, 6], [6, 168], [168, 122], [123, 147], [147, 187], [187, 123], [96, 77], [77, 90], [90, 96], [65, 55], [55, 107], [107, 65], [89, 90], [90, 180], [180, 89], [101, 100], [100, 120], [120, 101], [63, 105], [105, 104], [104, 63], [93, 137], [137, 227], [227, 93], [15, 86], [86, 85], [85, 15], [129, 102], [102, 49], [49, 129], [14, 87], [87, 86], [86, 14], [55, 8], [8, 9], [9, 55], [100, 47], [47, 121], [121, 100], [145, 23], [23, 22], [22, 145], [88, 89], [89, 179], [179, 88], [6, 122], [122, 196], [196, 6], [88, 95], [95, 96], [96, 88], [138, 172], [172, 136], [136, 138], [215, 58], [58, 172], [172, 215], [115, 48], [48, 219], [219, 115], [42, 80], [80, 81], [81, 42], [195, 3], [3, 51], [51, 195], [43, 146], [146, 61], [61, 43], [171, 175], [175, 199], [199, 171], [81, 82], [82, 38], [38, 81], [53, 46], [46, 225], [225, 53], [144, 163], [163, 110], [110, 144], [52, 65], [65, 66], [66, 52], [229, 228], [228, 117], [117, 229], [34, 127], [127, 234], [234, 34], [107, 108], [108, 69], [69, 107], [109, 108], [108, 151], [151, 109], [48, 64], [64, 235], [235, 48], [62, 78], [78, 191], [191, 62], [129, 209], [209, 126], [126, 129], [111, 35], [35, 143], [143, 111], [117, 123], [123, 50], [50, 117], [222, 65], [65, 52], [52, 222], [19, 125], [125, 141], [141, 19], [221, 55], [55, 65], [65, 221], [3, 195], [195, 197], [197, 3], [25, 7], [7, 33], [33, 25], [220, 237], [237, 44], [44, 220], [70, 71], [71, 139], [139, 70], [122, 193], [193, 245], [245, 122], [247, 130], [130, 33], [33, 247], [71, 21], [21, 162], [162, 71], [170, 169], [169, 150], [150, 170], [188, 174], [174, 196], [196, 188], [216, 186], [186, 92], [92, 216], [2, 97], [97, 167], [167, 2], [141, 125], [125, 241], [241, 141], [164, 167], [167, 37], [37, 164], [72, 38], [38, 12], [12, 72], [38, 82], [82, 13], [13, 38], [63, 68], [68, 71], [71, 63], [226, 35], [35, 111], [111, 226], [101, 50], [50, 205], [205, 101], [206, 92], [92, 165], [165, 206], [209, 198], [198, 217], [217, 209], [165, 167], [167, 97], [97, 165], [220, 115], [115, 218], [218, 220], [133, 112], [112, 243], [243, 133], [239, 238], [238, 241], [241, 239], [214, 135], [135, 169], [169, 214], [190, 173], [173, 133], [133, 190], [171, 208], [208, 32], [32, 171], [125, 44], [44, 237], [237, 125], [86, 87], [87, 178], [178, 86], [85, 86], [86, 179], [179, 85], [84, 85], [85, 180], [180, 84], [83, 84], [84, 181], [181, 83], [201, 83], [83, 182], [182, 201], [137, 93], [93, 132], [132, 137], [76, 62], [62, 183], [183, 76], [61, 76], [76, 184], [184, 61], [57, 61], [61, 185], [185, 57], [212, 57], [57, 186], [186, 212], [214, 207], [207, 187], [187, 214], [34, 143], [143, 156], [156, 34], [79, 239], [239, 237], [237, 79], [123, 137], [137, 177], [177, 123], [44, 1], [1, 4], [4, 44], [201, 194], [194, 32], [32, 201], [64, 102], [102, 129], [129, 64], [213, 215], [215, 138], [138, 213], [59, 166], [166, 219], [219, 59], [242, 99], [99, 97], [97, 242], [2, 94], [94, 141], [141, 2], [75, 59], [59, 235], [235, 75], [24, 110], [110, 228], [228, 24], [25, 130], [130, 226], [226, 25], [23, 24], [24, 229], [229, 23], [22, 23], [23, 230], [230, 22], [26, 22], [22, 231], [231, 26], [112, 26], [26, 232], [232, 112], [189, 190], [190, 243], [243, 189], [221, 56], [56, 190], [190, 221], [28, 56], [56, 221], [221, 28], [27, 28], [28, 222], [222, 27], [29, 27], [27, 223], [223, 29], [30, 29], [29, 224], [224, 30], [247, 30], [30, 225], [225, 247], [238, 79], [79, 20], [20, 238], [166, 59], [59, 75], [75, 166], [60, 75], [75, 240], [240, 60], [147, 177], [177, 215], [215, 147], [20, 79], [79, 166], [166, 20], [187, 147], [147, 213], [213, 187], [112, 233], [233, 244], [244, 112], [233, 128], [128, 245], [245, 233], [128, 114], [114, 188], [188, 128], [114, 217], [217, 174], [174, 114], [131, 115], [115, 220], [220, 131], [217, 198], [198, 236], [236, 217], [198, 131], [131, 134], [134, 198], [177, 132], [132, 58], [58, 177], [143, 35], [35, 124], [124, 143], [110, 163], [163, 7], [7, 110], [228, 110], [110, 25], [25, 228], [356, 389], [389, 368], [368, 356], [11, 302], [302, 267], [267, 11], [452, 350], [350, 349], [349, 452], [302, 303], [303, 269], [269, 302], [357, 343], [343, 277], [277, 357], [452, 453], [453, 357], [357, 452], [333, 332], [332, 297], [297, 333], [175, 152], [152, 377], [377, 175], [347, 348], [348, 330], [330, 347], [303, 304], [304, 270], [270, 303], [9, 336], [336, 337], [337, 9], [278, 279], [279, 360], [360, 278], [418, 262], [262, 431], [431, 418], [304, 408], [408, 409], [409, 304], [310, 415], [415, 407], [407, 310], [270, 409], [409, 410], [410, 270], [450, 348], [348, 347], [347, 450], [422, 430], [430, 434], [434, 422], [313, 314], [314, 17], [17, 313], [306, 307], [307, 375], [375, 306], [387, 388], [388, 260], [260, 387], [286, 414], [414, 398], [398, 286], [335, 406], [406, 418], [418, 335], [364, 367], [367, 416], [416, 364], [423, 358], [358, 327], [327, 423], [251, 284], [284, 298], [298, 251], [281, 5], [5, 4], [4, 281], [373, 374], [374, 253], [253, 373], [307, 320], [320, 321], [321, 307], [425, 427], [427, 411], [411, 425], [421, 313], [313, 18], [18, 421], [321, 405], [405, 406], [406, 321], [320, 404], [404, 405], [405, 320], [315, 16], [16, 17], [17, 315], [426, 425], [425, 266], [266, 426], [377, 400], [400, 369], [369, 377], [322, 391], [391, 269], [269, 322], [417, 465], [465, 464], [464, 417], [386, 257], [257, 258], [258, 386], [466, 260], [260, 388], [388, 466], [456, 399], [399, 419], [419, 456], [284, 332], [332, 333], [333, 284], [417, 285], [285, 8], [8, 417], [346, 340], [340, 261], [261, 346], [413, 441], [441, 285], [285, 413], [327, 460], [460, 328], [328, 327], [355, 371], [371, 329], [329, 355], [392, 439], [439, 438], [438, 392], [382, 341], [341, 256], [256, 382], [429, 420], [420, 360], [360, 429], [364, 394], [394, 379], [379, 364], [277, 343], [343, 437], [437, 277], [443, 444], [444, 283], [283, 443], [275, 440], [440, 363], [363, 275], [431, 262], [262, 369], [369, 431], [297, 338], [338, 337], [337, 297], [273, 375], [375, 321], [321, 273], [450, 451], [451, 349], [349, 450], [446, 342], [342, 467], [467, 446], [293, 334], [334, 282], [282, 293], [458, 461], [461, 462], [462, 458], [276, 353], [353, 383], [383, 276], [308, 324], [324, 325], [325, 308], [276, 300], [300, 293], [293, 276], [372, 345], [345, 447], [447, 372], [352, 345], [345, 340], [340, 352], [274, 1], [1, 19], [19, 274], [456, 248], [248, 281], [281, 456], [436, 427], [427, 425], [425, 436], [381, 256], [256, 252], [252, 381], [269, 391], [391, 393], [393, 269], [200, 199], [199, 428], [428, 200], [266, 330], [330, 329], [329, 266], [287, 273], [273, 422], [422, 287], [250, 462], [462, 328], [328, 250], [258, 286], [286, 384], [384, 258], [265, 353], [353, 342], [342, 265], [387, 259], [259, 257], [257, 387], [424, 431], [431, 430], [430, 424], [342, 353], [353, 276], [276, 342], [273, 335], [335, 424], [424, 273], [292, 325], [325, 307], [307, 292], [366, 447], [447, 345], [345, 366], [271, 303], [303, 302], [302, 271], [423, 266], [266, 371], [371, 423], [294, 455], [455, 460], [460, 294], [279, 278], [278, 294], [294, 279], [271, 272], [272, 304], [304, 271], [432, 434], [434, 427], [427, 432], [272, 407], [407, 408], [408, 272], [394, 430], [430, 431], [431, 394], [395, 369], [369, 400], [400, 395], [334, 333], [333, 299], [299, 334], [351, 417], [417, 168], [168, 351], [352, 280], [280, 411], [411, 352], [325, 319], [319, 320], [320, 325], [295, 296], [296, 336], [336, 295], [319, 403], [403, 404], [404, 319], [330, 348], [348, 349], [349, 330], [293, 298], [298, 333], [333, 293], [323, 454], [454, 447], [447, 323], [15, 16], [16, 315], [315, 15], [358, 429], [429, 279], [279, 358], [14, 15], [15, 316], [316, 14], [285, 336], [336, 9], [9, 285], [329, 349], [349, 350], [350, 329], [374, 380], [380, 252], [252, 374], [318, 402], [402, 403], [403, 318], [6, 197], [197, 419], [419, 6], [318, 319], [319, 325], [325, 318], [367, 364], [364, 365], [365, 367], [435, 367], [367, 397], [397, 435], [344, 438], [438, 439], [439, 344], [272, 271], [271, 311], [311, 272], [195, 5], [5, 281], [281, 195], [273, 287], [287, 291], [291, 273], [396, 428], [428, 199], [199, 396], [311, 271], [271, 268], [268, 311], [283, 444], [444, 445], [445, 283], [373, 254], [254, 339], [339, 373], [282, 334], [334, 296], [296, 282], [449, 347], [347, 346], [346, 449], [264, 447], [447, 454], [454, 264], [336, 296], [296, 299], [299, 336], [338, 10], [10, 151], [151, 338], [278, 439], [439, 455], [455, 278], [292, 407], [407, 415], [415, 292], [358, 371], [371, 355], [355, 358], [340, 345], [345, 372], [372, 340], [346, 347], [347, 280], [280, 346], [442, 443], [443, 282], [282, 442], [19, 94], [94, 370], [370, 19], [441, 442], [442, 295], [295, 441], [248, 419], [419, 197], [197, 248], [263, 255], [255, 359], [359, 263], [440, 275], [275, 274], [274, 440], [300, 383], [383, 368], [368, 300], [351, 412], [412, 465], [465, 351], [263, 467], [467, 466], [466, 263], [301, 368], [368, 389], [389, 301], [395, 378], [378, 379], [379, 395], [412, 351], [351, 419], [419, 412], [436, 426], [426, 322], [322, 436], [2, 164], [164, 393], [393, 2], [370, 462], [462, 461], [461, 370], [164, 0], [0, 267], [267, 164], [302, 11], [11, 12], [12, 302], [268, 12], [12, 13], [13, 268], [293, 300], [300, 301], [301, 293], [446, 261], [261, 340], [340, 446], [330, 266], [266, 425], [425, 330], [426, 423], [423, 391], [391, 426], [429, 355], [355, 437], [437, 429], [391, 327], [327, 326], [326, 391], [440, 457], [457, 438], [438, 440], [341, 382], [382, 362], [362, 341], [459, 457], [457, 461], [461, 459], [434, 430], [430, 394], [394, 434], [414, 463], [463, 362], [362, 414], [396, 369], [369, 262], [262, 396], [354, 461], [461, 457], [457, 354], [316, 403], [403, 402], [402, 316], [315, 404], [404, 403], [403, 315], [314, 405], [405, 404], [404, 314], [313, 406], [406, 405], [405, 313], [421, 418], [418, 406], [406, 421], [366, 401], [401, 361], [361, 366], [306, 408], [408, 407], [407, 306], [291, 409], [409, 408], [408, 291], [287, 410], [410, 409], [409, 287], [432, 436], [436, 410], [410, 432], [434, 416], [416, 411], [411, 434], [264, 368], [368, 383], [383, 264], [309, 438], [438, 457], [457, 309], [352, 376], [376, 401], [401, 352], [274, 275], [275, 4], [4, 274], [421, 428], [428, 262], [262, 421], [294, 327], [327, 358], [358, 294], [433, 416], [416, 367], [367, 433], [289, 455], [455, 439], [439, 289], [462, 370], [370, 326], [326, 462], [2, 326], [326, 370], [370, 2], [305, 460], [460, 455], [455, 305], [254, 449], [449, 448], [448, 254], [255, 261], [261, 446], [446, 255], [253, 450], [450, 449], [449, 253], [252, 451], [451, 450], [450, 252], [256, 452], [452, 451], [451, 256], [341, 453], [453, 452], [452, 341], [413, 464], [464, 463], [463, 413], [441, 413], [413, 414], [414, 441], [258, 442], [442, 441], [441, 258], [257, 443], [443, 442], [442, 257], [259, 444], [444, 443], [443, 259], [260, 445], [445, 444], [444, 260], [467, 342], [342, 445], [445, 467], [459, 458], [458, 250], [250, 459], [289, 392], [392, 290], [290, 289], [290, 328], [328, 460], [460, 290], [376, 433], [433, 435], [435, 376], [250, 290], [290, 392], [392, 250], [411, 416], [416, 433], [433, 411], [341, 463], [463, 464], [464, 341], [453, 464], [464, 465], [465, 453], [357, 465], [465, 412], [412, 357], [343, 412], [412, 399], [399, 343], [360, 363], [363, 440], [440, 360], [437, 399], [399, 456], [456, 437], [420, 456], [456, 363], [363, 420], [401, 435], [435, 288], [288, 401], [372, 383], [383, 353], [353, 372], [339, 255], [255, 249], [249, 339], [448, 261], [261, 255], [255, 448], [133, 243], [243, 190], [190, 133], [133, 155], [155, 112], [112, 133], [33, 246], [246, 247], [247, 33], [33, 130], [130, 25], [25, 33], [398, 384], [384, 286], [286, 398], [362, 398], [398, 414], [414, 362], [362, 463], [463, 341], [341, 362], [263, 359], [359, 467], [467, 263], [263, 249], [249, 255], [255, 263], [466, 467], [467, 260], [260, 466], [75, 60], [60, 166], [166, 75], [238, 239], [239, 79], [79, 238], [162, 127], [127, 139], [139, 162], [72, 11], [11, 37], [37, 72], [121, 232], [232, 120], [120, 121], [73, 72], [72, 39], [39, 73], [114, 128], [128, 47], [47, 114], [233, 232], [232, 128], [128, 233], [103, 104], [104, 67], [67, 103], [152, 175], [175, 148], [148, 152], [119, 118], [118, 101], [101, 119], [74, 73], [73, 40], [40, 74], [107, 9], [9, 108], [108, 107], [49, 48], [48, 131], [131, 49], [32, 194], [194, 211], [211, 32], [184, 74], [74, 185], [185, 184], [191, 80], [80, 183], [183, 191], [185, 40], [40, 186], [186, 185], [119, 230], [230, 118], [118, 119], [210, 202], [202, 214], [214, 210], [84, 83], [83, 17], [17, 84], [77, 76], [76, 146], [146, 77], [161, 160], [160, 30], [30, 161], [190, 56], [56, 173], [173, 190], [182, 106], [106, 194], [194, 182], [138, 135], [135, 192], [192, 138], [129, 203], [203, 98], [98, 129], [54, 21], [21, 68], [68, 54], [5, 51], [51, 4], [4, 5], [145, 144], [144, 23], [23, 145], [90, 77], [77, 91], [91, 90], [207, 205], [205, 187], [187, 207], [83, 201], [201, 18], [18, 83], [181, 91], [91, 182], [182, 181], [180, 90], [90, 181], [181, 180], [16, 85], [85, 17], [17, 16], [205, 206], [206, 36], [36, 205], [176, 148], [148, 140], [140, 176], [165, 92], [92, 39], [39, 165], [245, 193], [193, 244], [244, 245], [27, 159], [159, 28], [28, 27], [30, 247], [247, 161], [161, 30], [174, 236], [236, 196], [196, 174], [103, 54], [54, 104], [104, 103], [55, 193], [193, 8], [8, 55], [111, 117], [117, 31], [31, 111], [221, 189], [189, 55], [55, 221], [240, 98], [98, 99], [99, 240], [142, 126], [126, 100], [100, 142], [219, 166], [166, 218], [218, 219], [112, 155], [155, 26], [26, 112], [198, 209], [209, 131], [131, 198], [169, 135], [135, 150], [150, 169], [114, 47], [47, 217], [217, 114], [224, 223], [223, 53], [53, 224], [220, 45], [45, 134], [134, 220], [32, 211], [211, 140], [140, 32], [109, 67], [67, 108], [108, 109], [146, 43], [43, 91], [91, 146], [231, 230], [230, 120], [120, 231], [113, 226], [226, 247], [247, 113], [105, 63], [63, 52], [52, 105], [241, 238], [238, 242], [242, 241], [124, 46], [46, 156], [156, 124], [95, 78], [78, 96], [96, 95], [70, 46], [46, 63], [63, 70], [116, 143], [143, 227], [227, 116], [116, 123], [123, 111], [111, 116], [1, 44], [44, 19], [19, 1], [3, 236], [236, 51], [51, 3], [207, 216], [216, 205], [205, 207], [26, 154], [154, 22], [22, 26], [165, 39], [39, 167], [167, 165], [199, 200], [200, 208], [208, 199], [101, 36], [36, 100], [100, 101], [43, 57], [57, 202], [202, 43], [242, 20], [20, 99], [99, 242], [56, 28], [28, 157], [157, 56], [124, 35], [35, 113], [113, 124], [29, 160], [160, 27], [27, 29], [211, 204], [204, 210], [210, 211], [124, 113], [113, 46], [46, 124], [106, 43], [43, 204], [204, 106], [96, 62], [62, 77], [77, 96], [227, 137], [137, 116], [116, 227], [73, 41], [41, 72], [72, 73], [36, 203], [203, 142], [142, 36], [235, 64], [64, 240], [240, 235], [48, 49], [49, 64], [64, 48], [42, 41], [41, 74], [74, 42], [214, 212], [212, 207], [207, 214], [183, 42], [42, 184], [184, 183], [210, 169], [169, 211], [211, 210], [140, 170], [170, 176], [176, 140], [104, 105], [105, 69], [69, 104], [193, 122], [122, 168], [168, 193], [50, 123], [123, 187], [187, 50], [89, 96], [96, 90], [90, 89], [66, 65], [65, 107], [107, 66], [179, 89], [89, 180], [180, 179], [119, 101], [101, 120], [120, 119], [68, 63], [63, 104], [104, 68], [234, 93], [93, 227], [227, 234], [16, 15], [15, 85], [85, 16], [209, 129], [129, 49], [49, 209], [15, 14], [14, 86], [86, 15], [107, 55], [55, 9], [9, 107], [120, 100], [100, 121], [121, 120], [153, 145], [145, 22], [22, 153], [178, 88], [88, 179], [179, 178], [197, 6], [6, 196], [196, 197], [89, 88], [88, 96], [96, 89], [135, 138], [138, 136], [136, 135], [138, 215], [215, 172], [172, 138], [218, 115], [115, 219], [219, 218], [41, 42], [42, 81], [81, 41], [5, 195], [195, 51], [51, 5], [57, 43], [43, 61], [61, 57], [208, 171], [171, 199], [199, 208], [41, 81], [81, 38], [38, 41], [224, 53], [53, 225], [225, 224], [24, 144], [144, 110], [110, 24], [105, 52], [52, 66], [66, 105], [118, 229], [229, 117], [117, 118], [227, 34], [34, 234], [234, 227], [66, 107], [107, 69], [69, 66], [10, 109], [109, 151], [151, 10], [219, 48], [48, 235], [235, 219], [183, 62], [62, 191], [191, 183], [142, 129], [129, 126], [126, 142], [116, 111], [111, 143], [143, 116], [118, 117], [117, 50], [50, 118], [223, 222], [222, 52], [52, 223], [94, 19], [19, 141], [141, 94], [222, 221], [221, 65], [65, 222], [196, 3], [3, 197], [197, 196], [45, 220], [220, 44], [44, 45], [156, 70], [70, 139], [139, 156], [188, 122], [122, 245], [245, 188], [139, 71], [71, 162], [162, 139], [149, 170], [170, 150], [150, 149], [122, 188], [188, 196], [196, 122], [206, 216], [216, 92], [92, 206], [164, 2], [2, 167], [167, 164], [242, 141], [141, 241], [241, 242], [0, 164], [164, 37], [37, 0], [11, 72], [72, 12], [12, 11], [12, 38], [38, 13], [13, 12], [70, 63], [63, 71], [71, 70], [31, 226], [226, 111], [111, 31], [36, 101], [101, 205], [205, 36], [203, 206], [206, 165], [165, 203], [126, 209], [209, 217], [217, 126], [98, 165], [165, 97], [97, 98], [237, 220], [220, 218], [218, 237], [237, 239], [239, 241], [241, 237], [210, 214], [214, 169], [169, 210], [140, 171], [171, 32], [32, 140], [241, 125], [125, 237], [237, 241], [179, 86], [86, 178], [178, 179], [180, 85], [85, 179], [179, 180], [181, 84], [84, 180], [180, 181], [182, 83], [83, 181], [181, 182], [194, 201], [201, 182], [182, 194], [177, 137], [137, 132], [132, 177], [184, 76], [76, 183], [183, 184], [185, 61], [61, 184], [184, 185], [186, 57], [57, 185], [185, 186], [216, 212], [212, 186], [186, 216], [192, 214], [214, 187], [187, 192], [139, 34], [34, 156], [156, 139], [218, 79], [79, 237], [237, 218], [147, 123], [123, 177], [177, 147], [45, 44], [44, 4], [4, 45], [208, 201], [201, 32], [32, 208], [98, 64], [64, 129], [129, 98], [192, 213], [213, 138], [138, 192], [235, 59], [59, 219], [219, 235], [141, 242], [242, 97], [97, 141], [97, 2], [2, 141], [141, 97], [240, 75], [75, 235], [235, 240], [229, 24], [24, 228], [228, 229], [31, 25], [25, 226], [226, 31], [230, 23], [23, 229], [229, 230], [231, 22], [22, 230], [230, 231], [232, 26], [26, 231], [231, 232], [233, 112], [112, 232], [232, 233], [244, 189], [189, 243], [243, 244], [189, 221], [221, 190], [190, 189], [222, 28], [28, 221], [221, 222], [223, 27], [27, 222], [222, 223], [224, 29], [29, 223], [223, 224], [225, 30], [30, 224], [224, 225], [113, 247], [247, 225], [225, 113], [99, 60], [60, 240], [240, 99], [213, 147], [147, 215], [215, 213], [60, 20], [20, 166], [166, 60], [192, 187], [187, 213], [213, 192], [243, 112], [112, 244], [244, 243], [244, 233], [233, 245], [245, 244], [245, 128], [128, 188], [188, 245], [188, 114], [114, 174], [174, 188], [134, 131], [131, 220], [220, 134], [174, 217], [217, 236], [236, 174], [236, 198], [198, 134], [134, 236], [215, 177], [177, 58], [58, 215], [156, 143], [143, 124], [124, 156], [25, 110], [110, 7], [7, 25], [31, 228], [228, 25], [25, 31], [264, 356], [356, 368], [368, 264], [0, 11], [11, 267], [267, 0], [451, 452], [452, 349], [349, 451], [267, 302], [302, 269], [269, 267], [350, 357], [357, 277], [277, 350], [350, 452], [452, 357], [357, 350], [299, 333], [333, 297], [297, 299], [396, 175], [175, 377], [377, 396], [280, 347], [347, 330], [330, 280], [269, 303], [303, 270], [270, 269], [151, 9], [9, 337], [337, 151], [344, 278], [278, 360], [360, 344], [424, 418], [418, 431], [431, 424], [270, 304], [304, 409], [409, 270], [272, 310], [310, 407], [407, 272], [322, 270], [270, 410], [410, 322], [449, 450], [450, 347], [347, 449], [432, 422], [422, 434], [434, 432], [18, 313], [313, 17], [17, 18], [291, 306], [306, 375], [375, 291], [259, 387], [387, 260], [260, 259], [424, 335], [335, 418], [418, 424], [434, 364], [364, 416], [416, 434], [391, 423], [423, 327], [327, 391], [301, 251], [251, 298], [298, 301], [275, 281], [281, 4], [4, 275], [254, 373], [373, 253], [253, 254], [375, 307], [307, 321], [321, 375], [280, 425], [425, 411], [411, 280], [200, 421], [421, 18], [18, 200], [335, 321], [321, 406], [406, 335], [321, 320], [320, 405], [405, 321], [314, 315], [315, 17], [17, 314], [423, 426], [426, 266], [266, 423], [396, 377], [377, 369], [369, 396], [270, 322], [322, 269], [269, 270], [413, 417], [417, 464], [464, 413], [385, 386], [386, 258], [258, 385], [248, 456], [456, 419], [419, 248], [298, 284], [284, 333], [333, 298], [168, 417], [417, 8], [8, 168], [448, 346], [346, 261], [261, 448], [417, 413], [413, 285], [285, 417], [326, 327], [327, 328], [328, 326], [277, 355], [355, 329], [329, 277], [309, 392], [392, 438], [438, 309], [381, 382], [382, 256], [256, 381], [279, 429], [429, 360], [360, 279], [365, 364], [364, 379], [379, 365], [355, 277], [277, 437], [437, 355], [282, 443], [443, 283], [283, 282], [281, 275], [275, 363], [363, 281], [395, 431], [431, 369], [369, 395], [299, 297], [297, 337], [337, 299], [335, 273], [273, 321], [321, 335], [348, 450], [450, 349], [349, 348], [359, 446], [446, 467], [467, 359], [283, 293], [293, 282], [282, 283], [250, 458], [458, 462], [462, 250], [300, 276], [276, 383], [383, 300], [292, 308], [308, 325], [325, 292], [283, 276], [276, 293], [293, 283], [264, 372], [372, 447], [447, 264], [346, 352], [352, 340], [340, 346], [354, 274], [274, 19], [19, 354], [363, 456], [456, 281], [281, 363], [426, 436], [436, 425], [425, 426], [380, 381], [381, 252], [252, 380], [267, 269], [269, 393], [393, 267], [421, 200], [200, 428], [428, 421], [371, 266], [266, 329], [329, 371], [432, 287], [287, 422], [422, 432], [290, 250], [250, 328], [328, 290], [385, 258], [258, 384], [384, 385], [446, 265], [265, 342], [342, 446], [386, 387], [387, 257], [257, 386], [422, 424], [424, 430], [430, 422], [445, 342], [342, 276], [276, 445], [422, 273], [273, 424], [424, 422], [306, 292], [292, 307], [307, 306], [352, 366], [366, 345], [345, 352], [268, 271], [271, 302], [302, 268], [358, 423], [423, 371], [371, 358], [327, 294], [294, 460], [460, 327], [331, 279], [279, 294], [294, 331], [303, 271], [271, 304], [304, 303], [436, 432], [432, 427], [427, 436], [304, 272], [272, 408], [408, 304], [395, 394], [394, 431], [431, 395], [378, 395], [395, 400], [400, 378], [296, 334], [334, 299], [299, 296], [6, 351], [351, 168], [168, 6], [376, 352], [352, 411], [411, 376], [307, 325], [325, 320], [320, 307], [285, 295], [295, 336], [336, 285], [320, 319], [319, 404], [404, 320], [329, 330], [330, 349], [349, 329], [334, 293], [293, 333], [333, 334], [366, 323], [323, 447], [447, 366], [316, 15], [15, 315], [315, 316], [331, 358], [358, 279], [279, 331], [317, 14], [14, 316], [316, 317], [8, 285], [285, 9], [9, 8], [277, 329], [329, 350], [350, 277], [253, 374], [374, 252], [252, 253], [319, 318], [318, 403], [403, 319], [351, 6], [6, 419], [419, 351], [324, 318], [318, 325], [325, 324], [397, 367], [367, 365], [365, 397], [288, 435], [435, 397], [397, 288], [278, 344], [344, 439], [439, 278], [310, 272], [272, 311], [311, 310], [248, 195], [195, 281], [281, 248], [375, 273], [273, 291], [291, 375], [175, 396], [396, 199], [199, 175], [312, 311], [311, 268], [268, 312], [276, 283], [283, 445], [445, 276], [390, 373], [373, 339], [339, 390], [295, 282], [282, 296], [296, 295], [448, 449], [449, 346], [346, 448], [356, 264], [264, 454], [454, 356], [337, 336], [336, 299], [299, 337], [337, 338], [338, 151], [151, 337], [294, 278], [278, 455], [455, 294], [308, 292], [292, 415], [415, 308], [429, 358], [358, 355], [355, 429], [265, 340], [340, 372], [372, 265], [352, 346], [346, 280], [280, 352], [295, 442], [442, 282], [282, 295], [354, 19], [19, 370], [370, 354], [285, 441], [441, 295], [295, 285], [195, 248], [248, 197], [197, 195], [457, 440], [440, 274], [274, 457], [301, 300], [300, 368], [368, 301], [417, 351], [351, 465], [465, 417], [251, 301], [301, 389], [389, 251], [394, 395], [395, 379], [379, 394], [399, 412], [412, 419], [419, 399], [410, 436], [436, 322], [322, 410], [326, 2], [2, 393], [393, 326], [354, 370], [370, 461], [461, 354], [393, 164], [164, 267], [267, 393], [268, 302], [302, 12], [12, 268], [312, 268], [268, 13], [13, 312], [298, 293], [293, 301], [301, 298], [265, 446], [446, 340], [340, 265], [280, 330], [330, 425], [425, 280], [322, 426], [426, 391], [391, 322], [420, 429], [429, 437], [437, 420], [393, 391], [391, 326], [326, 393], [344, 440], [440, 438], [438, 344], [458, 459], [459, 461], [461, 458], [364, 434], [434, 394], [394, 364], [428, 396], [396, 262], [262, 428], [274, 354], [354, 457], [457, 274], [317, 316], [316, 402], [402, 317], [316, 315], [315, 403], [403, 316], [315, 314], [314, 404], [404, 315], [314, 313], [313, 405], [405, 314], [313, 421], [421, 406], [406, 313], [323, 366], [366, 361], [361, 323], [292, 306], [306, 407], [407, 292], [306, 291], [291, 408], [408, 306], [291, 287], [287, 409], [409, 291], [287, 432], [432, 410], [410, 287], [427, 434], [434, 411], [411, 427], [372, 264], [264, 383], [383, 372], [459, 309], [309, 457], [457, 459], [366, 352], [352, 401], [401, 366], [1, 274], [274, 4], [4, 1], [418, 421], [421, 262], [262, 418], [331, 294], [294, 358], [358, 331], [435, 433], [433, 367], [367, 435], [392, 289], [289, 439], [439, 392], [328, 462], [462, 326], [326, 328], [94, 2], [2, 370], [370, 94], [289, 305], [305, 455], [455, 289], [339, 254], [254, 448], [448, 339], [359, 255], [255, 446], [446, 359], [254, 253], [253, 449], [449, 254], [253, 252], [252, 450], [450, 253], [252, 256], [256, 451], [451, 252], [256, 341], [341, 452], [452, 256], [414, 413], [413, 463], [463, 414], [286, 441], [441, 414], [414, 286], [286, 258], [258, 441], [441, 286], [258, 257], [257, 442], [442, 258], [257, 259], [259, 443], [443, 257], [259, 260], [260, 444], [444, 259], [260, 467], [467, 445], [445, 260], [309, 459], [459, 250], [250, 309], [305, 289], [289, 290], [290, 305], [305, 290], [290, 460], [460, 305], [401, 376], [376, 435], [435, 401], [309, 250], [250, 392], [392, 309], [376, 411], [411, 433], [433, 376], [453, 341], [341, 464], [464, 453], [357, 453], [453, 465], [465, 357], [343, 357], [357, 412], [412, 343], [437, 343], [343, 399], [399, 437], [344, 360], [360, 440], [440, 344], [420, 437], [437, 456], [456, 420], [360, 420], [420, 363], [363, 360], [361, 401], [401, 288], [288, 361], [265, 372], [372, 353], [353, 265], [390, 339], [339, 249], [249, 390], [339, 448], [448, 255], [255, 339]);
-function Yo(e) {
+var Fs = nt([61, 146], [146, 91], [91, 181], [181, 84], [84, 17], [17, 314], [314, 405], [405, 321], [321, 375], [375, 291], [61, 185], [185, 40], [40, 39], [39, 37], [37, 0], [0, 267], [267, 269], [269, 270], [270, 409], [409, 291], [78, 95], [95, 88], [88, 178], [178, 87], [87, 14], [14, 317], [317, 402], [402, 318], [318, 324], [324, 308], [78, 191], [191, 80], [80, 81], [81, 82], [82, 13], [13, 312], [312, 311], [311, 310], [310, 415], [415, 308]), Is = nt([263, 249], [249, 390], [390, 373], [373, 374], [374, 380], [380, 381], [381, 382], [382, 362], [263, 466], [466, 388], [388, 387], [387, 386], [386, 385], [385, 384], [384, 398], [398, 362]), Ns = nt([276, 283], [283, 282], [282, 295], [295, 285], [300, 293], [293, 334], [334, 296], [296, 336]), sc = nt([474, 475], [475, 476], [476, 477], [477, 474]), Bs = nt([33, 7], [7, 163], [163, 144], [144, 145], [145, 153], [153, 154], [154, 155], [155, 133], [33, 246], [246, 161], [161, 160], [160, 159], [159, 158], [158, 157], [157, 173], [173, 133]), js = nt([46, 53], [53, 52], [52, 65], [65, 55], [70, 63], [63, 105], [105, 66], [66, 107]), oc = nt([469, 470], [470, 471], [471, 472], [472, 469]), Gs = nt([10, 338], [338, 297], [297, 332], [332, 284], [284, 251], [251, 389], [389, 356], [356, 454], [454, 323], [323, 361], [361, 288], [288, 397], [397, 365], [365, 379], [379, 378], [378, 400], [400, 377], [377, 152], [152, 148], [148, 176], [176, 149], [149, 150], [150, 136], [136, 172], [172, 58], [58, 132], [132, 93], [93, 234], [234, 127], [127, 162], [162, 21], [21, 54], [54, 103], [103, 67], [67, 109], [109, 10]), ac = [...Fs, ...Is, ...Ns, ...Bs, ...js, ...Gs], lc = nt([127, 34], [34, 139], [139, 127], [11, 0], [0, 37], [37, 11], [232, 231], [231, 120], [120, 232], [72, 37], [37, 39], [39, 72], [128, 121], [121, 47], [47, 128], [232, 121], [121, 128], [128, 232], [104, 69], [69, 67], [67, 104], [175, 171], [171, 148], [148, 175], [118, 50], [50, 101], [101, 118], [73, 39], [39, 40], [40, 73], [9, 151], [151, 108], [108, 9], [48, 115], [115, 131], [131, 48], [194, 204], [204, 211], [211, 194], [74, 40], [40, 185], [185, 74], [80, 42], [42, 183], [183, 80], [40, 92], [92, 186], [186, 40], [230, 229], [229, 118], [118, 230], [202, 212], [212, 214], [214, 202], [83, 18], [18, 17], [17, 83], [76, 61], [61, 146], [146, 76], [160, 29], [29, 30], [30, 160], [56, 157], [157, 173], [173, 56], [106, 204], [204, 194], [194, 106], [135, 214], [214, 192], [192, 135], [203, 165], [165, 98], [98, 203], [21, 71], [71, 68], [68, 21], [51, 45], [45, 4], [4, 51], [144, 24], [24, 23], [23, 144], [77, 146], [146, 91], [91, 77], [205, 50], [50, 187], [187, 205], [201, 200], [200, 18], [18, 201], [91, 106], [106, 182], [182, 91], [90, 91], [91, 181], [181, 90], [85, 84], [84, 17], [17, 85], [206, 203], [203, 36], [36, 206], [148, 171], [171, 140], [140, 148], [92, 40], [40, 39], [39, 92], [193, 189], [189, 244], [244, 193], [159, 158], [158, 28], [28, 159], [247, 246], [246, 161], [161, 247], [236, 3], [3, 196], [196, 236], [54, 68], [68, 104], [104, 54], [193, 168], [168, 8], [8, 193], [117, 228], [228, 31], [31, 117], [189, 193], [193, 55], [55, 189], [98, 97], [97, 99], [99, 98], [126, 47], [47, 100], [100, 126], [166, 79], [79, 218], [218, 166], [155, 154], [154, 26], [26, 155], [209, 49], [49, 131], [131, 209], [135, 136], [136, 150], [150, 135], [47, 126], [126, 217], [217, 47], [223, 52], [52, 53], [53, 223], [45, 51], [51, 134], [134, 45], [211, 170], [170, 140], [140, 211], [67, 69], [69, 108], [108, 67], [43, 106], [106, 91], [91, 43], [230, 119], [119, 120], [120, 230], [226, 130], [130, 247], [247, 226], [63, 53], [53, 52], [52, 63], [238, 20], [20, 242], [242, 238], [46, 70], [70, 156], [156, 46], [78, 62], [62, 96], [96, 78], [46, 53], [53, 63], [63, 46], [143, 34], [34, 227], [227, 143], [123, 117], [117, 111], [111, 123], [44, 125], [125, 19], [19, 44], [236, 134], [134, 51], [51, 236], [216, 206], [206, 205], [205, 216], [154, 153], [153, 22], [22, 154], [39, 37], [37, 167], [167, 39], [200, 201], [201, 208], [208, 200], [36, 142], [142, 100], [100, 36], [57, 212], [212, 202], [202, 57], [20, 60], [60, 99], [99, 20], [28, 158], [158, 157], [157, 28], [35, 226], [226, 113], [113, 35], [160, 159], [159, 27], [27, 160], [204, 202], [202, 210], [210, 204], [113, 225], [225, 46], [46, 113], [43, 202], [202, 204], [204, 43], [62, 76], [76, 77], [77, 62], [137, 123], [123, 116], [116, 137], [41, 38], [38, 72], [72, 41], [203, 129], [129, 142], [142, 203], [64, 98], [98, 240], [240, 64], [49, 102], [102, 64], [64, 49], [41, 73], [73, 74], [74, 41], [212, 216], [216, 207], [207, 212], [42, 74], [74, 184], [184, 42], [169, 170], [170, 211], [211, 169], [170, 149], [149, 176], [176, 170], [105, 66], [66, 69], [69, 105], [122, 6], [6, 168], [168, 122], [123, 147], [147, 187], [187, 123], [96, 77], [77, 90], [90, 96], [65, 55], [55, 107], [107, 65], [89, 90], [90, 180], [180, 89], [101, 100], [100, 120], [120, 101], [63, 105], [105, 104], [104, 63], [93, 137], [137, 227], [227, 93], [15, 86], [86, 85], [85, 15], [129, 102], [102, 49], [49, 129], [14, 87], [87, 86], [86, 14], [55, 8], [8, 9], [9, 55], [100, 47], [47, 121], [121, 100], [145, 23], [23, 22], [22, 145], [88, 89], [89, 179], [179, 88], [6, 122], [122, 196], [196, 6], [88, 95], [95, 96], [96, 88], [138, 172], [172, 136], [136, 138], [215, 58], [58, 172], [172, 215], [115, 48], [48, 219], [219, 115], [42, 80], [80, 81], [81, 42], [195, 3], [3, 51], [51, 195], [43, 146], [146, 61], [61, 43], [171, 175], [175, 199], [199, 171], [81, 82], [82, 38], [38, 81], [53, 46], [46, 225], [225, 53], [144, 163], [163, 110], [110, 144], [52, 65], [65, 66], [66, 52], [229, 228], [228, 117], [117, 229], [34, 127], [127, 234], [234, 34], [107, 108], [108, 69], [69, 107], [109, 108], [108, 151], [151, 109], [48, 64], [64, 235], [235, 48], [62, 78], [78, 191], [191, 62], [129, 209], [209, 126], [126, 129], [111, 35], [35, 143], [143, 111], [117, 123], [123, 50], [50, 117], [222, 65], [65, 52], [52, 222], [19, 125], [125, 141], [141, 19], [221, 55], [55, 65], [65, 221], [3, 195], [195, 197], [197, 3], [25, 7], [7, 33], [33, 25], [220, 237], [237, 44], [44, 220], [70, 71], [71, 139], [139, 70], [122, 193], [193, 245], [245, 122], [247, 130], [130, 33], [33, 247], [71, 21], [21, 162], [162, 71], [170, 169], [169, 150], [150, 170], [188, 174], [174, 196], [196, 188], [216, 186], [186, 92], [92, 216], [2, 97], [97, 167], [167, 2], [141, 125], [125, 241], [241, 141], [164, 167], [167, 37], [37, 164], [72, 38], [38, 12], [12, 72], [38, 82], [82, 13], [13, 38], [63, 68], [68, 71], [71, 63], [226, 35], [35, 111], [111, 226], [101, 50], [50, 205], [205, 101], [206, 92], [92, 165], [165, 206], [209, 198], [198, 217], [217, 209], [165, 167], [167, 97], [97, 165], [220, 115], [115, 218], [218, 220], [133, 112], [112, 243], [243, 133], [239, 238], [238, 241], [241, 239], [214, 135], [135, 169], [169, 214], [190, 173], [173, 133], [133, 190], [171, 208], [208, 32], [32, 171], [125, 44], [44, 237], [237, 125], [86, 87], [87, 178], [178, 86], [85, 86], [86, 179], [179, 85], [84, 85], [85, 180], [180, 84], [83, 84], [84, 181], [181, 83], [201, 83], [83, 182], [182, 201], [137, 93], [93, 132], [132, 137], [76, 62], [62, 183], [183, 76], [61, 76], [76, 184], [184, 61], [57, 61], [61, 185], [185, 57], [212, 57], [57, 186], [186, 212], [214, 207], [207, 187], [187, 214], [34, 143], [143, 156], [156, 34], [79, 239], [239, 237], [237, 79], [123, 137], [137, 177], [177, 123], [44, 1], [1, 4], [4, 44], [201, 194], [194, 32], [32, 201], [64, 102], [102, 129], [129, 64], [213, 215], [215, 138], [138, 213], [59, 166], [166, 219], [219, 59], [242, 99], [99, 97], [97, 242], [2, 94], [94, 141], [141, 2], [75, 59], [59, 235], [235, 75], [24, 110], [110, 228], [228, 24], [25, 130], [130, 226], [226, 25], [23, 24], [24, 229], [229, 23], [22, 23], [23, 230], [230, 22], [26, 22], [22, 231], [231, 26], [112, 26], [26, 232], [232, 112], [189, 190], [190, 243], [243, 189], [221, 56], [56, 190], [190, 221], [28, 56], [56, 221], [221, 28], [27, 28], [28, 222], [222, 27], [29, 27], [27, 223], [223, 29], [30, 29], [29, 224], [224, 30], [247, 30], [30, 225], [225, 247], [238, 79], [79, 20], [20, 238], [166, 59], [59, 75], [75, 166], [60, 75], [75, 240], [240, 60], [147, 177], [177, 215], [215, 147], [20, 79], [79, 166], [166, 20], [187, 147], [147, 213], [213, 187], [112, 233], [233, 244], [244, 112], [233, 128], [128, 245], [245, 233], [128, 114], [114, 188], [188, 128], [114, 217], [217, 174], [174, 114], [131, 115], [115, 220], [220, 131], [217, 198], [198, 236], [236, 217], [198, 131], [131, 134], [134, 198], [177, 132], [132, 58], [58, 177], [143, 35], [35, 124], [124, 143], [110, 163], [163, 7], [7, 110], [228, 110], [110, 25], [25, 228], [356, 389], [389, 368], [368, 356], [11, 302], [302, 267], [267, 11], [452, 350], [350, 349], [349, 452], [302, 303], [303, 269], [269, 302], [357, 343], [343, 277], [277, 357], [452, 453], [453, 357], [357, 452], [333, 332], [332, 297], [297, 333], [175, 152], [152, 377], [377, 175], [347, 348], [348, 330], [330, 347], [303, 304], [304, 270], [270, 303], [9, 336], [336, 337], [337, 9], [278, 279], [279, 360], [360, 278], [418, 262], [262, 431], [431, 418], [304, 408], [408, 409], [409, 304], [310, 415], [415, 407], [407, 310], [270, 409], [409, 410], [410, 270], [450, 348], [348, 347], [347, 450], [422, 430], [430, 434], [434, 422], [313, 314], [314, 17], [17, 313], [306, 307], [307, 375], [375, 306], [387, 388], [388, 260], [260, 387], [286, 414], [414, 398], [398, 286], [335, 406], [406, 418], [418, 335], [364, 367], [367, 416], [416, 364], [423, 358], [358, 327], [327, 423], [251, 284], [284, 298], [298, 251], [281, 5], [5, 4], [4, 281], [373, 374], [374, 253], [253, 373], [307, 320], [320, 321], [321, 307], [425, 427], [427, 411], [411, 425], [421, 313], [313, 18], [18, 421], [321, 405], [405, 406], [406, 321], [320, 404], [404, 405], [405, 320], [315, 16], [16, 17], [17, 315], [426, 425], [425, 266], [266, 426], [377, 400], [400, 369], [369, 377], [322, 391], [391, 269], [269, 322], [417, 465], [465, 464], [464, 417], [386, 257], [257, 258], [258, 386], [466, 260], [260, 388], [388, 466], [456, 399], [399, 419], [419, 456], [284, 332], [332, 333], [333, 284], [417, 285], [285, 8], [8, 417], [346, 340], [340, 261], [261, 346], [413, 441], [441, 285], [285, 413], [327, 460], [460, 328], [328, 327], [355, 371], [371, 329], [329, 355], [392, 439], [439, 438], [438, 392], [382, 341], [341, 256], [256, 382], [429, 420], [420, 360], [360, 429], [364, 394], [394, 379], [379, 364], [277, 343], [343, 437], [437, 277], [443, 444], [444, 283], [283, 443], [275, 440], [440, 363], [363, 275], [431, 262], [262, 369], [369, 431], [297, 338], [338, 337], [337, 297], [273, 375], [375, 321], [321, 273], [450, 451], [451, 349], [349, 450], [446, 342], [342, 467], [467, 446], [293, 334], [334, 282], [282, 293], [458, 461], [461, 462], [462, 458], [276, 353], [353, 383], [383, 276], [308, 324], [324, 325], [325, 308], [276, 300], [300, 293], [293, 276], [372, 345], [345, 447], [447, 372], [352, 345], [345, 340], [340, 352], [274, 1], [1, 19], [19, 274], [456, 248], [248, 281], [281, 456], [436, 427], [427, 425], [425, 436], [381, 256], [256, 252], [252, 381], [269, 391], [391, 393], [393, 269], [200, 199], [199, 428], [428, 200], [266, 330], [330, 329], [329, 266], [287, 273], [273, 422], [422, 287], [250, 462], [462, 328], [328, 250], [258, 286], [286, 384], [384, 258], [265, 353], [353, 342], [342, 265], [387, 259], [259, 257], [257, 387], [424, 431], [431, 430], [430, 424], [342, 353], [353, 276], [276, 342], [273, 335], [335, 424], [424, 273], [292, 325], [325, 307], [307, 292], [366, 447], [447, 345], [345, 366], [271, 303], [303, 302], [302, 271], [423, 266], [266, 371], [371, 423], [294, 455], [455, 460], [460, 294], [279, 278], [278, 294], [294, 279], [271, 272], [272, 304], [304, 271], [432, 434], [434, 427], [427, 432], [272, 407], [407, 408], [408, 272], [394, 430], [430, 431], [431, 394], [395, 369], [369, 400], [400, 395], [334, 333], [333, 299], [299, 334], [351, 417], [417, 168], [168, 351], [352, 280], [280, 411], [411, 352], [325, 319], [319, 320], [320, 325], [295, 296], [296, 336], [336, 295], [319, 403], [403, 404], [404, 319], [330, 348], [348, 349], [349, 330], [293, 298], [298, 333], [333, 293], [323, 454], [454, 447], [447, 323], [15, 16], [16, 315], [315, 15], [358, 429], [429, 279], [279, 358], [14, 15], [15, 316], [316, 14], [285, 336], [336, 9], [9, 285], [329, 349], [349, 350], [350, 329], [374, 380], [380, 252], [252, 374], [318, 402], [402, 403], [403, 318], [6, 197], [197, 419], [419, 6], [318, 319], [319, 325], [325, 318], [367, 364], [364, 365], [365, 367], [435, 367], [367, 397], [397, 435], [344, 438], [438, 439], [439, 344], [272, 271], [271, 311], [311, 272], [195, 5], [5, 281], [281, 195], [273, 287], [287, 291], [291, 273], [396, 428], [428, 199], [199, 396], [311, 271], [271, 268], [268, 311], [283, 444], [444, 445], [445, 283], [373, 254], [254, 339], [339, 373], [282, 334], [334, 296], [296, 282], [449, 347], [347, 346], [346, 449], [264, 447], [447, 454], [454, 264], [336, 296], [296, 299], [299, 336], [338, 10], [10, 151], [151, 338], [278, 439], [439, 455], [455, 278], [292, 407], [407, 415], [415, 292], [358, 371], [371, 355], [355, 358], [340, 345], [345, 372], [372, 340], [346, 347], [347, 280], [280, 346], [442, 443], [443, 282], [282, 442], [19, 94], [94, 370], [370, 19], [441, 442], [442, 295], [295, 441], [248, 419], [419, 197], [197, 248], [263, 255], [255, 359], [359, 263], [440, 275], [275, 274], [274, 440], [300, 383], [383, 368], [368, 300], [351, 412], [412, 465], [465, 351], [263, 467], [467, 466], [466, 263], [301, 368], [368, 389], [389, 301], [395, 378], [378, 379], [379, 395], [412, 351], [351, 419], [419, 412], [436, 426], [426, 322], [322, 436], [2, 164], [164, 393], [393, 2], [370, 462], [462, 461], [461, 370], [164, 0], [0, 267], [267, 164], [302, 11], [11, 12], [12, 302], [268, 12], [12, 13], [13, 268], [293, 300], [300, 301], [301, 293], [446, 261], [261, 340], [340, 446], [330, 266], [266, 425], [425, 330], [426, 423], [423, 391], [391, 426], [429, 355], [355, 437], [437, 429], [391, 327], [327, 326], [326, 391], [440, 457], [457, 438], [438, 440], [341, 382], [382, 362], [362, 341], [459, 457], [457, 461], [461, 459], [434, 430], [430, 394], [394, 434], [414, 463], [463, 362], [362, 414], [396, 369], [369, 262], [262, 396], [354, 461], [461, 457], [457, 354], [316, 403], [403, 402], [402, 316], [315, 404], [404, 403], [403, 315], [314, 405], [405, 404], [404, 314], [313, 406], [406, 405], [405, 313], [421, 418], [418, 406], [406, 421], [366, 401], [401, 361], [361, 366], [306, 408], [408, 407], [407, 306], [291, 409], [409, 408], [408, 291], [287, 410], [410, 409], [409, 287], [432, 436], [436, 410], [410, 432], [434, 416], [416, 411], [411, 434], [264, 368], [368, 383], [383, 264], [309, 438], [438, 457], [457, 309], [352, 376], [376, 401], [401, 352], [274, 275], [275, 4], [4, 274], [421, 428], [428, 262], [262, 421], [294, 327], [327, 358], [358, 294], [433, 416], [416, 367], [367, 433], [289, 455], [455, 439], [439, 289], [462, 370], [370, 326], [326, 462], [2, 326], [326, 370], [370, 2], [305, 460], [460, 455], [455, 305], [254, 449], [449, 448], [448, 254], [255, 261], [261, 446], [446, 255], [253, 450], [450, 449], [449, 253], [252, 451], [451, 450], [450, 252], [256, 452], [452, 451], [451, 256], [341, 453], [453, 452], [452, 341], [413, 464], [464, 463], [463, 413], [441, 413], [413, 414], [414, 441], [258, 442], [442, 441], [441, 258], [257, 443], [443, 442], [442, 257], [259, 444], [444, 443], [443, 259], [260, 445], [445, 444], [444, 260], [467, 342], [342, 445], [445, 467], [459, 458], [458, 250], [250, 459], [289, 392], [392, 290], [290, 289], [290, 328], [328, 460], [460, 290], [376, 433], [433, 435], [435, 376], [250, 290], [290, 392], [392, 250], [411, 416], [416, 433], [433, 411], [341, 463], [463, 464], [464, 341], [453, 464], [464, 465], [465, 453], [357, 465], [465, 412], [412, 357], [343, 412], [412, 399], [399, 343], [360, 363], [363, 440], [440, 360], [437, 399], [399, 456], [456, 437], [420, 456], [456, 363], [363, 420], [401, 435], [435, 288], [288, 401], [372, 383], [383, 353], [353, 372], [339, 255], [255, 249], [249, 339], [448, 261], [261, 255], [255, 448], [133, 243], [243, 190], [190, 133], [133, 155], [155, 112], [112, 133], [33, 246], [246, 247], [247, 33], [33, 130], [130, 25], [25, 33], [398, 384], [384, 286], [286, 398], [362, 398], [398, 414], [414, 362], [362, 463], [463, 341], [341, 362], [263, 359], [359, 467], [467, 263], [263, 249], [249, 255], [255, 263], [466, 467], [467, 260], [260, 466], [75, 60], [60, 166], [166, 75], [238, 239], [239, 79], [79, 238], [162, 127], [127, 139], [139, 162], [72, 11], [11, 37], [37, 72], [121, 232], [232, 120], [120, 121], [73, 72], [72, 39], [39, 73], [114, 128], [128, 47], [47, 114], [233, 232], [232, 128], [128, 233], [103, 104], [104, 67], [67, 103], [152, 175], [175, 148], [148, 152], [119, 118], [118, 101], [101, 119], [74, 73], [73, 40], [40, 74], [107, 9], [9, 108], [108, 107], [49, 48], [48, 131], [131, 49], [32, 194], [194, 211], [211, 32], [184, 74], [74, 185], [185, 184], [191, 80], [80, 183], [183, 191], [185, 40], [40, 186], [186, 185], [119, 230], [230, 118], [118, 119], [210, 202], [202, 214], [214, 210], [84, 83], [83, 17], [17, 84], [77, 76], [76, 146], [146, 77], [161, 160], [160, 30], [30, 161], [190, 56], [56, 173], [173, 190], [182, 106], [106, 194], [194, 182], [138, 135], [135, 192], [192, 138], [129, 203], [203, 98], [98, 129], [54, 21], [21, 68], [68, 54], [5, 51], [51, 4], [4, 5], [145, 144], [144, 23], [23, 145], [90, 77], [77, 91], [91, 90], [207, 205], [205, 187], [187, 207], [83, 201], [201, 18], [18, 83], [181, 91], [91, 182], [182, 181], [180, 90], [90, 181], [181, 180], [16, 85], [85, 17], [17, 16], [205, 206], [206, 36], [36, 205], [176, 148], [148, 140], [140, 176], [165, 92], [92, 39], [39, 165], [245, 193], [193, 244], [244, 245], [27, 159], [159, 28], [28, 27], [30, 247], [247, 161], [161, 30], [174, 236], [236, 196], [196, 174], [103, 54], [54, 104], [104, 103], [55, 193], [193, 8], [8, 55], [111, 117], [117, 31], [31, 111], [221, 189], [189, 55], [55, 221], [240, 98], [98, 99], [99, 240], [142, 126], [126, 100], [100, 142], [219, 166], [166, 218], [218, 219], [112, 155], [155, 26], [26, 112], [198, 209], [209, 131], [131, 198], [169, 135], [135, 150], [150, 169], [114, 47], [47, 217], [217, 114], [224, 223], [223, 53], [53, 224], [220, 45], [45, 134], [134, 220], [32, 211], [211, 140], [140, 32], [109, 67], [67, 108], [108, 109], [146, 43], [43, 91], [91, 146], [231, 230], [230, 120], [120, 231], [113, 226], [226, 247], [247, 113], [105, 63], [63, 52], [52, 105], [241, 238], [238, 242], [242, 241], [124, 46], [46, 156], [156, 124], [95, 78], [78, 96], [96, 95], [70, 46], [46, 63], [63, 70], [116, 143], [143, 227], [227, 116], [116, 123], [123, 111], [111, 116], [1, 44], [44, 19], [19, 1], [3, 236], [236, 51], [51, 3], [207, 216], [216, 205], [205, 207], [26, 154], [154, 22], [22, 26], [165, 39], [39, 167], [167, 165], [199, 200], [200, 208], [208, 199], [101, 36], [36, 100], [100, 101], [43, 57], [57, 202], [202, 43], [242, 20], [20, 99], [99, 242], [56, 28], [28, 157], [157, 56], [124, 35], [35, 113], [113, 124], [29, 160], [160, 27], [27, 29], [211, 204], [204, 210], [210, 211], [124, 113], [113, 46], [46, 124], [106, 43], [43, 204], [204, 106], [96, 62], [62, 77], [77, 96], [227, 137], [137, 116], [116, 227], [73, 41], [41, 72], [72, 73], [36, 203], [203, 142], [142, 36], [235, 64], [64, 240], [240, 235], [48, 49], [49, 64], [64, 48], [42, 41], [41, 74], [74, 42], [214, 212], [212, 207], [207, 214], [183, 42], [42, 184], [184, 183], [210, 169], [169, 211], [211, 210], [140, 170], [170, 176], [176, 140], [104, 105], [105, 69], [69, 104], [193, 122], [122, 168], [168, 193], [50, 123], [123, 187], [187, 50], [89, 96], [96, 90], [90, 89], [66, 65], [65, 107], [107, 66], [179, 89], [89, 180], [180, 179], [119, 101], [101, 120], [120, 119], [68, 63], [63, 104], [104, 68], [234, 93], [93, 227], [227, 234], [16, 15], [15, 85], [85, 16], [209, 129], [129, 49], [49, 209], [15, 14], [14, 86], [86, 15], [107, 55], [55, 9], [9, 107], [120, 100], [100, 121], [121, 120], [153, 145], [145, 22], [22, 153], [178, 88], [88, 179], [179, 178], [197, 6], [6, 196], [196, 197], [89, 88], [88, 96], [96, 89], [135, 138], [138, 136], [136, 135], [138, 215], [215, 172], [172, 138], [218, 115], [115, 219], [219, 218], [41, 42], [42, 81], [81, 41], [5, 195], [195, 51], [51, 5], [57, 43], [43, 61], [61, 57], [208, 171], [171, 199], [199, 208], [41, 81], [81, 38], [38, 41], [224, 53], [53, 225], [225, 224], [24, 144], [144, 110], [110, 24], [105, 52], [52, 66], [66, 105], [118, 229], [229, 117], [117, 118], [227, 34], [34, 234], [234, 227], [66, 107], [107, 69], [69, 66], [10, 109], [109, 151], [151, 10], [219, 48], [48, 235], [235, 219], [183, 62], [62, 191], [191, 183], [142, 129], [129, 126], [126, 142], [116, 111], [111, 143], [143, 116], [118, 117], [117, 50], [50, 118], [223, 222], [222, 52], [52, 223], [94, 19], [19, 141], [141, 94], [222, 221], [221, 65], [65, 222], [196, 3], [3, 197], [197, 196], [45, 220], [220, 44], [44, 45], [156, 70], [70, 139], [139, 156], [188, 122], [122, 245], [245, 188], [139, 71], [71, 162], [162, 139], [149, 170], [170, 150], [150, 149], [122, 188], [188, 196], [196, 122], [206, 216], [216, 92], [92, 206], [164, 2], [2, 167], [167, 164], [242, 141], [141, 241], [241, 242], [0, 164], [164, 37], [37, 0], [11, 72], [72, 12], [12, 11], [12, 38], [38, 13], [13, 12], [70, 63], [63, 71], [71, 70], [31, 226], [226, 111], [111, 31], [36, 101], [101, 205], [205, 36], [203, 206], [206, 165], [165, 203], [126, 209], [209, 217], [217, 126], [98, 165], [165, 97], [97, 98], [237, 220], [220, 218], [218, 237], [237, 239], [239, 241], [241, 237], [210, 214], [214, 169], [169, 210], [140, 171], [171, 32], [32, 140], [241, 125], [125, 237], [237, 241], [179, 86], [86, 178], [178, 179], [180, 85], [85, 179], [179, 180], [181, 84], [84, 180], [180, 181], [182, 83], [83, 181], [181, 182], [194, 201], [201, 182], [182, 194], [177, 137], [137, 132], [132, 177], [184, 76], [76, 183], [183, 184], [185, 61], [61, 184], [184, 185], [186, 57], [57, 185], [185, 186], [216, 212], [212, 186], [186, 216], [192, 214], [214, 187], [187, 192], [139, 34], [34, 156], [156, 139], [218, 79], [79, 237], [237, 218], [147, 123], [123, 177], [177, 147], [45, 44], [44, 4], [4, 45], [208, 201], [201, 32], [32, 208], [98, 64], [64, 129], [129, 98], [192, 213], [213, 138], [138, 192], [235, 59], [59, 219], [219, 235], [141, 242], [242, 97], [97, 141], [97, 2], [2, 141], [141, 97], [240, 75], [75, 235], [235, 240], [229, 24], [24, 228], [228, 229], [31, 25], [25, 226], [226, 31], [230, 23], [23, 229], [229, 230], [231, 22], [22, 230], [230, 231], [232, 26], [26, 231], [231, 232], [233, 112], [112, 232], [232, 233], [244, 189], [189, 243], [243, 244], [189, 221], [221, 190], [190, 189], [222, 28], [28, 221], [221, 222], [223, 27], [27, 222], [222, 223], [224, 29], [29, 223], [223, 224], [225, 30], [30, 224], [224, 225], [113, 247], [247, 225], [225, 113], [99, 60], [60, 240], [240, 99], [213, 147], [147, 215], [215, 213], [60, 20], [20, 166], [166, 60], [192, 187], [187, 213], [213, 192], [243, 112], [112, 244], [244, 243], [244, 233], [233, 245], [245, 244], [245, 128], [128, 188], [188, 245], [188, 114], [114, 174], [174, 188], [134, 131], [131, 220], [220, 134], [174, 217], [217, 236], [236, 174], [236, 198], [198, 134], [134, 236], [215, 177], [177, 58], [58, 215], [156, 143], [143, 124], [124, 156], [25, 110], [110, 7], [7, 25], [31, 228], [228, 25], [25, 31], [264, 356], [356, 368], [368, 264], [0, 11], [11, 267], [267, 0], [451, 452], [452, 349], [349, 451], [267, 302], [302, 269], [269, 267], [350, 357], [357, 277], [277, 350], [350, 452], [452, 357], [357, 350], [299, 333], [333, 297], [297, 299], [396, 175], [175, 377], [377, 396], [280, 347], [347, 330], [330, 280], [269, 303], [303, 270], [270, 269], [151, 9], [9, 337], [337, 151], [344, 278], [278, 360], [360, 344], [424, 418], [418, 431], [431, 424], [270, 304], [304, 409], [409, 270], [272, 310], [310, 407], [407, 272], [322, 270], [270, 410], [410, 322], [449, 450], [450, 347], [347, 449], [432, 422], [422, 434], [434, 432], [18, 313], [313, 17], [17, 18], [291, 306], [306, 375], [375, 291], [259, 387], [387, 260], [260, 259], [424, 335], [335, 418], [418, 424], [434, 364], [364, 416], [416, 434], [391, 423], [423, 327], [327, 391], [301, 251], [251, 298], [298, 301], [275, 281], [281, 4], [4, 275], [254, 373], [373, 253], [253, 254], [375, 307], [307, 321], [321, 375], [280, 425], [425, 411], [411, 280], [200, 421], [421, 18], [18, 200], [335, 321], [321, 406], [406, 335], [321, 320], [320, 405], [405, 321], [314, 315], [315, 17], [17, 314], [423, 426], [426, 266], [266, 423], [396, 377], [377, 369], [369, 396], [270, 322], [322, 269], [269, 270], [413, 417], [417, 464], [464, 413], [385, 386], [386, 258], [258, 385], [248, 456], [456, 419], [419, 248], [298, 284], [284, 333], [333, 298], [168, 417], [417, 8], [8, 168], [448, 346], [346, 261], [261, 448], [417, 413], [413, 285], [285, 417], [326, 327], [327, 328], [328, 326], [277, 355], [355, 329], [329, 277], [309, 392], [392, 438], [438, 309], [381, 382], [382, 256], [256, 381], [279, 429], [429, 360], [360, 279], [365, 364], [364, 379], [379, 365], [355, 277], [277, 437], [437, 355], [282, 443], [443, 283], [283, 282], [281, 275], [275, 363], [363, 281], [395, 431], [431, 369], [369, 395], [299, 297], [297, 337], [337, 299], [335, 273], [273, 321], [321, 335], [348, 450], [450, 349], [349, 348], [359, 446], [446, 467], [467, 359], [283, 293], [293, 282], [282, 283], [250, 458], [458, 462], [462, 250], [300, 276], [276, 383], [383, 300], [292, 308], [308, 325], [325, 292], [283, 276], [276, 293], [293, 283], [264, 372], [372, 447], [447, 264], [346, 352], [352, 340], [340, 346], [354, 274], [274, 19], [19, 354], [363, 456], [456, 281], [281, 363], [426, 436], [436, 425], [425, 426], [380, 381], [381, 252], [252, 380], [267, 269], [269, 393], [393, 267], [421, 200], [200, 428], [428, 421], [371, 266], [266, 329], [329, 371], [432, 287], [287, 422], [422, 432], [290, 250], [250, 328], [328, 290], [385, 258], [258, 384], [384, 385], [446, 265], [265, 342], [342, 446], [386, 387], [387, 257], [257, 386], [422, 424], [424, 430], [430, 422], [445, 342], [342, 276], [276, 445], [422, 273], [273, 424], [424, 422], [306, 292], [292, 307], [307, 306], [352, 366], [366, 345], [345, 352], [268, 271], [271, 302], [302, 268], [358, 423], [423, 371], [371, 358], [327, 294], [294, 460], [460, 327], [331, 279], [279, 294], [294, 331], [303, 271], [271, 304], [304, 303], [436, 432], [432, 427], [427, 436], [304, 272], [272, 408], [408, 304], [395, 394], [394, 431], [431, 395], [378, 395], [395, 400], [400, 378], [296, 334], [334, 299], [299, 296], [6, 351], [351, 168], [168, 6], [376, 352], [352, 411], [411, 376], [307, 325], [325, 320], [320, 307], [285, 295], [295, 336], [336, 285], [320, 319], [319, 404], [404, 320], [329, 330], [330, 349], [349, 329], [334, 293], [293, 333], [333, 334], [366, 323], [323, 447], [447, 366], [316, 15], [15, 315], [315, 316], [331, 358], [358, 279], [279, 331], [317, 14], [14, 316], [316, 317], [8, 285], [285, 9], [9, 8], [277, 329], [329, 350], [350, 277], [253, 374], [374, 252], [252, 253], [319, 318], [318, 403], [403, 319], [351, 6], [6, 419], [419, 351], [324, 318], [318, 325], [325, 324], [397, 367], [367, 365], [365, 397], [288, 435], [435, 397], [397, 288], [278, 344], [344, 439], [439, 278], [310, 272], [272, 311], [311, 310], [248, 195], [195, 281], [281, 248], [375, 273], [273, 291], [291, 375], [175, 396], [396, 199], [199, 175], [312, 311], [311, 268], [268, 312], [276, 283], [283, 445], [445, 276], [390, 373], [373, 339], [339, 390], [295, 282], [282, 296], [296, 295], [448, 449], [449, 346], [346, 448], [356, 264], [264, 454], [454, 356], [337, 336], [336, 299], [299, 337], [337, 338], [338, 151], [151, 337], [294, 278], [278, 455], [455, 294], [308, 292], [292, 415], [415, 308], [429, 358], [358, 355], [355, 429], [265, 340], [340, 372], [372, 265], [352, 346], [346, 280], [280, 352], [295, 442], [442, 282], [282, 295], [354, 19], [19, 370], [370, 354], [285, 441], [441, 295], [295, 285], [195, 248], [248, 197], [197, 195], [457, 440], [440, 274], [274, 457], [301, 300], [300, 368], [368, 301], [417, 351], [351, 465], [465, 417], [251, 301], [301, 389], [389, 251], [394, 395], [395, 379], [379, 394], [399, 412], [412, 419], [419, 399], [410, 436], [436, 322], [322, 410], [326, 2], [2, 393], [393, 326], [354, 370], [370, 461], [461, 354], [393, 164], [164, 267], [267, 393], [268, 302], [302, 12], [12, 268], [312, 268], [268, 13], [13, 312], [298, 293], [293, 301], [301, 298], [265, 446], [446, 340], [340, 265], [280, 330], [330, 425], [425, 280], [322, 426], [426, 391], [391, 322], [420, 429], [429, 437], [437, 420], [393, 391], [391, 326], [326, 393], [344, 440], [440, 438], [438, 344], [458, 459], [459, 461], [461, 458], [364, 434], [434, 394], [394, 364], [428, 396], [396, 262], [262, 428], [274, 354], [354, 457], [457, 274], [317, 316], [316, 402], [402, 317], [316, 315], [315, 403], [403, 316], [315, 314], [314, 404], [404, 315], [314, 313], [313, 405], [405, 314], [313, 421], [421, 406], [406, 313], [323, 366], [366, 361], [361, 323], [292, 306], [306, 407], [407, 292], [306, 291], [291, 408], [408, 306], [291, 287], [287, 409], [409, 291], [287, 432], [432, 410], [410, 287], [427, 434], [434, 411], [411, 427], [372, 264], [264, 383], [383, 372], [459, 309], [309, 457], [457, 459], [366, 352], [352, 401], [401, 366], [1, 274], [274, 4], [4, 1], [418, 421], [421, 262], [262, 418], [331, 294], [294, 358], [358, 331], [435, 433], [433, 367], [367, 435], [392, 289], [289, 439], [439, 392], [328, 462], [462, 326], [326, 328], [94, 2], [2, 370], [370, 94], [289, 305], [305, 455], [455, 289], [339, 254], [254, 448], [448, 339], [359, 255], [255, 446], [446, 359], [254, 253], [253, 449], [449, 254], [253, 252], [252, 450], [450, 253], [252, 256], [256, 451], [451, 252], [256, 341], [341, 452], [452, 256], [414, 413], [413, 463], [463, 414], [286, 441], [441, 414], [414, 286], [286, 258], [258, 441], [441, 286], [258, 257], [257, 442], [442, 258], [257, 259], [259, 443], [443, 257], [259, 260], [260, 444], [444, 259], [260, 467], [467, 445], [445, 260], [309, 459], [459, 250], [250, 309], [305, 289], [289, 290], [290, 305], [305, 290], [290, 460], [460, 305], [401, 376], [376, 435], [435, 401], [309, 250], [250, 392], [392, 309], [376, 411], [411, 433], [433, 376], [453, 341], [341, 464], [464, 453], [357, 453], [453, 465], [465, 357], [343, 357], [357, 412], [412, 343], [437, 343], [343, 399], [399, 437], [344, 360], [360, 440], [440, 344], [420, 437], [437, 456], [456, 420], [360, 420], [420, 363], [363, 360], [361, 401], [401, 288], [288, 361], [265, 372], [372, 353], [353, 265], [390, 339], [339, 249], [249, 390], [339, 448], [448, 255], [255, 339]);
+function Wo(e) {
   e.j = { faceLandmarks: [], faceBlendshapes: [], facialTransformationMatrixes: [] };
 }
 var Z = class extends Me {
   constructor(e, t) {
-    super(new qe(e, t), "image_in", "norm_rect", !1), this.j = { faceLandmarks: [], faceBlendshapes: [], facialTransformationMatrixes: [] }, this.outputFacialTransformationMatrixes = this.outputFaceBlendshapes = !1, A(e = this.h = new Ll(), 0, 1, t = new K()), this.v = new Pl(), A(this.h, 0, 3, this.v), this.s = new qi(), A(this.h, 0, 2, this.s), ut(this.s, 4, 1), k(this.s, 2, 0.5), k(this.v, 2, 0.5), k(this.h, 4, 0.5);
+    super(new qe(e, t), "image_in", "norm_rect", !1), this.j = { faceLandmarks: [], faceBlendshapes: [], facialTransformationMatrixes: [] }, this.outputFacialTransformationMatrixes = this.outputFaceBlendshapes = !1, A(e = this.h = new zl(), 0, 1, t = new K()), this.v = new Ll(), A(this.h, 0, 3, this.v), this.s = new $i(), A(this.h, 0, 2, this.s), ht(this.s, 4, 1), k(this.s, 2, 0.5), k(this.v, 2, 0.5), k(this.h, 4, 0.5);
   }
   get baseOptions() {
     return F(this.h, K, 1);
@@ -3203,13 +3203,13 @@ var Z = class extends Me {
     A(this.h, 0, 1, e);
   }
   o(e) {
-    return "numFaces" in e && ut(this.s, 4, e.numFaces ?? 1), "minFaceDetectionConfidence" in e && k(this.s, 2, e.minFaceDetectionConfidence ?? 0.5), "minTrackingConfidence" in e && k(this.h, 4, e.minTrackingConfidence ?? 0.5), "minFacePresenceConfidence" in e && k(this.v, 2, e.minFacePresenceConfidence ?? 0.5), "outputFaceBlendshapes" in e && (this.outputFaceBlendshapes = !!e.outputFaceBlendshapes), "outputFacialTransformationMatrixes" in e && (this.outputFacialTransformationMatrixes = !!e.outputFacialTransformationMatrixes), this.l(e);
+    return "numFaces" in e && ht(this.s, 4, e.numFaces ?? 1), "minFaceDetectionConfidence" in e && k(this.s, 2, e.minFaceDetectionConfidence ?? 0.5), "minTrackingConfidence" in e && k(this.h, 4, e.minTrackingConfidence ?? 0.5), "minFacePresenceConfidence" in e && k(this.v, 2, e.minFacePresenceConfidence ?? 0.5), "outputFaceBlendshapes" in e && (this.outputFaceBlendshapes = !!e.outputFaceBlendshapes), "outputFacialTransformationMatrixes" in e && (this.outputFacialTransformationMatrixes = !!e.outputFacialTransformationMatrixes), this.l(e);
   }
   D(e, t) {
-    return Yo(this), $e(this, e, t), this.j;
+    return Wo(this), $e(this, e, t), this.j;
   }
   F(e, t, n) {
-    return Yo(this), ht(this, e, n, t), this.j;
+    return Wo(this), dt(this, e, n, t), this.j;
   }
   m() {
     var e = new Te();
@@ -3218,17 +3218,17 @@ var Z = class extends Me {
     Qe(t, Bu, this.h);
     const n = new we();
     Be(n, "mediapipe.tasks.vision.face_landmarker.FaceLandmarkerGraph"), W(n, "IMAGE:image_in"), W(n, "NORM_RECT:norm_rect"), O(n, "NORM_LANDMARKS:face_landmarks"), n.o(t), je(e, n), this.g.attachProtoVectorListener("face_landmarks", ((i, r) => {
-      for (const s of i) i = Qn(s), this.j.faceLandmarks.push($i(i));
+      for (const s of i) i = ei(s), this.j.faceLandmarks.push(Ki(i));
       v(this, r);
     })), this.g.attachEmptyPacketListener("face_landmarks", ((i) => {
       v(this, i);
     })), this.outputFaceBlendshapes && (I(e, "blendshapes"), O(n, "BLENDSHAPES:blendshapes"), this.g.attachProtoVectorListener("blendshapes", ((i, r) => {
-      if (this.outputFaceBlendshapes) for (const s of i) i = Xi(s), this.j.faceBlendshapes.push(Cs(i.g() ?? []));
+      if (this.outputFaceBlendshapes) for (const s of i) i = qi(s), this.j.faceBlendshapes.push(Ps(i.g() ?? []));
       v(this, r);
     })), this.g.attachEmptyPacketListener("blendshapes", ((i) => {
       v(this, i);
     }))), this.outputFacialTransformationMatrixes && (I(e, "face_geometry"), O(n, "FACE_GEOMETRY:face_geometry"), this.g.attachProtoVectorListener("face_geometry", ((i, r) => {
-      if (this.outputFacialTransformationMatrixes) for (const s of i) (i = F(Nu(s), Cu, 2)) && this.j.facialTransformationMatrixes.push({ rows: Ve(i, 1) ?? 0 ?? 0, columns: Ve(i, 2) ?? 0 ?? 0, data: Wt(i, 3, Ft, Yt()).slice() ?? [] });
+      if (this.outputFacialTransformationMatrixes) for (const s of i) (i = F(Nu(s), Cu, 2)) && this.j.facialTransformationMatrixes.push({ rows: Ve(i, 1) ?? 0 ?? 0, columns: Ve(i, 2) ?? 0 ?? 0, data: Vt(i, 3, It, Wt()).slice() ?? [] });
       v(this, r);
     })), this.g.attachEmptyPacketListener("face_geometry", ((i) => {
       v(this, i);
@@ -3241,10 +3241,10 @@ Z.prototype.detectForVideo = Z.prototype.F, Z.prototype.detect = Z.prototype.D, 
   return R(Z, e, { baseOptions: { modelAssetBuffer: t } });
 }, Z.createFromOptions = function(e, t) {
   return R(Z, e, t);
-}, Z.FACE_LANDMARKS_LIPS = Ds, Z.FACE_LANDMARKS_LEFT_EYE = Fs, Z.FACE_LANDMARKS_LEFT_EYEBROW = Is, Z.FACE_LANDMARKS_LEFT_IRIS = rc, Z.FACE_LANDMARKS_RIGHT_EYE = Ns, Z.FACE_LANDMARKS_RIGHT_EYEBROW = Bs, Z.FACE_LANDMARKS_RIGHT_IRIS = sc, Z.FACE_LANDMARKS_FACE_OVAL = js, Z.FACE_LANDMARKS_CONTOURS = oc, Z.FACE_LANDMARKS_TESSELATION = ac;
+}, Z.FACE_LANDMARKS_LIPS = Fs, Z.FACE_LANDMARKS_LEFT_EYE = Is, Z.FACE_LANDMARKS_LEFT_EYEBROW = Ns, Z.FACE_LANDMARKS_LEFT_IRIS = sc, Z.FACE_LANDMARKS_RIGHT_EYE = Bs, Z.FACE_LANDMARKS_RIGHT_EYEBROW = js, Z.FACE_LANDMARKS_RIGHT_IRIS = oc, Z.FACE_LANDMARKS_FACE_OVAL = Gs, Z.FACE_LANDMARKS_CONTOURS = ac, Z.FACE_LANDMARKS_TESSELATION = lc;
 var ot = class extends Me {
   constructor(e, t) {
-    super(new qe(e, t), "image_in", "norm_rect", !0), A(e = this.j = new Rl(), 0, 1, t = new K());
+    super(new qe(e, t), "image_in", "norm_rect", !0), A(e = this.j = new Ol(), 0, 1, t = new K());
   }
   get baseOptions() {
     return F(this.j, K, 1);
@@ -3290,17 +3290,17 @@ ot.prototype.stylize = ot.prototype.Ka, ot.prototype.setOptions = ot.prototype.o
 }, ot.createFromOptions = function(e, t) {
   return R(ot, e, t);
 };
-var Gs = nt([0, 1], [1, 2], [2, 3], [3, 4], [0, 5], [5, 6], [6, 7], [7, 8], [5, 9], [9, 10], [10, 11], [11, 12], [9, 13], [13, 14], [14, 15], [15, 16], [13, 17], [0, 17], [17, 18], [18, 19], [19, 20]);
-function Wo(e) {
+var Us = nt([0, 1], [1, 2], [2, 3], [3, 4], [0, 5], [5, 6], [6, 7], [7, 8], [5, 9], [9, 10], [10, 11], [11, 12], [9, 13], [13, 14], [14, 15], [15, 16], [13, 17], [0, 17], [17, 18], [18, 19], [19, 20]);
+function Vo(e) {
   e.gestures = [], e.landmarks = [], e.worldLandmarks = [], e.handedness = [];
 }
-function Vo(e) {
+function Xo(e) {
   return e.gestures.length === 0 ? { gestures: [], landmarks: [], worldLandmarks: [], handedness: [], handednesses: [] } : { gestures: e.gestures, landmarks: e.landmarks, worldLandmarks: e.worldLandmarks, handedness: e.handedness, handednesses: e.handedness };
 }
-function Xo(e, t = !0) {
+function qo(e, t = !0) {
   const n = [];
   for (const r of e) {
-    var i = Xi(r);
+    var i = qi(r);
     e = [];
     for (const s of i.g()) i = t && Ve(s, 1) != null ? Ve(s, 1) ?? 0 : -1, e.push({ score: ae(s, 2) ?? 0, index: i, categoryName: Xe(s, 3) ?? "" ?? "", displayName: Xe(s, 4) ?? "" ?? "" });
     n.push(e);
@@ -3309,7 +3309,7 @@ function Xo(e, t = !0) {
 }
 var Le = class extends Me {
   constructor(e, t) {
-    super(new qe(e, t), "image_in", "norm_rect", !1), this.gestures = [], this.landmarks = [], this.worldLandmarks = [], this.handedness = [], A(e = this.j = new Fl(), 0, 1, t = new K()), this.s = new Es(), A(this.j, 0, 2, this.s), this.C = new _s(), A(this.s, 0, 3, this.C), this.v = new Dl(), A(this.s, 0, 2, this.v), this.h = new Gu(), A(this.j, 0, 3, this.h), k(this.v, 2, 0.5), k(this.s, 4, 0.5), k(this.C, 2, 0.5);
+    super(new qe(e, t), "image_in", "norm_rect", !1), this.gestures = [], this.landmarks = [], this.worldLandmarks = [], this.handedness = [], A(e = this.j = new Il(), 0, 1, t = new K()), this.s = new As(), A(this.j, 0, 2, this.s), this.C = new Es(), A(this.s, 0, 3, this.C), this.v = new Fl(), A(this.s, 0, 2, this.v), this.h = new Gu(), A(this.j, 0, 3, this.h), k(this.v, 2, 0.5), k(this.s, 4, 0.5), k(this.C, 2, 0.5);
   }
   get baseOptions() {
     return F(this.j, K, 1);
@@ -3318,17 +3318,17 @@ var Le = class extends Me {
     A(this.j, 0, 1, e);
   }
   o(e) {
-    if (ut(this.v, 3, e.numHands ?? 1), "minHandDetectionConfidence" in e && k(this.v, 2, e.minHandDetectionConfidence ?? 0.5), "minTrackingConfidence" in e && k(this.s, 4, e.minTrackingConfidence ?? 0.5), "minHandPresenceConfidence" in e && k(this.C, 2, e.minHandPresenceConfidence ?? 0.5), e.cannedGesturesClassifierOptions) {
-      var t = new tn(), n = t, i = Pr(e.cannedGesturesClassifierOptions, F(this.h, tn, 3)?.h());
+    if (ht(this.v, 3, e.numHands ?? 1), "minHandDetectionConfidence" in e && k(this.v, 2, e.minHandDetectionConfidence ?? 0.5), "minTrackingConfidence" in e && k(this.s, 4, e.minTrackingConfidence ?? 0.5), "minHandPresenceConfidence" in e && k(this.C, 2, e.minHandPresenceConfidence ?? 0.5), e.cannedGesturesClassifierOptions) {
+      var t = new nn(), n = t, i = Lr(e.cannedGesturesClassifierOptions, F(this.h, nn, 3)?.h());
       A(n, 0, 2, i), A(this.h, 0, 3, t);
-    } else e.cannedGesturesClassifierOptions === void 0 && F(this.h, tn, 3)?.g();
-    return e.customGesturesClassifierOptions ? (A(n = t = new tn(), 0, 2, i = Pr(e.customGesturesClassifierOptions, F(this.h, tn, 4)?.h())), A(this.h, 0, 4, t)) : e.customGesturesClassifierOptions === void 0 && F(this.h, tn, 4)?.g(), this.l(e);
+    } else e.cannedGesturesClassifierOptions === void 0 && F(this.h, nn, 3)?.g();
+    return e.customGesturesClassifierOptions ? (A(n = t = new nn(), 0, 2, i = Lr(e.customGesturesClassifierOptions, F(this.h, nn, 4)?.h())), A(this.h, 0, 4, t)) : e.customGesturesClassifierOptions === void 0 && F(this.h, nn, 4)?.g(), this.l(e);
   }
   Fa(e, t) {
-    return Wo(this), $e(this, e, t), Vo(this);
+    return Vo(this), $e(this, e, t), Xo(this);
   }
   Ga(e, t, n) {
-    return Wo(this), ht(this, e, n, t), Vo(this);
+    return Vo(this), dt(this, e, n, t), Xo(this);
   }
   m() {
     var e = new Te();
@@ -3338,9 +3338,9 @@ var Le = class extends Me {
     const n = new we();
     Be(n, "mediapipe.tasks.vision.gesture_recognizer.GestureRecognizerGraph"), W(n, "IMAGE:image_in"), W(n, "NORM_RECT:norm_rect"), O(n, "HAND_GESTURES:hand_gestures"), O(n, "LANDMARKS:hand_landmarks"), O(n, "WORLD_LANDMARKS:world_hand_landmarks"), O(n, "HANDEDNESS:handedness"), n.o(t), je(e, n), this.g.attachProtoVectorListener("hand_landmarks", ((i, r) => {
       for (const s of i) {
-        i = Qn(s);
+        i = ei(s);
         const o = [];
-        for (const a of xt(i, El, 1)) o.push({ x: ae(a, 1) ?? 0, y: ae(a, 2) ?? 0, z: ae(a, 3) ?? 0, visibility: ae(a, 4) ?? 0 });
+        for (const a of kt(i, Al, 1)) o.push({ x: ae(a, 1) ?? 0, y: ae(a, 2) ?? 0, z: ae(a, 3) ?? 0, visibility: ae(a, 4) ?? 0 });
         this.landmarks.push(o);
       }
       v(this, r);
@@ -3348,26 +3348,26 @@ var Le = class extends Me {
       v(this, i);
     })), this.g.attachProtoVectorListener("world_hand_landmarks", ((i, r) => {
       for (const s of i) {
-        i = ln(s);
+        i = cn(s);
         const o = [];
-        for (const a of xt(i, _l, 1)) o.push({ x: ae(a, 1) ?? 0, y: ae(a, 2) ?? 0, z: ae(a, 3) ?? 0, visibility: ae(a, 4) ?? 0 });
+        for (const a of kt(i, El, 1)) o.push({ x: ae(a, 1) ?? 0, y: ae(a, 2) ?? 0, z: ae(a, 3) ?? 0, visibility: ae(a, 4) ?? 0 });
         this.worldLandmarks.push(o);
       }
       v(this, r);
     })), this.g.attachEmptyPacketListener("world_hand_landmarks", ((i) => {
       v(this, i);
     })), this.g.attachProtoVectorListener("hand_gestures", ((i, r) => {
-      this.gestures.push(...Xo(i, !1)), v(this, r);
+      this.gestures.push(...qo(i, !1)), v(this, r);
     })), this.g.attachEmptyPacketListener("hand_gestures", ((i) => {
       v(this, i);
     })), this.g.attachProtoVectorListener("handedness", ((i, r) => {
-      this.handedness.push(...Xo(i)), v(this, r);
+      this.handedness.push(...qo(i)), v(this, r);
     })), this.g.attachEmptyPacketListener("handedness", ((i) => {
       v(this, i);
     })), e = e.g(), this.setGraph(new Uint8Array(e), !0);
   }
 };
-function qo(e) {
+function $o(e) {
   return { landmarks: e.landmarks, worldLandmarks: e.worldLandmarks, handednesses: e.handedness, handedness: e.handedness };
 }
 Le.prototype.recognizeForVideo = Le.prototype.Ga, Le.prototype.recognize = Le.prototype.Fa, Le.prototype.setOptions = Le.prototype.o, Le.createFromModelPath = function(e, t) {
@@ -3376,10 +3376,10 @@ Le.prototype.recognizeForVideo = Le.prototype.Ga, Le.prototype.recognize = Le.pr
   return R(Le, e, { baseOptions: { modelAssetBuffer: t } });
 }, Le.createFromOptions = function(e, t) {
   return R(Le, e, t);
-}, Le.HAND_CONNECTIONS = Gs;
+}, Le.HAND_CONNECTIONS = Us;
 var ze = class extends Me {
   constructor(e, t) {
-    super(new qe(e, t), "image_in", "norm_rect", !1), this.landmarks = [], this.worldLandmarks = [], this.handedness = [], A(e = this.h = new Es(), 0, 1, t = new K()), this.s = new _s(), A(this.h, 0, 3, this.s), this.j = new Dl(), A(this.h, 0, 2, this.j), ut(this.j, 3, 1), k(this.j, 2, 0.5), k(this.s, 2, 0.5), k(this.h, 4, 0.5);
+    super(new qe(e, t), "image_in", "norm_rect", !1), this.landmarks = [], this.worldLandmarks = [], this.handedness = [], A(e = this.h = new As(), 0, 1, t = new K()), this.s = new Es(), A(this.h, 0, 3, this.s), this.j = new Fl(), A(this.h, 0, 2, this.j), ht(this.j, 3, 1), k(this.j, 2, 0.5), k(this.s, 2, 0.5), k(this.h, 4, 0.5);
   }
   get baseOptions() {
     return F(this.h, K, 1);
@@ -3388,13 +3388,13 @@ var ze = class extends Me {
     A(this.h, 0, 1, e);
   }
   o(e) {
-    return "numHands" in e && ut(this.j, 3, e.numHands ?? 1), "minHandDetectionConfidence" in e && k(this.j, 2, e.minHandDetectionConfidence ?? 0.5), "minTrackingConfidence" in e && k(this.h, 4, e.minTrackingConfidence ?? 0.5), "minHandPresenceConfidence" in e && k(this.s, 2, e.minHandPresenceConfidence ?? 0.5), this.l(e);
+    return "numHands" in e && ht(this.j, 3, e.numHands ?? 1), "minHandDetectionConfidence" in e && k(this.j, 2, e.minHandDetectionConfidence ?? 0.5), "minTrackingConfidence" in e && k(this.h, 4, e.minTrackingConfidence ?? 0.5), "minHandPresenceConfidence" in e && k(this.s, 2, e.minHandPresenceConfidence ?? 0.5), this.l(e);
   }
   D(e, t) {
-    return this.landmarks = [], this.worldLandmarks = [], this.handedness = [], $e(this, e, t), qo(this);
+    return this.landmarks = [], this.worldLandmarks = [], this.handedness = [], $e(this, e, t), $o(this);
   }
   F(e, t, n) {
-    return this.landmarks = [], this.worldLandmarks = [], this.handedness = [], ht(this, e, n, t), qo(this);
+    return this.landmarks = [], this.worldLandmarks = [], this.handedness = [], dt(this, e, n, t), $o(this);
   }
   m() {
     var e = new Te();
@@ -3403,12 +3403,12 @@ var ze = class extends Me {
     Qe(t, Hu, this.h);
     const n = new we();
     Be(n, "mediapipe.tasks.vision.hand_landmarker.HandLandmarkerGraph"), W(n, "IMAGE:image_in"), W(n, "NORM_RECT:norm_rect"), O(n, "LANDMARKS:hand_landmarks"), O(n, "WORLD_LANDMARKS:world_hand_landmarks"), O(n, "HANDEDNESS:handedness"), n.o(t), je(e, n), this.g.attachProtoVectorListener("hand_landmarks", ((i, r) => {
-      for (const s of i) i = Qn(s), this.landmarks.push($i(i));
+      for (const s of i) i = ei(s), this.landmarks.push(Ki(i));
       v(this, r);
     })), this.g.attachEmptyPacketListener("hand_landmarks", ((i) => {
       v(this, i);
     })), this.g.attachProtoVectorListener("world_hand_landmarks", ((i, r) => {
-      for (const s of i) i = ln(s), this.worldLandmarks.push(Gn(i));
+      for (const s of i) i = cn(s), this.worldLandmarks.push(Un(i));
       v(this, r);
     })), this.g.attachEmptyPacketListener("world_hand_landmarks", ((i) => {
       v(this, i);
@@ -3416,7 +3416,7 @@ var ze = class extends Me {
       var s = this.handedness, o = s.push;
       const a = [];
       for (const l of i) {
-        i = Xi(l);
+        i = qi(l);
         const c = [];
         for (const u of i.g()) c.push({ score: ae(u, 2) ?? 0, index: Ve(u, 1) ?? 0 ?? -1, categoryName: Xe(u, 3) ?? "" ?? "", displayName: Xe(u, 4) ?? "" ?? "" });
         a.push(c);
@@ -3433,25 +3433,25 @@ ze.prototype.detectForVideo = ze.prototype.F, ze.prototype.detect = ze.prototype
   return R(ze, e, { baseOptions: { modelAssetBuffer: t } });
 }, ze.createFromOptions = function(e, t) {
   return R(ze, e, t);
-}, ze.HAND_CONNECTIONS = Gs;
-var lc = nt([0, 1], [1, 2], [2, 3], [3, 7], [0, 4], [4, 5], [5, 6], [6, 8], [9, 10], [11, 12], [11, 13], [13, 15], [15, 17], [15, 19], [15, 21], [17, 19], [12, 14], [14, 16], [16, 18], [16, 20], [16, 22], [18, 20], [11, 23], [12, 24], [23, 24], [23, 25], [24, 26], [25, 27], [26, 28], [27, 29], [28, 30], [29, 31], [30, 32], [27, 31], [28, 32]);
-function $o(e) {
+}, ze.HAND_CONNECTIONS = Us;
+var cc = nt([0, 1], [1, 2], [2, 3], [3, 7], [0, 4], [4, 5], [5, 6], [6, 8], [9, 10], [11, 12], [11, 13], [13, 15], [15, 17], [15, 19], [15, 21], [17, 19], [12, 14], [14, 16], [16, 18], [16, 20], [16, 22], [18, 20], [11, 23], [12, 24], [23, 24], [23, 25], [24, 26], [25, 27], [26, 28], [27, 29], [28, 30], [29, 31], [30, 32], [27, 31], [28, 32]);
+function Ko(e) {
   e.h = { faceLandmarks: [], faceBlendshapes: [], poseLandmarks: [], poseWorldLandmarks: [], poseSegmentationMasks: [], leftHandLandmarks: [], leftHandWorldLandmarks: [], rightHandLandmarks: [], rightHandWorldLandmarks: [] };
 }
-function Ko(e) {
+function Jo(e) {
   try {
     if (!e.C) return e.h;
     e.C(e.h);
   } finally {
-    Ji(e);
+    Zi(e);
   }
 }
-function oi(e, t) {
-  e = Qn(e), t.push($i(e));
+function ai(e, t) {
+  e = ei(e), t.push(Ki(e));
 }
 var q = class extends Me {
   constructor(e, t) {
-    super(new qe(e, t), "input_frames_image", null, !1), this.h = { faceLandmarks: [], faceBlendshapes: [], poseLandmarks: [], poseWorldLandmarks: [], poseSegmentationMasks: [], leftHandLandmarks: [], leftHandWorldLandmarks: [], rightHandLandmarks: [], rightHandWorldLandmarks: [] }, this.outputPoseSegmentationMasks = this.outputFaceBlendshapes = !1, A(e = this.j = new Gl(), 0, 1, t = new K()), this.K = new _s(), A(this.j, 0, 2, this.K), this.Y = new Yu(), A(this.j, 0, 3, this.Y), this.s = new qi(), A(this.j, 0, 4, this.s), this.H = new Pl(), A(this.j, 0, 5, this.H), this.v = new Bl(), A(this.j, 0, 6, this.v), this.L = new jl(), A(this.j, 0, 7, this.L), k(this.s, 2, 0.5), k(this.s, 3, 0.3), k(this.H, 2, 0.5), k(this.v, 2, 0.5), k(this.v, 3, 0.3), k(this.L, 2, 0.5), k(this.K, 2, 0.5);
+    super(new qe(e, t), "input_frames_image", null, !1), this.h = { faceLandmarks: [], faceBlendshapes: [], poseLandmarks: [], poseWorldLandmarks: [], poseSegmentationMasks: [], leftHandLandmarks: [], leftHandWorldLandmarks: [], rightHandLandmarks: [], rightHandWorldLandmarks: [] }, this.outputPoseSegmentationMasks = this.outputFaceBlendshapes = !1, A(e = this.j = new Ul(), 0, 1, t = new K()), this.K = new Es(), A(this.j, 0, 2, this.K), this.Y = new Yu(), A(this.j, 0, 3, this.Y), this.s = new $i(), A(this.j, 0, 4, this.s), this.H = new Ll(), A(this.j, 0, 5, this.H), this.v = new jl(), A(this.j, 0, 6, this.v), this.L = new Gl(), A(this.j, 0, 7, this.L), k(this.s, 2, 0.5), k(this.s, 3, 0.3), k(this.H, 2, 0.5), k(this.v, 2, 0.5), k(this.v, 3, 0.3), k(this.L, 2, 0.5), k(this.K, 2, 0.5);
   }
   get baseOptions() {
     return F(this.j, K, 1);
@@ -3464,62 +3464,62 @@ var q = class extends Me {
   }
   D(e, t, n) {
     const i = typeof t != "function" ? t : {};
-    return this.C = typeof t == "function" ? t : n, $o(this), $e(this, e, i), Ko(this);
+    return this.C = typeof t == "function" ? t : n, Ko(this), $e(this, e, i), Jo(this);
   }
   F(e, t, n, i) {
     const r = typeof n != "function" ? n : {};
-    return this.C = typeof n == "function" ? n : i, $o(this), ht(this, e, r, t), Ko(this);
+    return this.C = typeof n == "function" ? n : i, Ko(this), dt(this, e, r, t), Jo(this);
   }
   m() {
     var e = new Te();
     V(e, "input_frames_image"), I(e, "pose_landmarks"), I(e, "pose_world_landmarks"), I(e, "face_landmarks"), I(e, "left_hand_landmarks"), I(e, "left_hand_world_landmarks"), I(e, "right_hand_landmarks"), I(e, "right_hand_world_landmarks");
-    const t = new Ie(), n = new vo();
-    _r(n, 1, Sn("type.googleapis.com/mediapipe.tasks.vision.holistic_landmarker.proto.HolisticLandmarkerGraphOptions"), ""), (function(r, s) {
-      if (s != null) if (Array.isArray(s)) Y(r, 2, Oi(s, Qr, void 0, void 0, !1));
+    const t = new Ie(), n = new wo();
+    Er(n, 1, _n("type.googleapis.com/mediapipe.tasks.vision.holistic_landmarker.proto.HolisticLandmarkerGraphOptions"), ""), (function(r, s) {
+      if (s != null) if (Array.isArray(s)) Y(r, 2, Di(s, es, void 0, void 0, !1));
       else {
-        if (!(typeof s == "string" || s instanceof bt || Xt(s))) throw Error("invalid value in Any.value field: " + s + " expected a ByteString, a base64 encoded string, a Uint8Array or a jspb array");
-        _r(r, 2, Wr(s, !1), qt());
+        if (!(typeof s == "string" || s instanceof vt || qt(s))) throw Error("invalid value in Any.value field: " + s + " expected a ByteString, a base64 encoded string, a Uint8Array or a jspb array");
+        Er(r, 2, Vr(s, !1), $t());
       }
     })(n, this.j.g());
     const i = new we();
-    Be(i, "mediapipe.tasks.vision.holistic_landmarker.HolisticLandmarkerGraph"), yi(i, 8, vo, n), W(i, "IMAGE:input_frames_image"), O(i, "POSE_LANDMARKS:pose_landmarks"), O(i, "POSE_WORLD_LANDMARKS:pose_world_landmarks"), O(i, "FACE_LANDMARKS:face_landmarks"), O(i, "LEFT_HAND_LANDMARKS:left_hand_landmarks"), O(i, "LEFT_HAND_WORLD_LANDMARKS:left_hand_world_landmarks"), O(i, "RIGHT_HAND_LANDMARKS:right_hand_landmarks"), O(i, "RIGHT_HAND_WORLD_LANDMARKS:right_hand_world_landmarks"), i.o(t), je(e, i), Ki(this, e), this.g.attachProtoListener("pose_landmarks", ((r, s) => {
-      oi(r, this.h.poseLandmarks), v(this, s);
+    Be(i, "mediapipe.tasks.vision.holistic_landmarker.HolisticLandmarkerGraph"), bi(i, 8, wo, n), W(i, "IMAGE:input_frames_image"), O(i, "POSE_LANDMARKS:pose_landmarks"), O(i, "POSE_WORLD_LANDMARKS:pose_world_landmarks"), O(i, "FACE_LANDMARKS:face_landmarks"), O(i, "LEFT_HAND_LANDMARKS:left_hand_landmarks"), O(i, "LEFT_HAND_WORLD_LANDMARKS:left_hand_world_landmarks"), O(i, "RIGHT_HAND_LANDMARKS:right_hand_landmarks"), O(i, "RIGHT_HAND_WORLD_LANDMARKS:right_hand_world_landmarks"), i.o(t), je(e, i), Ji(this, e), this.g.attachProtoListener("pose_landmarks", ((r, s) => {
+      ai(r, this.h.poseLandmarks), v(this, s);
     })), this.g.attachEmptyPacketListener("pose_landmarks", ((r) => {
       v(this, r);
     })), this.g.attachProtoListener("pose_world_landmarks", ((r, s) => {
       var o = this.h.poseWorldLandmarks;
-      r = ln(r), o.push(Gn(r)), v(this, s);
+      r = cn(r), o.push(Un(r)), v(this, s);
     })), this.g.attachEmptyPacketListener("pose_world_landmarks", ((r) => {
       v(this, r);
-    })), this.outputPoseSegmentationMasks && (O(i, "POSE_SEGMENTATION_MASK:pose_segmentation_mask"), mn(this, "pose_segmentation_mask"), this.g.V("pose_segmentation_mask", ((r, s) => {
-      this.h.poseSegmentationMasks = [vn(this, r, !0, !this.C)], v(this, s);
+    })), this.outputPoseSegmentationMasks && (O(i, "POSE_SEGMENTATION_MASK:pose_segmentation_mask"), yn(this, "pose_segmentation_mask"), this.g.V("pose_segmentation_mask", ((r, s) => {
+      this.h.poseSegmentationMasks = [wn(this, r, !0, !this.C)], v(this, s);
     })), this.g.attachEmptyPacketListener("pose_segmentation_mask", ((r) => {
       this.h.poseSegmentationMasks = [], v(this, r);
     }))), this.g.attachProtoListener("face_landmarks", ((r, s) => {
-      oi(r, this.h.faceLandmarks), v(this, s);
+      ai(r, this.h.faceLandmarks), v(this, s);
     })), this.g.attachEmptyPacketListener("face_landmarks", ((r) => {
       v(this, r);
     })), this.outputFaceBlendshapes && (I(e, "extra_blendshapes"), O(i, "FACE_BLENDSHAPES:extra_blendshapes"), this.g.attachProtoListener("extra_blendshapes", ((r, s) => {
       var o = this.h.faceBlendshapes;
-      this.outputFaceBlendshapes && (r = Xi(r), o.push(Cs(r.g() ?? []))), v(this, s);
+      this.outputFaceBlendshapes && (r = qi(r), o.push(Ps(r.g() ?? []))), v(this, s);
     })), this.g.attachEmptyPacketListener("extra_blendshapes", ((r) => {
       v(this, r);
     }))), this.g.attachProtoListener("left_hand_landmarks", ((r, s) => {
-      oi(r, this.h.leftHandLandmarks), v(this, s);
+      ai(r, this.h.leftHandLandmarks), v(this, s);
     })), this.g.attachEmptyPacketListener("left_hand_landmarks", ((r) => {
       v(this, r);
     })), this.g.attachProtoListener("left_hand_world_landmarks", ((r, s) => {
       var o = this.h.leftHandWorldLandmarks;
-      r = ln(r), o.push(Gn(r)), v(this, s);
+      r = cn(r), o.push(Un(r)), v(this, s);
     })), this.g.attachEmptyPacketListener("left_hand_world_landmarks", ((r) => {
       v(this, r);
     })), this.g.attachProtoListener("right_hand_landmarks", ((r, s) => {
-      oi(r, this.h.rightHandLandmarks), v(this, s);
+      ai(r, this.h.rightHandLandmarks), v(this, s);
     })), this.g.attachEmptyPacketListener("right_hand_landmarks", ((r) => {
       v(this, r);
     })), this.g.attachProtoListener("right_hand_world_landmarks", ((r, s) => {
       var o = this.h.rightHandWorldLandmarks;
-      r = ln(r), o.push(Gn(r)), v(this, s);
+      r = cn(r), o.push(Un(r)), v(this, s);
     })), this.g.attachEmptyPacketListener("right_hand_world_landmarks", ((r) => {
       v(this, r);
     })), e = e.g(), this.setGraph(new Uint8Array(e), !0);
@@ -3531,10 +3531,10 @@ q.prototype.detectForVideo = q.prototype.F, q.prototype.detect = q.prototype.D, 
   return R(q, e, { baseOptions: { modelAssetBuffer: t } });
 }, q.createFromOptions = function(e, t) {
   return R(q, e, t);
-}, q.HAND_CONNECTIONS = Gs, q.POSE_CONNECTIONS = lc, q.FACE_LANDMARKS_LIPS = Ds, q.FACE_LANDMARKS_LEFT_EYE = Fs, q.FACE_LANDMARKS_LEFT_EYEBROW = Is, q.FACE_LANDMARKS_LEFT_IRIS = rc, q.FACE_LANDMARKS_RIGHT_EYE = Ns, q.FACE_LANDMARKS_RIGHT_EYEBROW = Bs, q.FACE_LANDMARKS_RIGHT_IRIS = sc, q.FACE_LANDMARKS_FACE_OVAL = js, q.FACE_LANDMARKS_CONTOURS = oc, q.FACE_LANDMARKS_TESSELATION = ac;
+}, q.HAND_CONNECTIONS = Us, q.POSE_CONNECTIONS = cc, q.FACE_LANDMARKS_LIPS = Fs, q.FACE_LANDMARKS_LEFT_EYE = Is, q.FACE_LANDMARKS_LEFT_EYEBROW = Ns, q.FACE_LANDMARKS_LEFT_IRIS = sc, q.FACE_LANDMARKS_RIGHT_EYE = Bs, q.FACE_LANDMARKS_RIGHT_EYEBROW = js, q.FACE_LANDMARKS_RIGHT_IRIS = oc, q.FACE_LANDMARKS_FACE_OVAL = Gs, q.FACE_LANDMARKS_CONTOURS = ac, q.FACE_LANDMARKS_TESSELATION = lc;
 var He = class extends Me {
   constructor(e, t) {
-    super(new qe(e, t), "input_image", "norm_rect", !0), this.j = { classifications: [] }, A(e = this.h = new Ul(), 0, 1, t = new K());
+    super(new qe(e, t), "input_image", "norm_rect", !0), this.j = { classifications: [] }, A(e = this.h = new Hl(), 0, 1, t = new K());
   }
   get baseOptions() {
     return F(this.h, K, 1);
@@ -3543,13 +3543,13 @@ var He = class extends Me {
     A(this.h, 0, 1, e);
   }
   o(e) {
-    return A(this.h, 0, 2, Pr(e, F(this.h, xs, 2))), this.l(e);
+    return A(this.h, 0, 2, Lr(e, F(this.h, ks, 2))), this.l(e);
   }
   qa(e, t) {
     return this.j = { classifications: [] }, $e(this, e, t), this.j;
   }
   ra(e, t, n) {
-    return this.j = { classifications: [] }, ht(this, e, n, t), this.j;
+    return this.j = { classifications: [] }, dt(this, e, n, t), this.j;
   }
   m() {
     var e = new Te();
@@ -3559,8 +3559,8 @@ var He = class extends Me {
     const n = new we();
     Be(n, "mediapipe.tasks.vision.image_classifier.ImageClassifierGraph"), W(n, "IMAGE:input_image"), W(n, "NORM_RECT:norm_rect"), O(n, "CLASSIFICATIONS:classifications"), n.o(t), je(e, n), this.g.attachProtoListener("classifications", ((i, r) => {
       this.j = (function(s) {
-        const o = { classifications: xt(s, Lu, 1).map(((a) => Cs(F(a, xl, 4)?.g() ?? [], Ve(a, 2) ?? 0, Xe(a, 3) ?? ""))) };
-        return xr(pn(s, 2)) != null && (o.timestampMs = xr(pn(s, 2)) ?? 0), o;
+        const o = { classifications: kt(s, Lu, 1).map(((a) => Ps(F(a, kl, 4)?.g() ?? [], Ve(a, 2) ?? 0, Xe(a, 3) ?? ""))) };
+        return kr(gn(s, 2)) != null && (o.timestampMs = kr(gn(s, 2)) ?? 0), o;
       })(zu(i)), v(this, r);
     })), this.g.attachEmptyPacketListener("classifications", ((i) => {
       v(this, i);
@@ -3576,7 +3576,7 @@ He.prototype.classifyForVideo = He.prototype.ra, He.prototype.classify = He.prot
 };
 var Re = class extends Me {
   constructor(e, t) {
-    super(new qe(e, t), "image_in", "norm_rect", !0), this.h = new Hl(), this.embeddings = { embeddings: [] }, A(e = this.h, 0, 1, t = new K());
+    super(new qe(e, t), "image_in", "norm_rect", !0), this.h = new Yl(), this.embeddings = { embeddings: [] }, A(e = this.h, 0, 1, t = new K());
   }
   get baseOptions() {
     return F(this.h, K, 1);
@@ -3585,14 +3585,14 @@ var Re = class extends Me {
     A(this.h, 0, 1, e);
   }
   o(e) {
-    var t = this.h, n = F(this.h, To, 2);
-    return n = n ? n.clone() : new To(), e.l2Normalize !== void 0 ? qn(n, 1, e.l2Normalize) : "l2Normalize" in e && Y(n, 1), e.quantize !== void 0 ? qn(n, 2, e.quantize) : "quantize" in e && Y(n, 2), A(t, 0, 2, n), this.l(e);
+    var t = this.h, n = F(this.h, Co, 2);
+    return n = n ? n.clone() : new Co(), e.l2Normalize !== void 0 ? $n(n, 1, e.l2Normalize) : "l2Normalize" in e && Y(n, 1), e.quantize !== void 0 ? $n(n, 2, e.quantize) : "quantize" in e && Y(n, 2), A(t, 0, 2, n), this.l(e);
   }
   xa(e, t) {
     return $e(this, e, t), this.embeddings;
   }
   ya(e, t, n) {
-    return ht(this, e, n, t), this.embeddings;
+    return dt(this, e, n, t), this.embeddings;
   }
   m() {
     var e = new Te();
@@ -3602,15 +3602,15 @@ var Re = class extends Me {
     const n = new we();
     Be(n, "mediapipe.tasks.vision.image_embedder.ImageEmbedderGraph"), W(n, "IMAGE:image_in"), W(n, "NORM_RECT:norm_rect"), O(n, "EMBEDDINGS:embeddings_out"), n.o(t), je(e, n), this.g.attachProtoListener("embeddings_out", ((i, r) => {
       i = Du(i), this.embeddings = (function(s) {
-        return { embeddings: xt(s, Ou, 1).map(((o) => {
+        return { embeddings: kt(s, Ou, 1).map(((o) => {
           const a = { headIndex: Ve(o, 3) ?? 0 ?? -1, headName: Xe(o, 4) ?? "" ?? "" };
-          if (Ga(o, Mo, lr(o, 1)) !== void 0) o = Wt(o = F(o, Mo, lr(o, 1)), 1, Ft, Yt()), a.floatEmbedding = o.slice();
+          if (Ua(o, To, cr(o, 1)) !== void 0) o = Vt(o = F(o, To, cr(o, 1)), 1, It, Wt()), a.floatEmbedding = o.slice();
           else {
             const l = new Uint8Array(0);
-            a.quantizedEmbedding = F(o, Ru, lr(o, 2))?.ma()?.h() ?? l;
+            a.quantizedEmbedding = F(o, Ru, cr(o, 2))?.ma()?.h() ?? l;
           }
           return a;
-        })), timestampMs: xr(pn(s, 2)) ?? 0 };
+        })), timestampMs: kr(gn(s, 2)) ?? 0 };
       })(i), v(this, r);
     })), this.g.attachEmptyPacketListener("embeddings_out", ((i) => {
       v(this, i);
@@ -3618,10 +3618,10 @@ var Re = class extends Me {
   }
 };
 Re.cosineSimilarity = function(e, t) {
-  if (e.floatEmbedding && t.floatEmbedding) e = Ro(e.floatEmbedding, t.floatEmbedding);
+  if (e.floatEmbedding && t.floatEmbedding) e = Oo(e.floatEmbedding, t.floatEmbedding);
   else {
     if (!e.quantizedEmbedding || !t.quantizedEmbedding) throw Error("Cannot compute cosine similarity between quantized and float embeddings.");
-    e = Ro(zo(e.quantizedEmbedding), zo(t.quantizedEmbedding));
+    e = Oo(Ro(e.quantizedEmbedding), Ro(t.quantizedEmbedding));
   }
   return e;
 }, Re.prototype.embedForVideo = Re.prototype.ya, Re.prototype.embed = Re.prototype.xa, Re.prototype.setOptions = Re.prototype.o, Re.createFromModelPath = function(e, t) {
@@ -3631,7 +3631,7 @@ Re.cosineSimilarity = function(e, t) {
 }, Re.createFromOptions = function(e, t) {
   return R(Re, e, t);
 };
-var Or = class {
+var Dr = class {
   constructor(e, t, n) {
     this.confidenceMasks = e, this.categoryMask = t, this.qualityScores = n;
   }
@@ -3641,22 +3641,22 @@ var Or = class {
     })), this.categoryMask?.close();
   }
 };
-function Jo(e) {
+function Zo(e) {
   e.categoryMask = void 0, e.confidenceMasks = void 0, e.qualityScores = void 0;
 }
-function Zo(e) {
+function Qo(e) {
   try {
-    const t = new Or(e.confidenceMasks, e.categoryMask, e.qualityScores);
+    const t = new Dr(e.confidenceMasks, e.categoryMask, e.qualityScores);
     if (!e.j) return t;
     e.j(t);
   } finally {
-    Ji(e);
+    Zi(e);
   }
 }
-Or.prototype.close = Or.prototype.close;
+Dr.prototype.close = Dr.prototype.close;
 var Se = class extends Me {
   constructor(e, t) {
-    super(new qe(e, t), "image_in", "norm_rect", !1), this.s = [], this.outputCategoryMask = !1, this.outputConfidenceMasks = !0, this.h = new Ts(), this.v = new Yl(), A(this.h, 0, 3, this.v), A(e = this.h, 0, 1, t = new K());
+    super(new qe(e, t), "image_in", "norm_rect", !1), this.s = [], this.outputCategoryMask = !1, this.outputConfidenceMasks = !0, this.h = new Cs(), this.v = new Wl(), A(this.h, 0, 3, this.v), A(e = this.h, 0, 1, t = new K());
   }
   get baseOptions() {
     return F(this.h, K, 1);
@@ -3665,11 +3665,11 @@ var Se = class extends Me {
     A(this.h, 0, 1, e);
   }
   o(e) {
-    return e.displayNamesLocale !== void 0 ? Y(this.h, 2, Sn(e.displayNamesLocale)) : "displayNamesLocale" in e && Y(this.h, 2), "outputCategoryMask" in e && (this.outputCategoryMask = e.outputCategoryMask ?? !1), "outputConfidenceMasks" in e && (this.outputConfidenceMasks = e.outputConfidenceMasks ?? !0), super.l(e);
+    return e.displayNamesLocale !== void 0 ? Y(this.h, 2, _n(e.displayNamesLocale)) : "displayNamesLocale" in e && Y(this.h, 2), "outputCategoryMask" in e && (this.outputCategoryMask = e.outputCategoryMask ?? !1), "outputConfidenceMasks" in e && (this.outputConfidenceMasks = e.outputConfidenceMasks ?? !0), super.l(e);
   }
   J() {
     (function(e) {
-      const t = xt(e.ca(), we, 1).filter(((n) => (Xe(n, 1) ?? "").includes("mediapipe.tasks.TensorsToSegmentationCalculator")));
+      const t = kt(e.ca(), we, 1).filter(((n) => (Xe(n, 1) ?? "").includes("mediapipe.tasks.TensorsToSegmentationCalculator")));
       if (e.s = [], t.length > 1) throw Error("The graph has more than one mediapipe.tasks.TensorsToSegmentationCalculator.");
       t.length === 1 && (F(t[0], Ie, 7)?.l()?.g() ?? /* @__PURE__ */ new Map()).forEach(((n, i) => {
         e.s[Number(i)] = Xe(n, 1) ?? "";
@@ -3678,11 +3678,11 @@ var Se = class extends Me {
   }
   segment(e, t, n) {
     const i = typeof t != "function" ? t : {};
-    return this.j = typeof t == "function" ? t : n, Jo(this), $e(this, e, i), Zo(this);
+    return this.j = typeof t == "function" ? t : n, Zo(this), $e(this, e, i), Qo(this);
   }
   Ia(e, t, n, i) {
     const r = typeof n != "function" ? n : {};
-    return this.j = typeof n == "function" ? n : i, Jo(this), ht(this, e, r, t), Zo(this);
+    return this.j = typeof n == "function" ? n : i, Zo(this), dt(this, e, r, t), Qo(this);
   }
   Ba() {
     return this.s;
@@ -3691,14 +3691,14 @@ var Se = class extends Me {
     var e = new Te();
     V(e, "image_in"), V(e, "norm_rect");
     const t = new Ie();
-    Qe(t, Vl, this.h);
+    Qe(t, Xl, this.h);
     const n = new we();
-    Be(n, "mediapipe.tasks.vision.image_segmenter.ImageSegmenterGraph"), W(n, "IMAGE:image_in"), W(n, "NORM_RECT:norm_rect"), n.o(t), je(e, n), Ki(this, e), this.outputConfidenceMasks && (I(e, "confidence_masks"), O(n, "CONFIDENCE_MASKS:confidence_masks"), mn(this, "confidence_masks"), this.g.ba("confidence_masks", ((i, r) => {
-      this.confidenceMasks = i.map(((s) => vn(this, s, !0, !this.j))), v(this, r);
+    Be(n, "mediapipe.tasks.vision.image_segmenter.ImageSegmenterGraph"), W(n, "IMAGE:image_in"), W(n, "NORM_RECT:norm_rect"), n.o(t), je(e, n), Ji(this, e), this.outputConfidenceMasks && (I(e, "confidence_masks"), O(n, "CONFIDENCE_MASKS:confidence_masks"), yn(this, "confidence_masks"), this.g.ba("confidence_masks", ((i, r) => {
+      this.confidenceMasks = i.map(((s) => wn(this, s, !0, !this.j))), v(this, r);
     })), this.g.attachEmptyPacketListener("confidence_masks", ((i) => {
       this.confidenceMasks = [], v(this, i);
-    }))), this.outputCategoryMask && (I(e, "category_mask"), O(n, "CATEGORY_MASK:category_mask"), mn(this, "category_mask"), this.g.V("category_mask", ((i, r) => {
-      this.categoryMask = vn(this, i, !1, !this.j), v(this, r);
+    }))), this.outputCategoryMask && (I(e, "category_mask"), O(n, "CATEGORY_MASK:category_mask"), yn(this, "category_mask"), this.g.V("category_mask", ((i, r) => {
+      this.categoryMask = wn(this, i, !1, !this.j), v(this, r);
     })), this.g.attachEmptyPacketListener("category_mask", ((i) => {
       this.categoryMask = void 0, v(this, i);
     }))), I(e, "quality_scores"), O(n, "QUALITY_SCORES:quality_scores"), this.g.attachFloatVectorListener("quality_scores", ((i, r) => {
@@ -3715,7 +3715,7 @@ Se.prototype.getLabels = Se.prototype.Ba, Se.prototype.segmentForVideo = Se.prot
 }, Se.createFromOptions = function(e, t) {
   return R(Se, e, t);
 };
-var Dr = class {
+var Fr = class {
   constructor(e, t, n) {
     this.confidenceMasks = e, this.categoryMask = t, this.qualityScores = n;
   }
@@ -3725,32 +3725,32 @@ var Dr = class {
     })), this.categoryMask?.close();
   }
 };
-Dr.prototype.close = Dr.prototype.close;
+Fr.prototype.close = Fr.prototype.close;
 var eh = class extends x {
   constructor(e) {
     super(e);
   }
-}, nn = [0, ie, -2], xi = [0, gt, -3, $, gt, -1], Qo = [0, xi], ea = [0, xi, ie, -1], pr = class extends x {
+}, rn = [0, ie, -2], ki = [0, mt, -3, $, mt, -1], ea = [0, ki], ta = [0, ki, ie, -1], gr = class extends x {
   constructor(e) {
     super(e);
   }
-}, ta = [0, gt, -1, $], th = class extends x {
+}, na = [0, mt, -1, $], th = class extends x {
   constructor(e) {
     super(e);
   }
-}, na = class extends x {
+}, ia = class extends x {
   constructor(e) {
     super(e);
   }
-}, Fr = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 14, 15], cc = class extends x {
+}, Ir = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 14, 15], uc = class extends x {
   constructor(e) {
     super(e);
   }
 };
-cc.prototype.g = Vi([0, fe, [0, Fr, j, xi, j, [0, xi, nn], j, Qo, j, [0, Qo, nn], j, ta, j, [0, gt, -3, $, Fe], j, [0, gt, -3, $], j, [0, G, gt, -2, $, ie, $, -1, 2, gt, nn], j, ea, j, [0, ea, nn], gt, nn, G, j, [0, gt, -3, $, nn, -1], j, [0, fe, ta]], G, [0, G, ie, -1, $]]);
+uc.prototype.g = Xi([0, fe, [0, Ir, j, ki, j, [0, ki, rn], j, ea, j, [0, ea, rn], j, na, j, [0, mt, -3, $, Fe], j, [0, mt, -3, $], j, [0, G, mt, -2, $, ie, $, -1, 2, mt, rn], j, ta, j, [0, ta, rn], mt, rn, G, j, [0, mt, -3, $, rn, -1], j, [0, fe, na]], G, [0, G, ie, -1, $]]);
 var at = class extends Me {
   constructor(e, t) {
-    super(new qe(e, t), "image_in", "norm_rect_in", !1), this.outputCategoryMask = !1, this.outputConfidenceMasks = !0, this.h = new Ts(), this.s = new Yl(), A(this.h, 0, 3, this.s), A(e = this.h, 0, 1, t = new K());
+    super(new qe(e, t), "image_in", "norm_rect_in", !1), this.outputCategoryMask = !1, this.outputConfidenceMasks = !0, this.h = new Cs(), this.s = new Wl(), A(this.h, 0, 3, this.s), A(e = this.h, 0, 1, t = new K());
   }
   get baseOptions() {
     return F(this.h, K, 1);
@@ -3763,29 +3763,29 @@ var at = class extends Me {
   }
   segment(e, t, n, i) {
     const r = typeof n != "function" ? n : {};
-    this.j = typeof n == "function" ? n : i, this.qualityScores = this.categoryMask = this.confidenceMasks = void 0, n = this.B + 1, i = new cc();
-    const s = new na();
+    this.j = typeof n == "function" ? n : i, this.qualityScores = this.categoryMask = this.confidenceMasks = void 0, n = this.B + 1, i = new uc();
+    const s = new ia();
     var o = new eh();
-    if (ut(o, 1, 255), A(s, 0, 12, o), t.keypoint && t.scribble) throw Error("Cannot provide both keypoint and scribble.");
+    if (ht(o, 1, 255), A(s, 0, 12, o), t.keypoint && t.scribble) throw Error("Cannot provide both keypoint and scribble.");
     if (t.keypoint) {
-      var a = new pr();
-      qn(a, 3, !0), k(a, 1, t.keypoint.x), k(a, 2, t.keypoint.y), Bn(s, 5, Fr, a);
+      var a = new gr();
+      $n(a, 3, !0), k(a, 1, t.keypoint.x), k(a, 2, t.keypoint.y), jn(s, 5, Ir, a);
     } else {
       if (!t.scribble) throw Error("Must provide either a keypoint or a scribble.");
-      for (a of (o = new th(), t.scribble)) qn(t = new pr(), 3, !0), k(t, 1, a.x), k(t, 2, a.y), yi(o, 1, pr, t);
-      Bn(s, 15, Fr, o);
+      for (a of (o = new th(), t.scribble)) $n(t = new gr(), 3, !0), k(t, 1, a.x), k(t, 2, a.y), bi(o, 1, gr, t);
+      jn(s, 15, Ir, o);
     }
-    yi(i, 1, na, s), this.g.addProtoToStream(i.g(), "drishti.RenderData", "roi_in", n), $e(this, e, r);
+    bi(i, 1, ia, s), this.g.addProtoToStream(i.g(), "drishti.RenderData", "roi_in", n), $e(this, e, r);
     e: {
       try {
-        const c = new Dr(this.confidenceMasks, this.categoryMask, this.qualityScores);
+        const c = new Fr(this.confidenceMasks, this.categoryMask, this.qualityScores);
         if (!this.j) {
           var l = c;
           break e;
         }
         this.j(c);
       } finally {
-        Ji(this);
+        Zi(this);
       }
       l = void 0;
     }
@@ -3795,14 +3795,14 @@ var at = class extends Me {
     var e = new Te();
     V(e, "image_in"), V(e, "roi_in"), V(e, "norm_rect_in");
     const t = new Ie();
-    Qe(t, Vl, this.h);
+    Qe(t, Xl, this.h);
     const n = new we();
-    Be(n, "mediapipe.tasks.vision.interactive_segmenter.InteractiveSegmenterGraph"), W(n, "IMAGE:image_in"), W(n, "ROI:roi_in"), W(n, "NORM_RECT:norm_rect_in"), n.o(t), je(e, n), Ki(this, e), this.outputConfidenceMasks && (I(e, "confidence_masks"), O(n, "CONFIDENCE_MASKS:confidence_masks"), mn(this, "confidence_masks"), this.g.ba("confidence_masks", ((i, r) => {
-      this.confidenceMasks = i.map(((s) => vn(this, s, !0, !this.j))), v(this, r);
+    Be(n, "mediapipe.tasks.vision.interactive_segmenter.InteractiveSegmenterGraph"), W(n, "IMAGE:image_in"), W(n, "ROI:roi_in"), W(n, "NORM_RECT:norm_rect_in"), n.o(t), je(e, n), Ji(this, e), this.outputConfidenceMasks && (I(e, "confidence_masks"), O(n, "CONFIDENCE_MASKS:confidence_masks"), yn(this, "confidence_masks"), this.g.ba("confidence_masks", ((i, r) => {
+      this.confidenceMasks = i.map(((s) => wn(this, s, !0, !this.j))), v(this, r);
     })), this.g.attachEmptyPacketListener("confidence_masks", ((i) => {
       this.confidenceMasks = [], v(this, i);
-    }))), this.outputCategoryMask && (I(e, "category_mask"), O(n, "CATEGORY_MASK:category_mask"), mn(this, "category_mask"), this.g.V("category_mask", ((i, r) => {
-      this.categoryMask = vn(this, i, !1, !this.j), v(this, r);
+    }))), this.outputCategoryMask && (I(e, "category_mask"), O(n, "CATEGORY_MASK:category_mask"), yn(this, "category_mask"), this.g.V("category_mask", ((i, r) => {
+      this.categoryMask = wn(this, i, !1, !this.j), v(this, r);
     })), this.g.attachEmptyPacketListener("category_mask", ((i) => {
       this.categoryMask = void 0, v(this, i);
     }))), I(e, "quality_scores"), O(n, "QUALITY_SCORES:quality_scores"), this.g.attachFloatVectorListener("quality_scores", ((i, r) => {
@@ -3821,7 +3821,7 @@ at.prototype.segment = at.prototype.segment, at.prototype.setOptions = at.protot
 };
 var Ye = class extends Me {
   constructor(e, t) {
-    super(new qe(e, t), "input_frame_gpu", "norm_rect", !1), this.j = { detections: [] }, A(e = this.h = new Xl(), 0, 1, t = new K());
+    super(new qe(e, t), "input_frame_gpu", "norm_rect", !1), this.j = { detections: [] }, A(e = this.h = new ql(), 0, 1, t = new K());
   }
   get baseOptions() {
     return F(this.h, K, 1);
@@ -3830,13 +3830,13 @@ var Ye = class extends Me {
     A(this.h, 0, 1, e);
   }
   o(e) {
-    return e.displayNamesLocale !== void 0 ? Y(this.h, 2, Sn(e.displayNamesLocale)) : "displayNamesLocale" in e && Y(this.h, 2), e.maxResults !== void 0 ? ut(this.h, 3, e.maxResults) : "maxResults" in e && Y(this.h, 3), e.scoreThreshold !== void 0 ? k(this.h, 4, e.scoreThreshold) : "scoreThreshold" in e && Y(this.h, 4), e.categoryAllowlist !== void 0 ? bi(this.h, 5, e.categoryAllowlist) : "categoryAllowlist" in e && Y(this.h, 5), e.categoryDenylist !== void 0 ? bi(this.h, 6, e.categoryDenylist) : "categoryDenylist" in e && Y(this.h, 6), this.l(e);
+    return e.displayNamesLocale !== void 0 ? Y(this.h, 2, _n(e.displayNamesLocale)) : "displayNamesLocale" in e && Y(this.h, 2), e.maxResults !== void 0 ? ht(this.h, 3, e.maxResults) : "maxResults" in e && Y(this.h, 3), e.scoreThreshold !== void 0 ? k(this.h, 4, e.scoreThreshold) : "scoreThreshold" in e && Y(this.h, 4), e.categoryAllowlist !== void 0 ? vi(this.h, 5, e.categoryAllowlist) : "categoryAllowlist" in e && Y(this.h, 5), e.categoryDenylist !== void 0 ? vi(this.h, 6, e.categoryDenylist) : "categoryDenylist" in e && Y(this.h, 6), this.l(e);
   }
   D(e, t) {
     return this.j = { detections: [] }, $e(this, e, t), this.j;
   }
   F(e, t, n) {
-    return this.j = { detections: [] }, ht(this, e, n, t), this.j;
+    return this.j = { detections: [] }, dt(this, e, n, t), this.j;
   }
   m() {
     var e = new Te();
@@ -3845,7 +3845,7 @@ var Ye = class extends Me {
     Qe(t, qu, this.h);
     const n = new we();
     Be(n, "mediapipe.tasks.vision.ObjectDetectorGraph"), W(n, "IMAGE:input_frame_gpu"), W(n, "NORM_RECT:norm_rect"), O(n, "DETECTIONS:detections"), n.o(t), je(e, n), this.g.attachProtoVectorListener("detections", ((i, r) => {
-      for (const s of i) i = Sl(s), this.j.detections.push($l(i));
+      for (const s of i) i = _l(s), this.j.detections.push(Kl(i));
       v(this, r);
     })), this.g.attachEmptyPacketListener("detections", ((i) => {
       v(this, i);
@@ -3859,7 +3859,7 @@ Ye.prototype.detectForVideo = Ye.prototype.F, Ye.prototype.detect = Ye.prototype
 }, Ye.createFromOptions = function(e, t) {
   return R(Ye, e, t);
 };
-var Ir = class {
+var Nr = class {
   constructor(e, t, n) {
     this.landmarks = e, this.worldLandmarks = t, this.segmentationMasks = n;
   }
@@ -3869,22 +3869,22 @@ var Ir = class {
     }));
   }
 };
-function ia(e) {
+function ra(e) {
   e.landmarks = [], e.worldLandmarks = [], e.segmentationMasks = void 0;
 }
-function ra(e) {
+function sa(e) {
   try {
-    const t = new Ir(e.landmarks, e.worldLandmarks, e.segmentationMasks);
+    const t = new Nr(e.landmarks, e.worldLandmarks, e.segmentationMasks);
     if (!e.s) return t;
     e.s(t);
   } finally {
-    Ji(e);
+    Zi(e);
   }
 }
-Ir.prototype.close = Ir.prototype.close;
+Nr.prototype.close = Nr.prototype.close;
 var Oe = class extends Me {
   constructor(e, t) {
-    super(new qe(e, t), "image_in", "norm_rect", !1), this.landmarks = [], this.worldLandmarks = [], this.outputSegmentationMasks = !1, A(e = this.h = new ql(), 0, 1, t = new K()), this.v = new jl(), A(this.h, 0, 3, this.v), this.j = new Bl(), A(this.h, 0, 2, this.j), ut(this.j, 4, 1), k(this.j, 2, 0.5), k(this.v, 2, 0.5), k(this.h, 4, 0.5);
+    super(new qe(e, t), "image_in", "norm_rect", !1), this.landmarks = [], this.worldLandmarks = [], this.outputSegmentationMasks = !1, A(e = this.h = new $l(), 0, 1, t = new K()), this.v = new Gl(), A(this.h, 0, 3, this.v), this.j = new jl(), A(this.h, 0, 2, this.j), ht(this.j, 4, 1), k(this.j, 2, 0.5), k(this.v, 2, 0.5), k(this.h, 4, 0.5);
   }
   get baseOptions() {
     return F(this.h, K, 1);
@@ -3893,15 +3893,15 @@ var Oe = class extends Me {
     A(this.h, 0, 1, e);
   }
   o(e) {
-    return "numPoses" in e && ut(this.j, 4, e.numPoses ?? 1), "minPoseDetectionConfidence" in e && k(this.j, 2, e.minPoseDetectionConfidence ?? 0.5), "minTrackingConfidence" in e && k(this.h, 4, e.minTrackingConfidence ?? 0.5), "minPosePresenceConfidence" in e && k(this.v, 2, e.minPosePresenceConfidence ?? 0.5), "outputSegmentationMasks" in e && (this.outputSegmentationMasks = e.outputSegmentationMasks ?? !1), this.l(e);
+    return "numPoses" in e && ht(this.j, 4, e.numPoses ?? 1), "minPoseDetectionConfidence" in e && k(this.j, 2, e.minPoseDetectionConfidence ?? 0.5), "minTrackingConfidence" in e && k(this.h, 4, e.minTrackingConfidence ?? 0.5), "minPosePresenceConfidence" in e && k(this.v, 2, e.minPosePresenceConfidence ?? 0.5), "outputSegmentationMasks" in e && (this.outputSegmentationMasks = e.outputSegmentationMasks ?? !1), this.l(e);
   }
   D(e, t, n) {
     const i = typeof t != "function" ? t : {};
-    return this.s = typeof t == "function" ? t : n, ia(this), $e(this, e, i), ra(this);
+    return this.s = typeof t == "function" ? t : n, ra(this), $e(this, e, i), sa(this);
   }
   F(e, t, n, i) {
     const r = typeof n != "function" ? n : {};
-    return this.s = typeof n == "function" ? n : i, ia(this), ht(this, e, r, t), ra(this);
+    return this.s = typeof n == "function" ? n : i, ra(this), dt(this, e, r, t), sa(this);
   }
   m() {
     var e = new Te();
@@ -3909,20 +3909,20 @@ var Oe = class extends Me {
     const t = new Ie();
     Qe(t, $u, this.h);
     const n = new we();
-    Be(n, "mediapipe.tasks.vision.pose_landmarker.PoseLandmarkerGraph"), W(n, "IMAGE:image_in"), W(n, "NORM_RECT:norm_rect"), O(n, "NORM_LANDMARKS:normalized_landmarks"), O(n, "WORLD_LANDMARKS:world_landmarks"), n.o(t), je(e, n), Ki(this, e), this.g.attachProtoVectorListener("normalized_landmarks", ((i, r) => {
+    Be(n, "mediapipe.tasks.vision.pose_landmarker.PoseLandmarkerGraph"), W(n, "IMAGE:image_in"), W(n, "NORM_RECT:norm_rect"), O(n, "NORM_LANDMARKS:normalized_landmarks"), O(n, "WORLD_LANDMARKS:world_landmarks"), n.o(t), je(e, n), Ji(this, e), this.g.attachProtoVectorListener("normalized_landmarks", ((i, r) => {
       this.landmarks = [];
-      for (const s of i) i = Qn(s), this.landmarks.push($i(i));
+      for (const s of i) i = ei(s), this.landmarks.push(Ki(i));
       v(this, r);
     })), this.g.attachEmptyPacketListener("normalized_landmarks", ((i) => {
       this.landmarks = [], v(this, i);
     })), this.g.attachProtoVectorListener("world_landmarks", ((i, r) => {
       this.worldLandmarks = [];
-      for (const s of i) i = ln(s), this.worldLandmarks.push(Gn(i));
+      for (const s of i) i = cn(s), this.worldLandmarks.push(Un(i));
       v(this, r);
     })), this.g.attachEmptyPacketListener("world_landmarks", ((i) => {
       this.worldLandmarks = [], v(this, i);
-    })), this.outputSegmentationMasks && (O(n, "SEGMENTATION_MASK:segmentation_masks"), mn(this, "segmentation_masks"), this.g.ba("segmentation_masks", ((i, r) => {
-      this.segmentationMasks = i.map(((s) => vn(this, s, !0, !this.s))), v(this, r);
+    })), this.outputSegmentationMasks && (O(n, "SEGMENTATION_MASK:segmentation_masks"), yn(this, "segmentation_masks"), this.g.ba("segmentation_masks", ((i, r) => {
+      this.segmentationMasks = i.map(((s) => wn(this, s, !0, !this.s))), v(this, r);
     })), this.g.attachEmptyPacketListener("segmentation_masks", ((i) => {
       this.segmentationMasks = [], v(this, i);
     }))), e = e.g(), this.setGraph(new Uint8Array(e), !0);
@@ -3934,14 +3934,14 @@ Oe.prototype.detectForVideo = Oe.prototype.F, Oe.prototype.detect = Oe.prototype
   return R(Oe, e, { baseOptions: { modelAssetBuffer: t } });
 }, Oe.createFromOptions = function(e, t) {
   return R(Oe, e, t);
-}, Oe.POSE_CONNECTIONS = lc;
-let sn = null, Nr = "/mediapipe";
+}, Oe.POSE_CONNECTIONS = cc;
+let on = null, Br = "/mediapipe";
 const Kh = (e) => {
-  Nr = e;
+  Br = e;
 }, nh = async () => {
-  if (sn) return sn;
-  const e = `${Nr}/wasm`, t = `${Nr}/models/face_landmarker.task`, n = await Ht.forVisionTasks(e);
-  return sn = await Z.createFromOptions(n, {
+  if (on) return on;
+  const e = `${Br}/wasm`, t = `${Br}/models/face_landmarker.task`, n = await Yt.forVisionTasks(e);
+  return on = await Z.createFromOptions(n, {
     baseOptions: {
       modelAssetPath: t,
       delegate: "GPU"
@@ -3954,29 +3954,29 @@ const Kh = (e) => {
     minFaceDetectionConfidence: 0.3,
     minFacePresenceConfidence: 0.3,
     minTrackingConfidence: 0.3
-  }), console.log("[GazeDebug] FaceLandmarker created with refineLandmarks: true (using local models)"), sn;
+  }), console.log("[GazeDebug] FaceLandmarker created with refineLandmarks: true (using local models)"), on;
 }, ih = (e, t) => {
-  if (!sn) return null;
-  const n = sn.detectForVideo(e, t);
+  if (!on) return null;
+  const n = on.detectForVideo(e, t);
   return Math.random() < 0.05 && n.faceLandmarks.length > 0, n;
 };
-var Br = function(e, t) {
-  return Br = Object.setPrototypeOf || { __proto__: [] } instanceof Array && function(n, i) {
+var jr = function(e, t) {
+  return jr = Object.setPrototypeOf || { __proto__: [] } instanceof Array && function(n, i) {
     n.__proto__ = i;
   } || function(n, i) {
     for (var r in i) Object.prototype.hasOwnProperty.call(i, r) && (n[r] = i[r]);
-  }, Br(e, t);
+  }, jr(e, t);
 };
-function Nt(e, t) {
+function Bt(e, t) {
   if (typeof t != "function" && t !== null)
     throw new TypeError("Class extends value " + String(t) + " is not a constructor or null");
-  Br(e, t);
+  jr(e, t);
   function n() {
     this.constructor = e;
   }
   e.prototype = t === null ? Object.create(t) : (n.prototype = t.prototype, new n());
 }
-function ki(e) {
+function Si(e) {
   var t = typeof Symbol == "function" && Symbol.iterator, n = t && e[t], i = 0;
   if (n) return n.call(e);
   if (e && typeof e.length == "number") return {
@@ -3986,7 +3986,7 @@ function ki(e) {
   };
   throw new TypeError(t ? "Object is not iterable." : "Symbol.iterator is not defined.");
 }
-function Si(e, t) {
+function _i(e, t) {
   var n = typeof Symbol == "function" && e[Symbol.iterator];
   if (!n) return e;
   var i = n.call(e), r, s = [], o;
@@ -4003,7 +4003,7 @@ function Si(e, t) {
   }
   return s;
 }
-function _i(e, t, n) {
+function Ei(e, t, n) {
   if (n || arguments.length === 2) for (var i = 0, r = t.length, s; i < r; i++)
     (s || !(i in t)) && (s || (s = Array.prototype.slice.call(t, 0, i)), s[i] = t[i]);
   return e.concat(s || Array.prototype.slice.call(t));
@@ -4011,13 +4011,13 @@ function _i(e, t, n) {
 function Ze(e) {
   return typeof e == "function";
 }
-function uc(e) {
+function hc(e) {
   var t = function(i) {
     Error.call(i), i.stack = new Error().stack;
   }, n = e(t);
   return n.prototype = Object.create(Error.prototype), n.prototype.constructor = n, n;
 }
-var gr = uc(function(e) {
+var mr = hc(function(e) {
   return function(n) {
     e(this), this.message = n ? n.length + ` errors occurred during unsubscription:
 ` + n.map(function(i, r) {
@@ -4026,13 +4026,13 @@ var gr = uc(function(e) {
   `) : "", this.name = "UnsubscriptionError", this.errors = n;
   };
 });
-function Kn(e, t) {
+function Jn(e, t) {
   if (e) {
     var n = e.indexOf(t);
     0 <= n && e.splice(n, 1);
   }
 }
-var Cn = (function() {
+var Pn = (function() {
   function e(t) {
     this.initialTeardown = t, this.closed = !1, this._parentage = null, this._finalizers = null;
   }
@@ -4044,7 +4044,7 @@ var Cn = (function() {
       if (o)
         if (this._parentage = null, Array.isArray(o))
           try {
-            for (var a = ki(o), l = a.next(); !l.done; l = a.next()) {
+            for (var a = Si(o), l = a.next(); !l.done; l = a.next()) {
               var c = l.value;
               c.remove(this);
             }
@@ -4064,18 +4064,18 @@ var Cn = (function() {
         try {
           u();
         } catch (m) {
-          s = m instanceof gr ? m.errors : [m];
+          s = m instanceof mr ? m.errors : [m];
         }
       var h = this._finalizers;
       if (h) {
         this._finalizers = null;
         try {
-          for (var p = ki(h), g = p.next(); !g.done; g = p.next()) {
+          for (var p = Si(h), g = p.next(); !g.done; g = p.next()) {
             var b = g.value;
             try {
-              sa(b);
+              oa(b);
             } catch (m) {
-              s = s ?? [], m instanceof gr ? s = _i(_i([], Si(s)), Si(m.errors)) : s.push(m);
+              s = s ?? [], m instanceof mr ? s = Ei(Ei([], _i(s)), _i(m.errors)) : s.push(m);
             }
           }
         } catch (m) {
@@ -4089,13 +4089,13 @@ var Cn = (function() {
         }
       }
       if (s)
-        throw new gr(s);
+        throw new mr(s);
     }
   }, e.prototype.add = function(t) {
     var n;
     if (t && t !== this)
       if (this.closed)
-        sa(t);
+        oa(t);
       else {
         if (t instanceof e) {
           if (t.closed || t._hasParent(this))
@@ -4112,19 +4112,19 @@ var Cn = (function() {
     this._parentage = Array.isArray(n) ? (n.push(t), n) : n ? [n, t] : t;
   }, e.prototype._removeParent = function(t) {
     var n = this._parentage;
-    n === t ? this._parentage = null : Array.isArray(n) && Kn(n, t);
+    n === t ? this._parentage = null : Array.isArray(n) && Jn(n, t);
   }, e.prototype.remove = function(t) {
     var n = this._finalizers;
-    n && Kn(n, t), t instanceof e && t._removeParent(this);
+    n && Jn(n, t), t instanceof e && t._removeParent(this);
   }, e.EMPTY = (function() {
     var t = new e();
     return t.closed = !0, t;
   })(), e;
-})(), hc = Cn.EMPTY;
-function dc(e) {
-  return e instanceof Cn || e && "closed" in e && Ze(e.remove) && Ze(e.add) && Ze(e.unsubscribe);
+})(), dc = Pn.EMPTY;
+function fc(e) {
+  return e instanceof Pn || e && "closed" in e && Ze(e.remove) && Ze(e.add) && Ze(e.unsubscribe);
 }
-function sa(e) {
+function oa(e) {
   Ze(e) ? e() : e.unsubscribe();
 }
 var rh = {
@@ -4133,7 +4133,7 @@ var rh = {
   setTimeout: function(e, t) {
     for (var n = [], i = 2; i < arguments.length; i++)
       n[i - 2] = arguments[i];
-    return setTimeout.apply(void 0, _i([e, t], Si(n)));
+    return setTimeout.apply(void 0, Ei([e, t], _i(n)));
   },
   clearTimeout: function(e) {
     return clearTimeout(e);
@@ -4145,19 +4145,19 @@ function oh(e) {
     throw e;
   });
 }
-function oa() {
+function aa() {
 }
 function pi(e) {
   e();
 }
-var Us = (function(e) {
-  Nt(t, e);
+var Hs = (function(e) {
+  Bt(t, e);
   function t(n) {
     var i = e.call(this) || this;
-    return i.isStopped = !1, n ? (i.destination = n, dc(n) && n.add(i)) : i.destination = ch, i;
+    return i.isStopped = !1, n ? (i.destination = n, fc(n) && n.add(i)) : i.destination = ch, i;
   }
   return t.create = function(n, i, r) {
-    return new jr(n, i, r);
+    return new Gr(n, i, r);
   }, t.prototype.next = function(n) {
     this.isStopped || this._next(n);
   }, t.prototype.error = function(n) {
@@ -4181,7 +4181,7 @@ var Us = (function(e) {
       this.unsubscribe();
     }
   }, t;
-})(Cn), ah = (function() {
+})(Pn), ah = (function() {
   function e(t) {
     this.partialObserver = t;
   }
@@ -4191,7 +4191,7 @@ var Us = (function(e) {
       try {
         n.next(t);
       } catch (i) {
-        ai(i);
+        li(i);
       }
   }, e.prototype.error = function(t) {
     var n = this.partialObserver;
@@ -4199,21 +4199,21 @@ var Us = (function(e) {
       try {
         n.error(t);
       } catch (i) {
-        ai(i);
+        li(i);
       }
     else
-      ai(t);
+      li(t);
   }, e.prototype.complete = function() {
     var t = this.partialObserver;
     if (t.complete)
       try {
         t.complete();
       } catch (n) {
-        ai(n);
+        li(n);
       }
   }, e;
-})(), jr = (function(e) {
-  Nt(t, e);
+})(), Gr = (function(e) {
+  Bt(t, e);
   function t(n, i, r) {
     var s = e.call(this) || this, o;
     return Ze(n) || !n ? o = {
@@ -4223,8 +4223,8 @@ var Us = (function(e) {
     } : o = n, s.destination = new ah(o), s;
   }
   return t;
-})(Us);
-function ai(e) {
+})(Hs);
+function li(e) {
   oh(e);
 }
 function lh(e) {
@@ -4232,9 +4232,9 @@ function lh(e) {
 }
 var ch = {
   closed: !0,
-  next: oa,
+  next: aa,
   error: lh,
-  complete: oa
+  complete: aa
 }, uh = (function() {
   return typeof Symbol == "function" && Symbol.observable || "@@observable";
 })();
@@ -4248,7 +4248,7 @@ function dh(e) {
     }, n);
   };
 }
-var aa = (function() {
+var la = (function() {
   function e(t) {
     t && (this._subscribe = t);
   }
@@ -4256,7 +4256,7 @@ var aa = (function() {
     var n = new e();
     return n.source = this, n.operator = t, n;
   }, e.prototype.subscribe = function(t, n, i) {
-    var r = this, s = ph(t) ? t : new jr(t, n, i);
+    var r = this, s = ph(t) ? t : new Gr(t, n, i);
     return pi(function() {
       var o = r, a = o.operator, l = o.source;
       s.add(a ? a.call(s, l) : l ? r._subscribe(s) : r._trySubscribe(s));
@@ -4269,8 +4269,8 @@ var aa = (function() {
     }
   }, e.prototype.forEach = function(t, n) {
     var i = this;
-    return n = la(n), new n(function(r, s) {
-      var o = new jr({
+    return n = ca(n), new n(function(r, s) {
+      var o = new Gr({
         next: function(a) {
           try {
             t(a);
@@ -4294,7 +4294,7 @@ var aa = (function() {
     return dh(t)(this);
   }, e.prototype.toPromise = function(t) {
     var n = this;
-    return t = la(t), new t(function(i, r) {
+    return t = ca(t), new t(function(i, r) {
       var s;
       n.subscribe(function(o) {
         return s = o;
@@ -4308,7 +4308,7 @@ var aa = (function() {
     return new e(t);
   }, e;
 })();
-function la(e) {
+function ca(e) {
   var t;
   return (t = e ?? rh.Promise) !== null && t !== void 0 ? t : Promise;
 }
@@ -4316,7 +4316,7 @@ function fh(e) {
   return e && Ze(e.next) && Ze(e.error) && Ze(e.complete);
 }
 function ph(e) {
-  return e && e instanceof Us || fh(e) && dc(e);
+  return e && e instanceof Hs || fh(e) && fc(e);
 }
 function gh(e) {
   return Ze(e?.lift);
@@ -4338,7 +4338,7 @@ function yh(e, t, n, i, r) {
   return new bh(e, t, n, i, r);
 }
 var bh = (function(e) {
-  Nt(t, e);
+  Bt(t, e);
   function t(n, i, r, s, o, a) {
     var l = e.call(this, n) || this;
     return l.onFinalize = o, l.shouldUnsubscribe = a, l._next = i ? function(c) {
@@ -4372,18 +4372,18 @@ var bh = (function(e) {
       e.prototype.unsubscribe.call(this), !i && ((n = this.onFinalize) === null || n === void 0 || n.call(this));
     }
   }, t;
-})(Us), vh = uc(function(e) {
+})(Hs), vh = hc(function(e) {
   return function() {
     e(this), this.name = "ObjectUnsubscribedError", this.message = "object unsubscribed";
   };
-}), Un = (function(e) {
-  Nt(t, e);
+}), Hn = (function(e) {
+  Bt(t, e);
   function t() {
     var n = e.call(this) || this;
     return n.closed = !1, n.currentObservers = null, n.observers = [], n.isStopped = !1, n.hasError = !1, n.thrownError = null, n;
   }
   return t.prototype.lift = function(n) {
-    var i = new ca(this, this);
+    var i = new ua(this, this);
     return i.operator = n, i;
   }, t.prototype._throwIfClosed = function() {
     if (this.closed)
@@ -4395,7 +4395,7 @@ var bh = (function(e) {
       if (i._throwIfClosed(), !i.isStopped) {
         i.currentObservers || (i.currentObservers = Array.from(i.observers));
         try {
-          for (var o = ki(i.currentObservers), a = o.next(); !a.done; a = o.next()) {
+          for (var o = Si(i.currentObservers), a = o.next(); !a.done; a = o.next()) {
             var l = a.value;
             l.next(n);
           }
@@ -4443,20 +4443,20 @@ var bh = (function(e) {
     return this._throwIfClosed(), this._checkFinalizedStatuses(n), this._innerSubscribe(n);
   }, t.prototype._innerSubscribe = function(n) {
     var i = this, r = this, s = r.hasError, o = r.isStopped, a = r.observers;
-    return s || o ? hc : (this.currentObservers = null, a.push(n), new Cn(function() {
-      i.currentObservers = null, Kn(a, n);
+    return s || o ? dc : (this.currentObservers = null, a.push(n), new Pn(function() {
+      i.currentObservers = null, Jn(a, n);
     }));
   }, t.prototype._checkFinalizedStatuses = function(n) {
     var i = this, r = i.hasError, s = i.thrownError, o = i.isStopped;
     r ? n.error(s) : o && n.complete();
   }, t.prototype.asObservable = function() {
-    var n = new aa();
+    var n = new la();
     return n.source = this, n;
   }, t.create = function(n, i) {
-    return new ca(n, i);
+    return new ua(n, i);
   }, t;
-})(aa), ca = (function(e) {
-  Nt(t, e);
+})(la), ua = (function(e) {
+  Bt(t, e);
   function t(n, i) {
     var r = e.call(this) || this;
     return r.destination = n, r.source = i, r;
@@ -4472,32 +4472,32 @@ var bh = (function(e) {
     (i = (n = this.destination) === null || n === void 0 ? void 0 : n.complete) === null || i === void 0 || i.call(n);
   }, t.prototype._subscribe = function(n) {
     var i, r;
-    return (r = (i = this.source) === null || i === void 0 ? void 0 : i.subscribe(n)) !== null && r !== void 0 ? r : hc;
+    return (r = (i = this.source) === null || i === void 0 ? void 0 : i.subscribe(n)) !== null && r !== void 0 ? r : dc;
   }, t;
-})(Un), wh = {
+})(Hn), wh = {
   now: function() {
     return Date.now();
   }
 }, xh = (function(e) {
-  Nt(t, e);
+  Bt(t, e);
   function t(n, i) {
     return e.call(this) || this;
   }
   return t.prototype.schedule = function(n, i) {
     return this;
   }, t;
-})(Cn), ua = {
+})(Pn), ha = {
   setInterval: function(e, t) {
     for (var n = [], i = 2; i < arguments.length; i++)
       n[i - 2] = arguments[i];
-    return setInterval.apply(void 0, _i([e, t], Si(n)));
+    return setInterval.apply(void 0, Ei([e, t], _i(n)));
   },
   clearInterval: function(e) {
     return clearInterval(e);
   },
   delegate: void 0
 }, kh = (function(e) {
-  Nt(t, e);
+  Bt(t, e);
   function t(n, i) {
     var r = e.call(this, n, i) || this;
     return r.scheduler = n, r.work = i, r.pending = !1, r;
@@ -4510,11 +4510,11 @@ var bh = (function(e) {
     var s = this.id, o = this.scheduler;
     return s != null && (this.id = this.recycleAsyncId(o, s, i)), this.pending = !0, this.delay = i, this.id = (r = this.id) !== null && r !== void 0 ? r : this.requestAsyncId(o, this.id, i), this;
   }, t.prototype.requestAsyncId = function(n, i, r) {
-    return r === void 0 && (r = 0), ua.setInterval(n.flush.bind(n, this), r);
+    return r === void 0 && (r = 0), ha.setInterval(n.flush.bind(n, this), r);
   }, t.prototype.recycleAsyncId = function(n, i, r) {
     if (r === void 0 && (r = 0), r != null && this.delay === r && this.pending === !1)
       return i;
-    i != null && ua.clearInterval(i);
+    i != null && ha.clearInterval(i);
   }, t.prototype.execute = function(n, i) {
     if (this.closed)
       return new Error("executing a cancelled action");
@@ -4535,10 +4535,10 @@ var bh = (function(e) {
   }, t.prototype.unsubscribe = function() {
     if (!this.closed) {
       var n = this, i = n.id, r = n.scheduler, s = r.actions;
-      this.work = this.state = this.scheduler = null, this.pending = !1, Kn(s, this), i != null && (this.id = this.recycleAsyncId(r, i, null)), this.delay = null, e.prototype.unsubscribe.call(this);
+      this.work = this.state = this.scheduler = null, this.pending = !1, Jn(s, this), i != null && (this.id = this.recycleAsyncId(r, i, null)), this.delay = null, e.prototype.unsubscribe.call(this);
     }
   }, t;
-})(xh), ha = (function() {
+})(xh), da = (function() {
   function e(t, n) {
     n === void 0 && (n = e.now), this.schedulerActionCtor = t, this.now = n;
   }
@@ -4546,9 +4546,9 @@ var bh = (function(e) {
     return n === void 0 && (n = 0), new this.schedulerActionCtor(this, t).schedule(i, n);
   }, e.now = wh.now, e;
 })(), Sh = (function(e) {
-  Nt(t, e);
+  Bt(t, e);
   function t(n, i) {
-    i === void 0 && (i = ha.now);
+    i === void 0 && (i = da.now);
     var r = e.call(this, n, i) || this;
     return r.actions = [], r._active = !1, r;
   }
@@ -4570,7 +4570,7 @@ var bh = (function(e) {
       throw r;
     }
   }, t;
-})(ha), _h = new Sh(kh);
+})(da), _h = new Sh(kh);
 function Eh(e) {
   return e && Ze(e.schedule);
 }
@@ -4580,7 +4580,7 @@ function Ah(e) {
 function Mh(e) {
   return Eh(Ah(e)) ? e.pop() : void 0;
 }
-function da(e, t, n, i, r) {
+function fa(e, t, n, i, r) {
   i === void 0 && (i = 0), r === void 0 && (r = !1);
   var s = t.schedule(function() {
     n(), r ? e.add(this.schedule(null, i)) : this.unsubscribe();
@@ -4595,25 +4595,25 @@ function Th(e) {
   return mh(function(l, c) {
     var u = [], h = !1, p = function(m) {
       var y = m.buffer, w = m.subs;
-      w.unsubscribe(), Kn(u, m), c.next(y), h && g();
+      w.unsubscribe(), Jn(u, m), c.next(y), h && g();
     }, g = function() {
       if (u) {
-        var m = new Cn();
+        var m = new Pn();
         c.add(m);
         var y = [], w = {
           buffer: y,
           subs: m
         };
-        u.push(w), da(m, s, function() {
+        u.push(w), fa(m, s, function() {
           return p(w);
         }, e);
       }
     };
-    o !== null && o >= 0 ? da(c, s, g, o, !0) : h = !0, g();
+    o !== null && o >= 0 ? fa(c, s, g, o, !0) : h = !0, g();
     var b = yh(c, function(m) {
       var y, w, L = u.slice();
       try {
-        for (var N = ki(L), B = N.next(); !B.done; B = N.next()) {
+        for (var N = Si(L), B = N.next(); !B.done; B = N.next()) {
           var E = B.value, C = E.buffer;
           C.push(m), a <= C.length && p(E);
         }
@@ -4667,7 +4667,7 @@ class Ch {
     throw new Error("setEnabled() must be implemented by subclass");
   }
 }
-class Jt extends Ch {
+class Zt extends Ch {
   /**
    * @param {string} id - Unique identifier for this analyzer
    * @param {Object} [options] - Analyzer options
@@ -4675,7 +4675,7 @@ class Jt extends Ch {
    * @param {number} [options.priority=50] - Default priority for events
    */
   constructor(t, n = {}) {
-    super(), this.id = t, this.enabled = n.enabled !== !1, this.defaultPriority = n.priority || 50, this.eventSubject = new Un(), this.errorCount = 0, this.maxErrors = 10;
+    super(), this.id = t, this.enabled = n.enabled !== !1, this.defaultPriority = n.priority || 50, this.eventSubject = new Hn(), this.errorCount = 0, this.maxErrors = 10;
   }
   /**
    * Get the unique identifier for this analyzer
@@ -4767,7 +4767,7 @@ class Jt extends Ch {
     this.eventSubject.complete(), this.enabled = !1;
   }
 }
-const mr = {
+const yr = {
   // RxJS buffer window for combining analyzer events
   timeWindowMs: 50,
   priorityOrder: ["blink", "emotion", "gaze", "breathing", "pupil"],
@@ -4797,7 +4797,7 @@ const mr = {
     maxBreathingRate: 30
     // BPM
   }
-}, Hn = {
+}, Yn = {
   // Emotions layer
   emotions: {
     // EmotionAnalyzer
@@ -4808,7 +4808,7 @@ const mr = {
     minDurationMs: 1e3,
     minConfidence: 0.6
   }
-}, pt = {
+}, gt = {
   // Meaning layer (head gestures)
   gestures: {
     // HeadGestureAnalyzer settings
@@ -4898,12 +4898,12 @@ const mr = {
     maxHistorySize: 100
   }
 };
-class Ph extends Jt {
+class Ph extends Zt {
   constructor(t = {}) {
     super("emotion", {
       enabled: t.enabled !== !1,
       priority: t.priority || 50
-    }), this.neutralThreshold = t.neutralThreshold || Hn.emotions.neutralThreshold, this.confidenceSmoothing = t.confidenceSmoothing || Hn.emotions.confidenceSmoothing, this.maxHistorySize = t.maxHistorySize || Hn.emotions.maxHistorySize, this.currentEmotion = "neutral", this.emotionConfidence = 0, this.emotionStartTime = 0, this.emotionHistory = [], this._lastLoggedEmotion = null;
+    }), this.neutralThreshold = t.neutralThreshold || Yn.emotions.neutralThreshold, this.confidenceSmoothing = t.confidenceSmoothing || Yn.emotions.confidenceSmoothing, this.maxHistorySize = t.maxHistorySize || Yn.emotions.maxHistorySize, this.currentEmotion = "neutral", this.emotionConfidence = 0, this.emotionStartTime = 0, this.emotionHistory = [], this._lastLoggedEmotion = null;
   }
   /**
    * Process face result and detect emotions
@@ -4962,7 +4962,7 @@ class Ph extends Jt {
     this.currentEmotion = "neutral", this.emotionConfidence = 0, this.emotionStartTime = 0, this.emotionHistory = [], this._lastLoggedEmotion = null, super.reset();
   }
 }
-class Lh extends Jt {
+class Lh extends Zt {
   constructor(t = {}) {
     super("blink", {
       enabled: t.enabled !== !1,
@@ -5092,7 +5092,7 @@ class Lh extends Jt {
     this.isBlinking = !1, this.blinkStartTime = 0, this.lastBlinkTime = 0, this.blinkCount = 0, this.blinks = [], this.eyelidOpenness = 0.8, super.reset();
   }
 }
-class zh extends Jt {
+class zh extends Zt {
   constructor(t = {}) {
     super("gaze", {
       enabled: t.enabled !== !1,
@@ -5174,7 +5174,7 @@ class zh extends Jt {
     this.rawGazeX = 0.5, this.rawGazeY = 0.5, this.gazeX = 0.5, this.gazeY = 0.5, this.calibrationMapping = null, this.lastLogTime = 0, super.reset();
   }
 }
-class fc {
+class pc {
   constructor() {
     this.initialized = !0, this.history = [], this.HISTORY_SIZE = 10;
   }
@@ -5207,12 +5207,12 @@ class fc {
     return 0.3 + (Math.min(1, Math.max(0.4, g)) - 0.4) / 0.6 * 0.4;
   }
 }
-class Rh extends Jt {
+class Rh extends Zt {
   constructor(t = {}) {
     super("pupil", {
       enabled: t.enabled !== !1,
       priority: t.priority || 40
-    }), this.useGeometric = t.useGeometric !== !1, this.useBlendshape = t.useBlendshape !== !1, this.baselineWindowMs = t.baselineWindowMs || 5e3, this.frameThrottle = t.frameThrottle || 2, this.maxHistorySize = t.maxHistorySize || 100, this.pupilDetector = null, this.useGeometric && (this.pupilDetector = new fc(), this.pupilDetector.initialize().catch((n) => {
+    }), this.useGeometric = t.useGeometric !== !1, this.useBlendshape = t.useBlendshape !== !1, this.baselineWindowMs = t.baselineWindowMs || 5e3, this.frameThrottle = t.frameThrottle || 2, this.maxHistorySize = t.maxHistorySize || 100, this.pupilDetector = null, this.useGeometric && (this.pupilDetector = new pc(), this.pupilDetector.initialize().catch((n) => {
       console.error("[PupilAnalyzer] Failed to initialize pupil detector:", n);
     })), this.pupilDilation = 0.5, this.pupilHistory = [], this.baselinePupilSize = 0.5, this.pupilFrameCounter = 0, this.leftPupilDilation = 0, this.rightPupilDilation = 0, this.avgPupilDilation = 0;
   }
@@ -5282,7 +5282,7 @@ class Rh extends Jt {
     this.pupilDilation = 0.5, this.pupilHistory = [], this.baselinePupilSize = 0.5, this.pupilFrameCounter = 0, this.leftPupilDilation = 0, this.rightPupilDilation = 0, this.avgPupilDilation = 0, super.reset();
   }
 }
-class Oh extends Jt {
+class Oh extends Zt {
   constructor(t = {}) {
     super("breathing", {
       enabled: t.enabled !== !1,
@@ -5395,7 +5395,7 @@ class Oh extends Jt {
     this.breathingHistory = [], this.breathingRate = 15, this.breathingPhase = 0.5, super.reset();
   }
 }
-class Dh extends Jt {
+class Dh extends Zt {
   constructor(t = {}) {
     super("attention", {
       enabled: t.enabled !== !1,
@@ -5497,7 +5497,7 @@ class Dh extends Jt {
     this.attentionScore = 100, this.tirednessScore = 0, this.stressLevel = 0, this.focusState = "Focused", this.blinkHistory = [], this.heartRate = 70, super.reset();
   }
 }
-class pc {
+class gc {
   constructor() {
     this.previousPose = null, this.smoothingFactor = 0.3;
   }
@@ -5657,10 +5657,10 @@ class Fh {
     this.data = [], this.head = 0;
   }
 }
-class gc {
+class mc {
   constructor(t = {}) {
     this.sensitivity = t.sensitivity || 0.7, this.minDuration = t.minDuration || 300, this.poseHistory = new Fh(90), this.lastGestureTime = 0, this.gestureCooldown = 500;
-    const n = pt.gestures.detector;
+    const n = gt.gestures.detector;
     this.thresholds = {
       verticalNod: {
         minAmplitude: n.verticalNod.minAmplitude,
@@ -5906,7 +5906,7 @@ class gc {
     this.poseHistory.clear(), this.lastGestureTime = 0;
   }
 }
-class mc {
+class yc {
   constructor() {
     this.observedPatterns = {
       verticalNod: { count: 0 },
@@ -6104,16 +6104,16 @@ class mc {
     }, this.disambiguationMode = "neutral", console.log("[CulturalMapper] Observations reset");
   }
 }
-class Ih extends Jt {
+class Ih extends Zt {
   constructor(t = {}) {
     super("gesture", {
       enabled: t.enabled !== !1,
       priority: t.priority || 60
       // Higher than emotions (50) but lower than states (100)
-    }), this.minConfidence = t.minConfidence || pt.gestures.analyzer.minConfidence, this.cooldown = t.cooldown || pt.gestures.analyzer.cooldownMs, this.sensitivity = t.sensitivity || pt.gestures.analyzer.sensitivity, this.headPoseTracker = new pc(), this.gestureDetector = new gc({
+    }), this.minConfidence = t.minConfidence || gt.gestures.analyzer.minConfidence, this.cooldown = t.cooldown || gt.gestures.analyzer.cooldownMs, this.sensitivity = t.sensitivity || gt.gestures.analyzer.sensitivity, this.headPoseTracker = new gc(), this.gestureDetector = new mc({
       sensitivity: this.sensitivity,
-      minDuration: pt.gestures.analyzer.gestureMinDurationMs
-    }), this.culturalMapper = new mc(), this.lastGestureTime = 0, this.lastPoseTime = 0, this.poseTrackingInterval = pt.gestures.analyzer.poseTrackingInterval, this.frameCount = 0, this.poseExtractionCount = 0, this.poseExtractionFailures = 0, this.enabledGestures = {
+      minDuration: gt.gestures.analyzer.gestureMinDurationMs
+    }), this.culturalMapper = new yc(), this.lastGestureTime = 0, this.lastPoseTime = 0, this.poseTrackingInterval = gt.gestures.analyzer.poseTrackingInterval, this.frameCount = 0, this.poseExtractionCount = 0, this.poseExtractionFailures = 0, this.enabledGestures = {
       verticalNod: !0,
       horizontalShake: !0,
       headTilt: !0,
@@ -6201,7 +6201,7 @@ class Ih extends Jt {
    * @param {number} now - Current timestamp
    */
   updateGestureInstance(t, n) {
-    const i = t.type, r = pt.gestures.instanceConfig[i];
+    const i = t.type, r = gt.gestures.instanceConfig[i];
     if (!r) {
       this.emitGestureInstance(t, {
         category: "short",
@@ -6256,7 +6256,7 @@ class Ih extends Jt {
    * @param {number} now
    */
   checkForCompletedInstances(t) {
-    const n = pt.gestures.instanceConfig;
+    const n = gt.gestures.instanceConfig;
     !this.gestureInstances || !n || Object.keys(this.gestureInstances).forEach((i) => {
       const r = this.gestureInstances[i], s = n[i];
       if (!r || !r.active || !s) return;
@@ -6271,7 +6271,7 @@ class Ih extends Jt {
    * @param {{forced: boolean}} options
    */
   finalizeInstance(t, n, { forced: i }) {
-    const r = this.gestureInstances[t], s = pt.gestures.instanceConfig[t];
+    const r = this.gestureInstances[t], s = gt.gestures.instanceConfig[t];
     if (!r || !r.active || !s) return;
     const o = r.lastTime - r.startTime, a = r.intervalCount > 0 ? r.intervalSum / r.intervalCount : 0;
     let l = "short";
@@ -6520,7 +6520,7 @@ class Nh {
     this.analyzers.clear();
   }
 }
-const yc = {
+const bc = {
   layer0: {
     name: "Mirroring",
     description: "Base layer - eye landmarks, pupil, gaze, breathing",
@@ -6545,8 +6545,8 @@ const yc = {
     // States include blinking
   }
 };
-function fa() {
-  return Object.keys(yc);
+function pa() {
+  return Object.keys(bc);
 }
 class Bh {
   /**
@@ -6555,12 +6555,12 @@ class Bh {
   constructor(t = {}) {
     this.config = {
       // Use centralized defaults from layerBehaviorConfig, allow per-instance override
-      timeWindow: t.timeWindow || mr.timeWindowMs,
-      priorityOrder: t.priorityOrder || mr.priorityOrder,
-      enableBlending: t.enableBlending !== !1 && mr.enableBlending
-    }, this.analyzerStreams = /* @__PURE__ */ new Map(), this.combinedStream = new Un(), this.synthesizedStream = new Un(), this.subscriptions = [], this.context = null, this.layersEnabled = {}, fa().forEach((n) => {
+      timeWindow: t.timeWindow || yr.timeWindowMs,
+      priorityOrder: t.priorityOrder || yr.priorityOrder,
+      enableBlending: t.enableBlending !== !1 && yr.enableBlending
+    }, this.analyzerStreams = /* @__PURE__ */ new Map(), this.combinedStream = new Hn(), this.synthesizedStream = new Hn(), this.subscriptions = [], this.context = null, this.layersEnabled = {}, pa().forEach((n) => {
       this.layersEnabled[n] = !0;
-    }), this.filteredStream = new Un(), this.filteringSubscription = null;
+    }), this.filteredStream = new Hn(), this.filteringSubscription = null;
   }
   /**
    * Check if an event should be allowed based on layer enablement
@@ -6571,8 +6571,8 @@ class Bh {
   shouldAllowEvent(t) {
     const n = t.type;
     let i = !1, r = !1;
-    for (const s of fa()) {
-      const o = yc[s];
+    for (const s of pa()) {
+      const o = bc[s];
       o && o.eventTypes.includes(n) && (i = !0, this.layersEnabled[s] && (r = !0));
     }
     return i ? r : !0;
@@ -6684,7 +6684,7 @@ class Bh {
 }
 class jh {
   constructor(t = {}) {
-    this.emotionMinDuration = t.emotionMinDuration || Hn.emotions.minDurationMs, this.emotionMinConfidence = t.emotionMinConfidence || Hn.emotions.minConfidence;
+    this.emotionMinDuration = t.emotionMinDuration || Yn.emotions.minDurationMs, this.emotionMinConfidence = t.emotionMinConfidence || Yn.emotions.minConfidence;
   }
   /**
    * Synthesize events into layered animation parameters
@@ -6917,20 +6917,21 @@ class jh {
     };
   }
 }
-let li = null;
+let lt = null;
 async function Gh() {
-  if (li)
-    return li;
+  if (lt)
+    return lt;
   try {
-    const e = await fetch("/src/animations/animationConfig.json");
-    if (!e.ok)
-      throw new Error(`Failed to load config: ${e.statusText}`);
-    return li = await e.json(), li;
-  } catch (e) {
-    return console.warn("[AnimationSynthesizer] Failed to load config from file, using default:", e), bc();
+    const e = await fetch("/src/animations/animationConfig.json"), t = e.headers.get("content-type");
+    if (!e.ok || !t?.includes("application/json"))
+      return lt = mi(), lt;
+    const n = await e.text();
+    return n.trim().startsWith("<!") ? (lt = mi(), lt) : (lt = JSON.parse(n), lt);
+  } catch {
+    return typeof window < "u" && window.location.hostname === "localhost" && console.debug("[AnimationSynthesizer] Using default config (config file not available)"), lt = mi(), lt;
   }
 }
-function bc() {
+function mi() {
   return {
     animations: {
       blink: {
@@ -7061,10 +7062,9 @@ class Uh {
    * @param {import('../types/animation.js').AnimationConfig} config - Animation configuration (defaults to loaded config)
    */
   constructor(t = null) {
-    t ? (this.config = t, this.validateConfig()) : (this.config = bc(), this.validateConfig(), Gh().then((n) => {
+    t ? (this.config = t, this.validateConfig()) : (this.config = mi(), this.validateConfig(), Gh().then((n) => {
       this.config = n, this.validateConfig();
-    }).catch((n) => {
-      console.warn("[AnimationSynthesizer] Using default config:", n);
+    }).catch(() => {
     }));
   }
   /**
@@ -7235,7 +7235,7 @@ const Hh = ({
     { x: 50, y: 90 },
     { x: 90, y: 90 }
   ], E = Je(null), C = Je(null), ee = Je(0), re = Je(performance.now()), me = Je(!0), de = Je(i), te = Je(null), se = Je(null), ye = Je(null), ve = Je(null);
-  zn(() => ((async () => {
+  Rn(() => ((async () => {
     try {
       const D = new Nh();
       await D.initialize(), te.current = D;
@@ -7248,18 +7248,18 @@ const Hh = ({
       }), M.setContext({ videoElement: C.current }), M.start();
       const J = new jh(), oe = new Uh();
       ye.current = J, ve.current = oe, M.getSynthesizedStream().subscribe((Pe) => {
-        const Et = Pe.events?.filter((jt) => jt.type === "meaning") || [];
-        Et.length > 0 && console.log("[useSubliminal] Received synthesized event with meaning:", {
-          count: Et.length,
-          meanings: Et.map((jt) => jt.data?.meaning)
+        const At = Pe.events?.filter((Gt) => Gt.type === "meaning") || [];
+        At.length > 0 && console.log("[useSubliminal] Received synthesized event with meaning:", {
+          count: At.length,
+          meanings: At.map((Gt) => Gt.data?.meaning)
         });
-        const ft = J.synthesize(Pe);
-        ft.parameters?.meaningActive && console.log("[useSubliminal] Synthesized result has meaning:", {
-          meaning: ft.parameters.meaning,
-          active: ft.parameters.meaningActive,
-          action: ft.parameters.meaningAction
+        const pt = J.synthesize(Pe);
+        pt.parameters?.meaningActive && console.log("[useSubliminal] Synthesized result has meaning:", {
+          meaning: pt.parameters.meaning,
+          active: pt.parameters.meaningActive,
+          action: pt.parameters.meaningAction
         });
-        const rt = oe.synthesize(ft);
+        const rt = oe.synthesize(pt);
         N.current !== null && (N.current === "blink" ? (rt.parameters.isBlinking = !0, rt.parameters.eyelidOpenness = 0) : (rt.parameters.emotion = N.current, rt.parameters.emotionConfidence = 1, rt.parameters.emotionActive = !0)), o(rt);
       }), console.log("[useSubliminal] Analyzer system initialized");
     } catch (D) {
@@ -7268,19 +7268,19 @@ const Hh = ({
   })(), () => {
     se.current && se.current.dispose(), te.current && te.current.dispose();
   }), []);
-  const Ce = pa(() => {
+  const Ce = ga(() => {
     r((z) => {
       const D = !z;
       return localStorage.setItem("subliminal_camera_state", String(D)), de.current = D, n && n(D), D;
     });
   }, [n]);
-  zn(() => {
+  Rn(() => {
     e !== i && (r(e), de.current = e, localStorage.setItem("subliminal_camera_state", String(e)));
-  }, [e]), zn(() => {
+  }, [e]), Rn(() => {
     de.current = i;
-  }, [i]), zn(() => {
+  }, [i]), Rn(() => {
     const z = () => {
-      console.log("[Subliminal] Window focused - Resuming"), me.current = !0, de.current && !i ? r(!0) : de.current && _t();
+      console.log("[Subliminal] Window focused - Resuming"), me.current = !0, de.current && !i ? r(!0) : de.current && Et();
     }, D = () => {
       console.log("[Subliminal] Window blurred - Pausing"), me.current = !1, C.current && C.current.srcObject && (C.current.srcObject.getTracks().forEach((oe) => oe.stop()), C.current.srcObject = null);
     }, M = () => {
@@ -7290,7 +7290,7 @@ const Hh = ({
       window.removeEventListener("focus", z), window.removeEventListener("blur", D), document.removeEventListener("visibilitychange", M);
     };
   }, [i]);
-  const _t = async () => {
+  const Et = async () => {
     if (!(!i || !me.current))
       try {
         if (await nh(), !C.current?.srcObject?.active) {
@@ -7303,7 +7303,7 @@ const Hh = ({
         console.error("Error starting vision:", z);
       }
   };
-  zn(() => (i && me.current ? _t() : (C.current && C.current.srcObject && (C.current.srcObject.getTracks().forEach((D) => D.stop()), C.current.srcObject = null), E.current && (cancelAnimationFrame(E.current), E.current = null)), () => {
+  Rn(() => (i && me.current ? Et() : (C.current && C.current.srcObject && (C.current.srcObject.getTracks().forEach((D) => D.stop()), C.current.srcObject = null), E.current && (cancelAnimationFrame(E.current), E.current = null)), () => {
     C.current && C.current.srcObject && C.current.srcObject.getTracks().forEach((D) => D.stop()), E.current && cancelAnimationFrame(E.current);
   }), [i]);
   const it = async () => {
@@ -7339,27 +7339,27 @@ const Hh = ({
         }
       }));
     E.current = requestAnimationFrame(it);
-  }, Zt = (z, D) => {
+  }, Qt = (z, D) => {
     const M = s.parameters.rawGazeX || 0.5, J = s.parameters.rawGazeY || 0.5, oe = [...m, { targetX: z, targetY: D, rawX: M, rawY: J }];
-    y(oe), g < 8 ? b((Pe) => Pe + 1) : Bt(oe);
-  }, Bt = (z) => {
+    y(oe), g < 8 ? b((Pe) => Pe + 1) : jt(oe);
+  }, jt = (z) => {
     let D = 1 / 0, M = -1 / 0, J = 1 / 0, oe = -1 / 0;
     z.forEach((Ge) => {
       Ge.rawX < D && (D = Ge.rawX), Ge.rawX > M && (M = Ge.rawX), Ge.rawY < J && (J = Ge.rawY), Ge.rawY > oe && (oe = Ge.rawY);
     });
-    const Pe = M - D, Et = oe - J, ft = D - Pe * 0.125, rt = M + Pe * 0.125, jt = J - Et * 0.125, ei = oe + Et * 0.125, Qt = {
-      minX: ft,
+    const Pe = M - D, At = oe - J, pt = D - Pe * 0.125, rt = M + Pe * 0.125, Gt = J - At * 0.125, ti = oe + At * 0.125, en = {
+      minX: pt,
       maxX: rt,
-      minY: jt,
-      maxY: ei
+      minY: Gt,
+      maxY: ti
     };
-    L(Qt), u(!1), b(0), y([]);
-    const en = te.current?.getAnalyzer("gaze");
-    en && en.setCalibrationMapping(Qt), localStorage.setItem("gaze_calibration", JSON.stringify({
-      mapping: Qt,
+    L(en), u(!1), b(0), y([]);
+    const tn = te.current?.getAnalyzer("gaze");
+    tn && tn.setCalibrationMapping(en), localStorage.setItem("gaze_calibration", JSON.stringify({
+      mapping: en,
       windowSize: { width: window.innerWidth, height: window.innerHeight }
     }));
-  }, dt = () => {
+  }, ft = () => {
     localStorage.removeItem("gaze_calibration"), L(null);
     const z = te.current?.getAnalyzer("gaze");
     z && z.clearCalibration();
@@ -7381,8 +7381,8 @@ const Hh = ({
     setIsCalibrating: u,
     calibrationStep: g,
     calibrationPoints: m,
-    handleCalibrationClick: Zt,
-    resetCalibration: dt,
+    handleCalibrationClick: Qt,
+    resetCalibration: ft,
     showGazePointer: h,
     setShowGazePointer: p,
     videoRef: C,
@@ -7420,9 +7420,9 @@ const Hh = ({
   }
   _e.useEffect(() => {
     if (!g?.parameters) return;
-    const T = g.parameters, Ke = T.meaningAction, Ys = T.meaningActive;
+    const T = g.parameters, Ke = T.meaningAction, Ws = T.meaningActive;
     if (console.log("[DynamicEyeLogo] Meaning animation effect:", {
-      meaningActive: Ys,
+      meaningActive: Ws,
       meaningAction: Ke,
       meaning: T.meaning,
       hasParams: !!T,
@@ -7431,7 +7431,7 @@ const Hh = ({
       console.log("[DynamicEyeLogo] Animation already in progress, skipping");
       return;
     }
-    if (!Ys || !Ke) {
+    if (!Ws || !Ke) {
       w.current || (y.current && (clearTimeout(y.current), y.current = null), m({ isBlinking: !1, count: 0, targetCount: 0 }));
       return;
     }
@@ -7440,24 +7440,24 @@ const Hh = ({
       blinkCount: T.blinkCount,
       blinkDuration: T.blinkDuration
     }), Ke === "blink" || Ke === "quickBlink" || Ke === "slowBlink") {
-      const Gt = T.blinkCount || 1, Pn = T.blinkDuration || 800, kc = T.blinkInterval || 300;
+      const Ut = T.blinkCount || 1, Ln = T.blinkDuration || 800, kc = T.blinkInterval || 300;
       w.current = !0;
-      let Ln = 0;
-      const Ws = () => {
-        Ln < Gt && (console.log("[DynamicEyeLogo] Performing blink:", { currentCount: Ln + 1, blinkDuration: Pn }), m({ isBlinking: !0, count: Ln + 1, targetCount: Gt }), Ln++, y.current = setTimeout(() => {
-          m((Sc) => ({ ...Sc, isBlinking: !1 })), Ln < Gt ? y.current = setTimeout(Ws, kc) : (console.log("[DynamicEyeLogo] Blink sequence complete"), y.current = null, w.current = !1);
-        }, Pn));
+      let zn = 0;
+      const Vs = () => {
+        zn < Ut && (console.log("[DynamicEyeLogo] Performing blink:", { currentCount: zn + 1, blinkDuration: Ln }), m({ isBlinking: !0, count: zn + 1, targetCount: Ut }), zn++, y.current = setTimeout(() => {
+          m((Sc) => ({ ...Sc, isBlinking: !1 })), zn < Ut ? y.current = setTimeout(Vs, kc) : (console.log("[DynamicEyeLogo] Blink sequence complete"), y.current = null, w.current = !1);
+        }, Ln));
       };
-      Ws();
+      Vs();
     } else if (Ke === "doubleBlink") {
-      const Gt = T.blinkDuration || 400, Pn = T.blinkInterval || 400;
-      w.current = !0, console.log("[DynamicEyeLogo] Starting double blink:", { blinkDuration: Gt, blinkInterval: Pn }), m({ isBlinking: !0, count: 1, targetCount: 2 }), y.current = setTimeout(() => {
+      const Ut = T.blinkDuration || 400, Ln = T.blinkInterval || 400;
+      w.current = !0, console.log("[DynamicEyeLogo] Starting double blink:", { blinkDuration: Ut, blinkInterval: Ln }), m({ isBlinking: !0, count: 1, targetCount: 2 }), y.current = setTimeout(() => {
         m({ isBlinking: !1, count: 1, targetCount: 2 }), console.log("[DynamicEyeLogo] First blink complete, waiting for interval"), y.current = setTimeout(() => {
           console.log("[DynamicEyeLogo] Starting second blink"), m({ isBlinking: !0, count: 2, targetCount: 2 }), y.current = setTimeout(() => {
             m({ isBlinking: !1, count: 2, targetCount: 2 }), console.log("[DynamicEyeLogo] Double blink complete"), y.current = null, w.current = !1;
-          }, Gt);
-        }, Pn);
-      }, Gt);
+          }, Ut);
+        }, Ln);
+      }, Ut);
     } else Ke === "eyeRoll" && console.log("[DynamicEyeLogo] Eye roll:", {
       pupilOffsetX: T.pupilOffsetX,
       pupilOffsetY: T.pupilOffsetY
@@ -7515,9 +7515,9 @@ const Hh = ({
     E = T.upper + (re.upper - T.upper) * l, C = T.lower + (re.lower - T.lower) * l;
   } else N > 0 && (E = (r - 0.2) / 0.8, C = E);
   E = Math.max(0, Math.min(1, E)), C = Math.max(0, Math.min(1, C));
-  const ve = (E + C) / 2, Ce = 5, _t = 15, it = 45, Zt = _t + ve * (it - _t), Bt = N > 0 ? Zt : Ce, dt = _e.useRef(Ce), U = Bt < 12 || dt.current < 12 ? 0.3 : !c || a === "neutral" ? 0.15 : 0.01;
-  dt.current += (Bt - dt.current) * U;
-  const X = dt.current, [z, D] = _e.useState({ x: 0.5, y: 0.5 }), M = _e.useRef(null);
+  const ve = (E + C) / 2, Ce = 5, Et = 15, it = 45, Qt = Et + ve * (it - Et), jt = N > 0 ? Qt : Ce, ft = _e.useRef(Ce), U = jt < 12 || ft.current < 12 ? 0.3 : !c || a === "neutral" ? 0.15 : 0.01;
+  ft.current += (jt - ft.current) * U;
+  const X = ft.current, [z, D] = _e.useState({ x: 0.5, y: 0.5 }), M = _e.useRef(null);
   _e.useEffect(() => {
     if (a === "disengaged" && c) {
       const T = () => {
@@ -7533,15 +7533,15 @@ const Hh = ({
     } else
       M.current && clearInterval(M.current);
   }, [a, c]);
-  const J = a === "disengaged" && c, oe = J ? z.x : n, Pe = J ? z.y : i, Et = (oe - 0.5) * 30, ft = (Pe - 0.5) * 30, rt = X / it, jt = Math.max(0.3, rt), ei = 12, Qt = 12 * jt, en = Math.max(-ei, Math.min(ei, Et)), Ge = Math.max(-Qt, Math.min(Qt, ft)), xc = Date.now() / 1e3;
-  let tr;
+  const J = a === "disengaged" && c, oe = J ? z.x : n, Pe = J ? z.y : i, At = (oe - 0.5) * 30, pt = (Pe - 0.5) * 30, rt = X / it, Gt = Math.max(0.3, rt), ti = 12, en = 12 * Gt, tn = Math.max(-ti, Math.min(ti, At)), Ge = Math.max(-en, Math.min(en, pt)), xc = Date.now() / 1e3;
+  let nr;
   if (h != null)
-    tr = 8 + (h - 0.5) * 2 * 0.5;
+    nr = 8 + (h - 0.5) * 2 * 0.5;
   else {
     const T = u / 60 * 2 * Math.PI;
-    tr = 8 + Math.sin(xc * T) * 0.5;
+    nr = 8 + Math.sin(xc * T) * 0.5;
   }
-  const Hs = Math.max(0, X - tr);
+  const Ys = Math.max(0, X - nr);
   return /* @__PURE__ */ d.jsxs(
     "svg",
     {
@@ -7569,7 +7569,7 @@ const Hh = ({
               cx: "50",
               cy: "50",
               rx: "35",
-              ry: Hs
+              ry: Ys
             }
           ) })
         ] }),
@@ -7593,7 +7593,7 @@ const Hh = ({
             cx: "50",
             cy: "50",
             rx: "35",
-            ry: Hs,
+            ry: Ys,
             fill: "white",
             opacity: N,
             style: {
@@ -7604,7 +7604,7 @@ const Hh = ({
         e && N > 0 && /* @__PURE__ */ d.jsx(
           "circle",
           {
-            cx: 50 + en,
+            cx: 50 + tn,
             cy: 50 + Ge,
             r: "15",
             fill: "#7c3aed",
@@ -7619,7 +7619,7 @@ const Hh = ({
           "circle",
           {
             ref: de,
-            cx: 50 + en,
+            cx: 50 + tn,
             cy: 50 + Ge,
             r: 8 * ee,
             fill: "black",
@@ -7642,7 +7642,7 @@ const Hh = ({
         e && N > 0 && /* @__PURE__ */ d.jsx(
           "circle",
           {
-            cx: 45 + en * 0.5,
+            cx: 45 + tn * 0.5,
             cy: 45 + Ge * 0.5,
             r: "3",
             fill: "white",
@@ -8255,9 +8255,9 @@ class qh {
       emotionConfidence: 0,
       emotionStartTime: 0,
       emotionHistory: []
-    }, this.pupilDetector = new fc(), this.pupilDetector.initialize().catch((t) => {
+    }, this.pupilDetector = new pc(), this.pupilDetector.initialize().catch((t) => {
       console.error("[MetricsEngine] Failed to initialize pupil detector:", t);
-    }), this.headPoseTracker = new pc(), this.gestureDetector = new gc(), this.culturalMapper = new mc(), console.log("[MetricsEngine] Gesture detection initialized (detection only, no animations)"), this.listeners = /* @__PURE__ */ new Set();
+    }), this.headPoseTracker = new gc(), this.gestureDetector = new mc(), this.culturalMapper = new yc(), console.log("[MetricsEngine] Gesture detection initialized (detection only, no animations)"), this.listeners = /* @__PURE__ */ new Set();
   }
   on(t) {
     return this.listeners.add(t), () => this.listeners.delete(t);
@@ -8545,7 +8545,7 @@ class qh {
   }
 }
 const Qh = new qh(), wc = _c(null), ed = ({ children: e }) => {
-  const [t, n] = Ee(!1), [i, r] = Ee(0.5), [s, o] = Ee(0.5), [a, l] = Ee(!1), [c, u] = Ee("neutral"), h = pa(() => {
+  const [t, n] = Ee(!1), [i, r] = Ee(0.5), [s, o] = Ee(0.5), [a, l] = Ee(!1), [c, u] = Ee("neutral"), h = ga(() => {
     n((g) => !g);
   }, []), p = Ec(
     () => ({
