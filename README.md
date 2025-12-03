@@ -97,7 +97,18 @@ setMediaPipeBasePath('/custom/path/to/mediapipe');
 
 **Note:** If you're using Vite, you can automate the copy with a `postinstall` script. See `examples/embedding-demo` for a working example.
 
-4. **Video element requirements (for `Subliminal` and `SubliminalEye` components)**
+4. **Recommended camera UX pattern (for `Subliminal` / engine hooks)**
+
+When embedding Subliminal as a module, use this pattern for a robust camera experience:
+
+- **One-time setup:** Call `setMediaPipeBasePath('/mediapipe')` (or your CDN path) **once at app startup**.
+- **Always-mounted video:** Render the component/hook that exposes `videoRef` and always render the hidden `<video ref={videoRef} />` while your app is mounted (do not gate the video element behind `isCameraOn`).
+- **User-driven camera start/stop:** Wire a button (or similar UI) to call `toggleCamera()` from `useSubliminalEngine` or the `Subliminal` component. This satisfies browser requirements for a user gesture before `getUserMedia`.
+- **State-driven orchestration:** Let the hook handle MediaPipe + metrics whenever `isCameraOn` is `true`; your app only controls the high-level camera state.
+
+> **Note:** Some browsers may allow auto-start after prior permissions, but you should not rely on this for a general-purpose module. Designing around an explicit "Start camera" interaction is the most resilient cross-browser pattern.
+
+5. **Video element requirements (for `Subliminal` and `SubliminalEye` components)**
 
 If you're using the `Subliminal` or `SubliminalEye` components (which include camera/face detection), ensure the video element is properly embedded:
 
