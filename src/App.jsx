@@ -1,11 +1,15 @@
 import React from 'react';
 import Subliminal from './components/Subliminal';
 import { HeadGestureWorkbench } from './components/HeadGestureWorkbench';
+import { SimpleEyeToggle } from './components/SimpleEyeToggle';
+import { SimpleCameraEyeToggle } from './components/SimpleCameraEyeToggle';
 
 function App() {
     // Lightweight routing without react-router:
-    // - '/'           → main Subliminal view
-    // - '/finetuning' → Finetuning Workbench
+    // - '/'                 → main Subliminal view
+    // - '/finetuning'       → Finetuning Workbench
+    // - '/simple-eye'       → Minimal DynamicEye + external button (no camera)
+    // - '/simple-camera'    → Minimal SubliminalEye + external button (with camera)
     let pathname = '/';
     if (typeof window !== 'undefined') {
         pathname = window.location.pathname || '/';
@@ -13,6 +17,14 @@ function App() {
 
     if (pathname.startsWith('/finetuning')) {
         return <HeadGestureWorkbench />;
+    }
+
+    if (pathname.startsWith('/simple-eye')) {
+        return <SimpleEyeToggle />;
+    }
+
+    if (pathname.startsWith('/simple-camera')) {
+        return <SimpleCameraEyeToggle />;
     }
 
     return <Subliminal />;

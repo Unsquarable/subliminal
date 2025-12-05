@@ -123,3 +123,81 @@ return (
   </div>
 );
 ```
+
+## 4. Minimal camera embedding with an external button
+
+If you just want a **single eye and a button** (no menus) in a host app, use the engine hook plus `SubliminalEye`. This mirrors the `/simple-camera` example in the main repo.
+
+```tsx
+import React from 'react';
+import {
+  useSubliminalEngine,
+  SubliminalEye,
+  setMediaPipeBasePath,
+} from 'subliminal-eye';
+
+// 1. Configure MediaPipe once at app startup
+setMediaPipeBasePath('/mediapipe');
+
+export function SimpleCameraEye() {
+  const {
+    metrics,
+    animationState,
+    isCameraOn,
+    hasFace,
+    toggleCamera,
+    isCalibrating,
+    setIsCalibrating,
+    calibrationStep,
+    handleCalibrationClick,
+    CALIBRATION_DOTS,
+    showGazePointer,
+    setShowGazePointer,
+    videoRef,
+  } = useSubliminalEngine({
+    initialIsCameraOn: false,
+    analysisFrequency: 30,
+  });
+
+  return (
+    <div
+      style={{
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        justifyContent: 'center',
+        gap: 16,
+        height: '100vh',
+      }}
+    >
+      <button type="button" onClick={toggleCamera}>
+        {isCameraOn ? 'Turn camera off' : 'Turn camera on'}
+      </button>
+
+      <div style={{ width: 400, height: 300 }}>
+        <SubliminalEye
+          metrics={metrics}
+          animationState={animationState}
+          isCameraOn={isCameraOn}
+          hasFace={hasFace}
+          videoRef={videoRef}
+          isCalibrating={isCalibrating}
+          calibrationStep={calibrationStep}
+          handleCalibrationClick={handleCalibrationClick}
+          CALIBRATION_DOTS={CALIBRATION_DOTS}
+          showGazePointer={showGazePointer}
+          setIsCalibrating={setIsCalibrating}
+          toggleCamera={toggleCamera}
+          scale={2.4}
+        />
+      </div>
+    </div>
+  );
+}
+```
+
+Key reliability points for embedding:
+
+- **Always-mounted video**: `SubliminalEye` internally renders the hidden `<video ref={videoRef} />`, so you don't need a separate video element in your layout. Just keep the component mounted.
+- **User gesture for camera**: The external button calls `toggleCamera()` to satisfy browser requirements for `getUserMedia`.
+- **Engine owns the camera lifecycle**: Your app only flips `isCameraOn` via `toggleCamera`; the hook starts/stops the stream and runs MediaPipe/analytics.

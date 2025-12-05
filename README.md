@@ -169,6 +169,65 @@ function App() {
 }
 ```
 
+6. **Minimal camera embedding with an external button**
+
+For a minimal integration (one eye + one button, no menus), mirror the `/simple-camera` example using the engine hook and `SubliminalEye`:
+
+```tsx
+import {
+  useSubliminalEngine,
+  SubliminalEye,
+  setMediaPipeBasePath,
+} from 'subliminal-eye';
+
+// Configure MediaPipe once at app startup
+setMediaPipeBasePath('/mediapipe');
+
+function SimpleCameraEye() {
+  const {
+    metrics,
+    animationState,
+    isCameraOn,
+    hasFace,
+    toggleCamera,
+    isCalibrating,
+    setIsCalibrating,
+    calibrationStep,
+    handleCalibrationClick,
+    CALIBRATION_DOTS,
+    showGazePointer,
+    setShowGazePointer,
+    videoRef,
+  } = useSubliminalEngine({ initialIsCameraOn: false, analysisFrequency: 30 });
+
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 16, alignItems: 'center' }}>
+      <button type="button" onClick={toggleCamera}>
+        {isCameraOn ? 'Turn camera off' : 'Turn camera on'}
+      </button>
+
+      <div style={{ width: 400, height: 300 }}>
+        <SubliminalEye
+          metrics={metrics}
+          animationState={animationState}
+          isCameraOn={isCameraOn}
+          hasFace={hasFace}
+          videoRef={videoRef}
+          isCalibrating={isCalibrating}
+          calibrationStep={calibrationStep}
+          handleCalibrationClick={handleCalibrationClick}
+          CALIBRATION_DOTS={CALIBRATION_DOTS}
+          showGazePointer={showGazePointer}
+          setIsCalibrating={setIsCalibrating}
+          toggleCamera={toggleCamera}
+          scale={2.4}
+        />
+      </div>
+    </div>
+  );
+}
+```
+
 ## Quick Start
 
 ### Using DynamicEye (no camera, props-based)
