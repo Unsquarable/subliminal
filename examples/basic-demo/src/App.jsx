@@ -1,9 +1,9 @@
 import { useState } from 'react';
-import { Subliminal, useSubliminal } from 'subliminal-eye';
+import { Subliminal, useSubliminalContext } from 'subliminal-eye';
 
-// Component to display metrics
+// Component to display metrics from context
 const MetricsDisplay = () => {
-    const metrics = useSubliminal();
+    const metrics = useSubliminalContext();
 
     return (
         <div style={{
@@ -19,36 +19,25 @@ const MetricsDisplay = () => {
             <h3 style={{ marginTop: 0 }}>Live Metrics</h3>
             <div style={{ display: 'grid', gap: '10px' }}>
                 <div>
-                    <label style={{ color: '#aaa', fontSize: '12px' }}>Emotion</label>
+                    <label style={{ color: '#aaa', fontSize: '12px' }}>Mood</label>
                     <div style={{ fontSize: '18px', fontWeight: 'bold' }}>
-                        {metrics.currentEmotion.toUpperCase()}
-                        <span style={{ fontSize: '12px', marginLeft: '8px', opacity: 0.7 }}>
-                            ({(metrics.emotionConfidence * 100).toFixed(0)}%)
-                        </span>
+                        {(metrics.mood || 'neutral').toUpperCase()}
                     </div>
-                </div>
-
-                <div>
-                    <label style={{ color: '#aaa', fontSize: '12px' }}>Attention</label>
-                    <div style={{ width: '100%', height: '6px', background: '#333', borderRadius: '3px', marginTop: '4px' }}>
-                        <div style={{
-                            width: `${metrics.attentionScore}%`,
-                            height: '100%',
-                            background: '#4CAF50',
-                            borderRadius: '3px',
-                            transition: 'width 0.3s ease'
-                        }} />
-                    </div>
-                </div>
-
-                <div>
-                    <label style={{ color: '#aaa', fontSize: '12px' }}>Blink Rate</label>
-                    <div>{metrics.blinkRatePerMin} bpm</div>
                 </div>
 
                 <div>
                     <label style={{ color: '#aaa', fontSize: '12px' }}>Gaze</label>
-                    <div>X: {metrics.gazeX.toFixed(2)} / Y: {metrics.gazeY.toFixed(2)}</div>
+                    <div>X: {metrics.gazeX?.toFixed(2) || '0.50'} / Y: {metrics.gazeY?.toFixed(2) || '0.50'}</div>
+                </div>
+
+                <div>
+                    <label style={{ color: '#aaa', fontSize: '12px' }}>Blinking</label>
+                    <div>{metrics.isBlinking ? 'Yes' : 'No'}</div>
+                </div>
+
+                <div>
+                    <label style={{ color: '#aaa', fontSize: '12px' }}>Camera</label>
+                    <div>{metrics.isCameraOn ? 'On' : 'Off'}</div>
                 </div>
             </div>
         </div>

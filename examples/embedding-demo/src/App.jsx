@@ -1,12 +1,12 @@
 import { useState, useEffect } from 'react'
-import { DynamicEye, SubliminalProvider, useSubliminal, setMediaPipeBasePath } from 'subliminal-eye'
+import { DynamicEyeLogo, SubliminalProvider, useSubliminalContext, setMediaPipeBasePath } from 'subliminal-eye'
 
 // Configure MediaPipe base path (files are copied to public/mediapipe by postinstall script)
 setMediaPipeBasePath('/mediapipe')
 
 // Component that uses the context
 function EyeFromContext() {
-  const { isCameraOn, gazeX, gazeY, isBlinking, mood, toggleCamera } = useSubliminal()
+  const { isCameraOn, gazeX, gazeY, isBlinking, mood, toggleCamera } = useSubliminalContext()
 
   return (
     <div style={styles.section}>
@@ -15,14 +15,14 @@ function EyeFromContext() {
         This eye is controlled by the SubliminalProvider context. Click the button to toggle camera state.
       </p>
       <div style={styles.eyeContainer}>
-        <DynamicEye
+        <DynamicEyeLogo
           size={120}
           isOpen={isCameraOn}
           isFocused={true}
           isBlinking={isBlinking}
           gazeX={gazeX}
           gazeY={gazeY}
-          mood={mood}
+          currentEmotion={mood}
         />
       </div>
       <div style={styles.controls}>
@@ -47,7 +47,7 @@ function StandaloneEye() {
   const [isBlinking, setIsBlinking] = useState(false)
   const [gazeX, setGazeX] = useState(0.5)
   const [gazeY, setGazeY] = useState(0.5)
-  const [mood, setMood] = useState('neutral')
+  const [emotion, setEmotion] = useState('neutral')
 
   // Simulate gaze movement
   useEffect(() => {
@@ -75,19 +75,19 @@ function StandaloneEye() {
 
   return (
     <div style={styles.section}>
-      <h2 style={styles.sectionTitle}>Standalone DynamicEye Component</h2>
+      <h2 style={styles.sectionTitle}>Standalone DynamicEyeLogo Component</h2>
       <p style={styles.description}>
         This eye is controlled directly via props. Adjust the controls below to test all features.
       </p>
       <div style={styles.eyeContainer}>
-        <DynamicEye
+        <DynamicEyeLogo
           size={size}
           isOpen={isOpen}
           isFocused={isFocused}
           isBlinking={isBlinking}
           gazeX={gazeX}
           gazeY={gazeY}
-          mood={mood}
+          currentEmotion={emotion}
         />
       </div>
       <div style={styles.controls}>
@@ -161,16 +161,17 @@ function StandaloneEye() {
         </div>
         <div style={styles.controlGroup}>
           <label style={styles.label}>
-            Mood:
+            Emotion:
             <select
-              value={mood}
-              onChange={(e) => setMood(e.target.value)}
+              value={emotion}
+              onChange={(e) => setEmotion(e.target.value)}
               style={styles.select}
             >
               <option value="neutral">Neutral</option>
               <option value="happy">Happy</option>
-              <option value="tired">Tired</option>
-              <option value="stressed">Stressed</option>
+              <option value="sad">Sad</option>
+              <option value="angry">Angry</option>
+              <option value="surprised">Surprised</option>
             </select>
           </label>
         </div>
@@ -185,9 +186,9 @@ function App() {
     <SubliminalProvider>
       <div style={styles.container}>
         <header style={styles.header}>
-          <h1 style={styles.title}>DynamicEye Embedding Demo</h1>
+          <h1 style={styles.title}>DynamicEyeLogo Embedding Demo</h1>
           <p style={styles.subtitle}>
-            Testing DynamicEye and SubliminalProvider from GitHub release
+            Testing DynamicEyeLogo and SubliminalProvider from GitHub release
           </p>
         </header>
 
@@ -199,7 +200,7 @@ function App() {
         <footer style={styles.footer}>
           <p>
             ✅ All imports working correctly!<br />
-            Package: <code>subliminal-eye@github:modellingDH/subliminal#v0.3.0-dynamic-eye</code>
+            Package: <code>subliminal-eye@github:modellingDH/subliminal</code>
           </p>
         </footer>
       </div>
