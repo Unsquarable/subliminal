@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { useSubliminalEngine, setMediaPipeBasePath } from 'subliminal-eye';
+import { useSubliminal, setMediaPipeBasePath } from 'subliminal-eye';
 import './App.css';
 
 // Set MediaPipe base path before using any face detection
@@ -12,7 +12,7 @@ function CameraTest() {
     metrics,
     hasFace,
     videoRef
-  } = useSubliminalEngine({ initialIsCameraOn: false });
+  } = useSubliminal({ initialIsCameraOn: false });
 
   const [logs, setLogs] = useState([]);
   const logContainerRef = useRef(null);

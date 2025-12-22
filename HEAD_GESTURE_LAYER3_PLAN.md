@@ -419,3 +419,4 @@ DynamicEyeLogo → Renders eye response
 - **Accessibility**: Gesture-based communication can help users with motor impairments
 - **Extensibility**: Easy to add new gestures by extending GestureDetector and CulturalMapper
 
+

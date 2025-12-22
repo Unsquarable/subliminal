@@ -103,7 +103,7 @@ When embedding Subliminal as a module, use this pattern for a robust camera expe
 
 - **One-time setup:** Call `setMediaPipeBasePath('/mediapipe')` (or your CDN path) **once at app startup**.
 - **Always-mounted video:** Render the component/hook that exposes `videoRef` and always render the hidden `<video ref={videoRef} />` while your app is mounted (do not gate the video element behind `isCameraOn`).
-- **User-driven camera start/stop:** Wire a button (or similar UI) to call `toggleCamera()` from `useSubliminalEngine` or the `Subliminal` component. This satisfies browser requirements for a user gesture before `getUserMedia`.
+- **User-driven camera start/stop:** Wire a button (or similar UI) to call `toggleCamera()` from `useSubliminal` or the `Subliminal` component. This satisfies browser requirements for a user gesture before `getUserMedia`.
 - **State-driven orchestration:** Let the hook handle MediaPipe + metrics whenever `isCameraOn` is `true`; your app only controls the high-level camera state.
 
 > **Note:** Some browsers may allow auto-start after prior permissions, but you should not rely on this for a general-purpose module. Designing around an explicit "Start camera" interaction is the most resilient cross-browser pattern.
@@ -175,7 +175,7 @@ For a minimal integration (one eye + one button, no menus), mirror the `/simple-
 
 ```tsx
 import {
-  useSubliminalEngine,
+  useSubliminal,
   SubliminalEye,
   setMediaPipeBasePath,
 } from 'subliminal-eye';
@@ -198,7 +198,7 @@ function SimpleCameraEye() {
     showGazePointer,
     setShowGazePointer,
     videoRef,
-  } = useSubliminalEngine({ initialIsCameraOn: false, analysisFrequency: 30 });
+  } = useSubliminal({ initialIsCameraOn: false, analysisFrequency: 30 });
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 16, alignItems: 'center' }}>
@@ -276,6 +276,7 @@ function App() {
 
 - **[Basic Demo](examples/basic-demo)**: Full Subliminal app with camera and face detection
 - **[Embedding Demo](examples/embedding-demo)**: Standalone example showing how to embed `DynamicEye` and `SubliminalProvider` from a GitHub release (includes MediaPipe setup)
+- **Babel Catalogue Integration (example below)**: Conceptual example showing how to drive a 3D book from Subliminal signals
 
 To run an example locally:
 

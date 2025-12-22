@@ -39,10 +39,10 @@ export const SubliminalProvider = ({ children }) => {
   );
 };
 
-export const useSubliminal = () => {
+export const useSubliminalContext = () => {
   const ctx = useContext(SubliminalContextInternal);
   if (!ctx) {
-    throw new Error('useSubliminal must be used within a SubliminalProvider');
+    throw new Error('useSubliminalContext must be used within a SubliminalProvider');
   }
   return ctx;
 };

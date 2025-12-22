@@ -8,15 +8,6 @@ vi.mock('../services/vision/faceLandmarker', () => ({
     detectFace: vi.fn().mockReturnValue({ faceLandmarks: [] })
 }));
 
-vi.mock('../services/metrics/engine', () => ({
-    metricsEngine: {
-        process: vi.fn().mockReturnValue({}),
-        state: {},
-        on: vi.fn().mockReturnValue(() => { }),
-        reset: vi.fn()
-    }
-}));
-
 // Mock DynamicEyeLogo to avoid canvas issues in jsdom
 vi.mock('./DynamicEyeLogo', () => ({
     DynamicEyeLogo: () => <div data-testid="dynamic-eye-logo">Eye Logo</div>

@@ -131,7 +131,7 @@ If you just want a **single eye and a button** (no menus) in a host app, use the
 ```tsx
 import React from 'react';
 import {
-  useSubliminalEngine,
+  useSubliminal,
   SubliminalEye,
   setMediaPipeBasePath,
 } from 'subliminal-eye';
@@ -154,7 +154,7 @@ export function SimpleCameraEye() {
     showGazePointer,
     setShowGazePointer,
     videoRef,
-  } = useSubliminalEngine({
+  } = useSubliminal({
     initialIsCameraOn: false,
     analysisFrequency: 30,
   });

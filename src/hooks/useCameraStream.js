@@ -1,0 +1,141 @@
+import { useState, useEffect, useRef, useCallback } from 'react';
+
+/**
+ * Manages camera stream lifecycle: toggle, video ref, focus/blur handling.
+ * 
+ * @param {Object} options
+ * @param {boolean} options.initialIsCameraOn - Initial camera state
+ * @param {Function} options.onCameraChange - Callback when camera state changes
+ * @param {Function} options.onStreamReady - Callback when video stream is ready
+ * @returns {Object}
+ */
+export const useCameraStream = ({
+    initialIsCameraOn = false,
+    onCameraChange,
+    onStreamReady
+} = {}) => {
+    // Load initial state from localStorage or prop
+    const [isCameraOn, setIsCameraOn] = useState(() => {
+        const saved = localStorage.getItem('subliminal_camera_state');
+        return saved !== null ? saved === 'true' : initialIsCameraOn;
+    });
+
+    const videoRef = useRef(null);
+    const isFocusedRef = useRef(true);
+    const intendedCameraStateRef = useRef(isCameraOn);
+    const videoElementReadyRef = useRef(false);
+    const pendingStartRef = useRef(false);
+    const streamRef = useRef(null);
+
+    // Toggle camera
+    const toggleCamera = useCallback(() => {
+        setIsCameraOn(prev => {
+            const next = !prev;
+            localStorage.setItem('subliminal_camera_state', String(next));
+            intendedCameraStateRef.current = next;
+            onCameraChange?.(next);
+            return next;
+        });
+    }, [onCameraChange]);
+
+    // Start camera stream
+    const startStream = useCallback(async () => {
+        if (!isCameraOn || !isFocusedRef.current || !videoRef.current) return;
+        if (streamRef.current?.active) return; // Already streaming
+
+        try {
+            const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+            streamRef.current = stream;
+
+            if (videoRef.current) {
+                videoRef.current.srcObject = stream;
+                await videoRef.current.play().catch(() => {});
+                onStreamReady?.(videoRef.current);
+            }
+        } catch (err) {
+            // Errors are important - keep visible
+            console.error('[useCameraStream] Failed:', err.name);
+        }
+    }, [isCameraOn, onStreamReady]);
+
+    // Stop camera stream
+    const stopStream = useCallback(() => {
+        if (streamRef.current) {
+            streamRef.current.getTracks().forEach(track => track.stop());
+            streamRef.current = null;
+        }
+        if (videoRef.current) {
+            videoRef.current.srcObject = null;
+        }
+    }, []);
+
+    // Handle window focus/blur
+    useEffect(() => {
+        const handleFocus = () => {
+            isFocusedRef.current = true;
+            if (intendedCameraStateRef.current) {
+                startStream();
+            }
+        };
+
+        const handleBlur = () => {
+            isFocusedRef.current = false;
+            stopStream();
+        };
+
+        const handleVisibility = () => {
+            document.hidden ? handleBlur() : handleFocus();
+        };
+
+        window.addEventListener('focus', handleFocus);
+        window.addEventListener('blur', handleBlur);
+        document.addEventListener('visibilitychange', handleVisibility);
+
+        return () => {
+            window.removeEventListener('focus', handleFocus);
+            window.removeEventListener('blur', handleBlur);
+            document.removeEventListener('visibilitychange', handleVisibility);
+        };
+    }, [startStream, stopStream]);
+
+    // Handle camera state changes
+    useEffect(() => {
+        if (isCameraOn && isFocusedRef.current) {
+            if (videoElementReadyRef.current) {
+                startStream();
+            } else {
+                pendingStartRef.current = true;
+            }
+        } else {
+            pendingStartRef.current = false;
+            stopStream();
+        }
+
+        return stopStream;
+    }, [isCameraOn, startStream, stopStream]);
+
+    // Callback ref for video element
+    const setVideoRef = useCallback((element) => {
+        videoRef.current = element;
+
+        if (element) {
+            videoElementReadyRef.current = true;
+            if (pendingStartRef.current && isCameraOn && isFocusedRef.current) {
+                pendingStartRef.current = false;
+                setTimeout(startStream, 0);
+            }
+        } else {
+            videoElementReadyRef.current = false;
+            stopStream();
+        }
+    }, [isCameraOn, startStream, stopStream]);
+
+    return {
+        isCameraOn,
+        toggleCamera,
+        videoRef: setVideoRef,
+        videoElement: videoRef.current,
+        isFocused: isFocusedRef.current
+    };
+};
+

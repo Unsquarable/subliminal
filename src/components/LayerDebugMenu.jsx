@@ -1,5 +1,5 @@
 import React from 'react';
-import { layerConfig } from '../orchestration/layerConfig.js';
+import { layerConfig } from '../config/layerBehaviorConfig.js';
 
 /**
  * Layer-based Debug Menu

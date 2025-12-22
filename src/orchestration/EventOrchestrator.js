@@ -1,5 +1,5 @@
 import { Subject, merge, bufferTime, filter } from 'rxjs';
-import { layerConfig, getAllLayerIds } from './layerConfig.js';
+import { layerConfig, getAllLayerIds } from '../config/layerBehaviorConfig.js';
 import { orchestratorConfig } from '../config/layerBehaviorConfig.js';
 // Note: JSDoc types are used instead of TypeScript type imports
 

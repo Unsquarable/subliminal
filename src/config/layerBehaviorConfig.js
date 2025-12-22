@@ -1,13 +1,44 @@
 /**
- * Layer Behavior Configuration
- *
- * Centralizes tunable parameters for all layers so they can be:
- * - Inspected and modified from a future workbench
- * - Versioned independently from implementation code
- *
- * NOTE: Values mirror the current hardcoded defaults to preserve behavior.
+ * Layer Configuration
+ * 
+ * Single source of truth for:
+ * - Layer structure (names, event types)
+ * - Tunable parameters for each layer
  */
 
+// Layer structure and event mappings
+export const layerConfig = {
+  layer0: {
+    name: 'Mirroring',
+    description: 'Base layer - gaze, pupil, breathing',
+    eventTypes: ['gaze', 'pupil_dilation', 'breathing']
+  },
+  layer1: {
+    name: 'Emotions',
+    description: 'Emotional states (1s+ sustained)',
+    eventTypes: ['emotion']
+  },
+  layer3: {
+    name: 'Meaning',
+    description: 'Head gesture meanings (yes, no)',
+    eventTypes: ['meaning']
+  },
+  layer4: {
+    name: 'States',
+    description: 'Blinking, engagement states',
+    eventTypes: ['blink', 'blink_state']
+  }
+};
+
+export function getEventTypesForLayer(layerId) {
+  return layerConfig[layerId]?.eventTypes || [];
+}
+
+export function getAllLayerIds() {
+  return Object.keys(layerConfig);
+}
+
+// Orchestrator config
 export const orchestratorConfig = {
   // RxJS buffer window for combining analyzer events
   timeWindowMs: 50,

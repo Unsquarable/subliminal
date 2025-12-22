@@ -1,0 +1,209 @@
+import { useState, useEffect, useRef, useCallback } from 'react';
+import { createFaceLandmarker, detectFace } from '../services/vision/faceLandmarker';
+import { AnalyzerManager } from '../analyzers/AnalyzerManager.js';
+import { EventOrchestrator } from '../orchestration/EventOrchestrator.js';
+import { LayeredEventSynthesizer } from '../orchestration/LayeredEventSynthesizer.js';
+import { AnimationSynthesizer } from '../animations/AnimationSynthesizer.js';
+import { layer4Config } from '../config/layerBehaviorConfig.js';
+
+const DEFAULT_ANIMATION_STATE = {
+    parameters: {
+        gazeX: 0.5,
+        gazeY: 0.5,
+        isBlinking: false,
+        eyelidOpenness: 0.8,
+        currentEmotion: 'neutral',
+        emotionConfidence: 0,
+        emotionActive: false,
+        breathingPhase: 0.5,
+        pupilDilation: 0.5
+    },
+    activeAnimations: [],
+    timestamp: Date.now()
+};
+
+/**
+ * Manages vision pipeline: MediaPipe, analyzers, orchestration, animation synthesis.
+ * 
+ * @param {Object} options
+ * @param {number} options.analysisFrequency - Target FPS for analysis
+ * @returns {Object}
+ */
+export const useVisionPipeline = ({ analysisFrequency = 30 } = {}) => {
+    const [animationState, setAnimationState] = useState(DEFAULT_ANIMATION_STATE);
+    const [hasFace, setHasFace] = useState(false);
+
+    const analyzerManagerRef = useRef(null);
+    const orchestratorRef = useRef(null);
+    const eventSynthesizerRef = useRef(null);
+    const animationSynthesizerRef = useRef(null);
+    const requestRef = useRef(null);
+    const lastFrameTimeRef = useRef(0);
+    const lastFaceDetectedTimeRef = useRef(performance.now());
+    const manualEmotionRef = useRef(null);
+    const videoElementRef = useRef(null);
+    const isRunningRef = useRef(false);
+
+    // Initialize pipeline
+    useEffect(() => {
+        const init = async () => {
+            try {
+                const analyzerManager = new AnalyzerManager();
+                await analyzerManager.initialize();
+                analyzerManagerRef.current = analyzerManager;
+
+                const orchestrator = new EventOrchestrator({
+                    timeWindow: 50,
+                    priorityOrder: ['blink', 'emotion', 'gaze', 'breathing', 'pupil']
+                });
+                orchestratorRef.current = orchestrator;
+
+                analyzerManager.getAllAnalyzers().forEach(analyzer => {
+                    orchestrator.registerAnalyzer(analyzer);
+                });
+
+                orchestrator.start();
+
+                const eventSynthesizer = new LayeredEventSynthesizer();
+                const animationSynthesizer = new AnimationSynthesizer();
+                eventSynthesizerRef.current = eventSynthesizer;
+                animationSynthesizerRef.current = animationSynthesizer;
+
+                // Subscribe to synthesized events
+                orchestrator.getSynthesizedStream().subscribe(synthesizedEvent => {
+                    const synthesized = eventSynthesizer.synthesize(synthesizedEvent);
+                    const state = animationSynthesizer.synthesize(synthesized);
+
+                    // Apply manual emotion override
+                    if (manualEmotionRef.current !== null) {
+                        if (manualEmotionRef.current === 'blink') {
+                            state.parameters.isBlinking = true;
+                            state.parameters.eyelidOpenness = 0.0;
+                        } else {
+                            state.parameters.emotion = manualEmotionRef.current;
+                            state.parameters.emotionConfidence = 1.0;
+                            state.parameters.emotionActive = true;
+                        }
+                    }
+
+                    setAnimationState(state);
+                });
+            } catch (error) {
+                // Errors are important - keep visible
+                console.error('[useVisionPipeline] Init failed:', error);
+            }
+        };
+
+        init();
+
+        return () => {
+            orchestratorRef.current?.dispose();
+            analyzerManagerRef.current?.dispose();
+        };
+    }, []);
+
+    // Prediction loop
+    const predictWebcam = useCallback(async () => {
+        const video = videoElementRef.current;
+        if (!video || !isRunningRef.current) return;
+
+        if (video.readyState < 2) {
+            requestRef.current = requestAnimationFrame(predictWebcam);
+            return;
+        }
+
+        const now = performance.now();
+        const frameInterval = 1000 / analysisFrequency;
+
+        if (now - lastFrameTimeRef.current < frameInterval) {
+            requestRef.current = requestAnimationFrame(predictWebcam);
+            return;
+        }
+        lastFrameTimeRef.current = now;
+
+        const result = detectFace(video, now);
+
+        if (result?.faceLandmarks?.length > 0) {
+            lastFaceDetectedTimeRef.current = now;
+            setHasFace(true);
+
+            if (analyzerManagerRef.current) {
+                await analyzerManagerRef.current.process({
+                    faceLandmarks: result.faceLandmarks,
+                    faceBlendshapes: result.faceBlendshapes,
+                    facialTransformationMatrix: result.facialTransformationMatrix
+                }, now, video);
+            }
+        } else {
+            setHasFace(false);
+            const timeSinceLastFace = now - lastFaceDetectedTimeRef.current;
+            if (timeSinceLastFace > layer4Config.states.disengagedTimeoutMs && !manualEmotionRef.current) {
+                setAnimationState(prev => ({
+                    ...prev,
+                    parameters: {
+                        ...prev.parameters,
+                        emotion: 'disengaged',
+                        emotionConfidence: 1.0,
+                        emotionActive: true
+                    }
+                }));
+            }
+        }
+
+        requestRef.current = requestAnimationFrame(predictWebcam);
+    }, [analysisFrequency]);
+
+    // Start vision processing
+    const start = useCallback(async (videoElement) => {
+        if (!videoElement) return;
+
+        videoElementRef.current = videoElement;
+        isRunningRef.current = true;
+
+        await createFaceLandmarker();
+        orchestratorRef.current?.setContext({ videoElement });
+        predictWebcam();
+    }, [predictWebcam]);
+
+    // Stop vision processing
+    const stop = useCallback(() => {
+        isRunningRef.current = false;
+        if (requestRef.current) {
+            cancelAnimationFrame(requestRef.current);
+            requestRef.current = null;
+        }
+    }, []);
+
+    // Manual emotion override
+    const setManualEmotion = useCallback((emotion) => {
+        manualEmotionRef.current = emotion;
+    }, []);
+
+    // Metrics (backward compat)
+    const metrics = {
+        isBlinking: false,
+        gazeX: 0.5,
+        gazeY: 0.5,
+        eyelidOpenness: 0.8,
+        currentEmotion: 'neutral',
+        emotionConfidence: 0,
+        emotionActive: false,
+        breathingPhase: 0.5,
+        pupilDilation: 0.5,
+        rawGazeX: 0.5,
+        rawGazeY: 0.5,
+        ...(animationState?.parameters || {})
+    };
+
+    return {
+        animationState,
+        metrics,
+        hasFace,
+        start,
+        stop,
+        setManualEmotion,
+        analyzerManager: analyzerManagerRef.current,
+        orchestrator: orchestratorRef.current
+    };
+};
+

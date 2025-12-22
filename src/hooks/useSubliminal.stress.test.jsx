@@ -12,16 +12,6 @@ vi.mock('../services/vision/faceLandmarker', () => ({
     setMediaPipeBasePath: vi.fn()
 }));
 
-// Mock metrics engine
-vi.mock('../services/metrics/engine', () => ({
-    metricsEngine: {
-        process: vi.fn().mockReturnValue({}),
-        state: {},
-        on: vi.fn().mockReturnValue(() => {}),
-        reset: vi.fn()
-    }
-}));
-
 // Mock DynamicEyeLogo
 vi.mock('../components/DynamicEyeLogo', () => ({
     DynamicEyeLogo: () => <div data-testid="dynamic-eye-logo">Eye Logo</div>

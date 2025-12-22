@@ -59,39 +59,8 @@ export interface DynamicEyeLogoProps {
 }
 
 export const DynamicEyeLogo: React.FC<DynamicEyeLogoProps>;
-export const DynamicEye: React.FC<DynamicEyeProps>;
 
-export interface MetricsState {
-    attentionScore: number;
-    tirednessScore: number;
-    focusState: string;
-    blinkRate: number;
-    heartRate: number;
-    stressLevel: number;
-    leftPupilDilation: number;
-    rightPupilDilation: number;
-    avgPupilDilation: number;
-    gazeX: number;
-    gazeY: number;
-    currentEmotion: string;
-    emotionConfidence: number;
-    hasFace: boolean;
-    isBlinking: boolean;
-    pupilDilation: number;
-    isPupilDilated: boolean;
-    isPupilConstricted: boolean;
-}
-
-export interface MetricsEngine {
-    state: MetricsState;
-    on(callback: (metrics: MetricsState) => void): () => void;
-    off(callback: (metrics: MetricsState) => void): void;
-    reset(): void;
-}
-
-export const metricsEngine: MetricsEngine;
-
-export interface UseSubliminalEngineOptions {
+export interface UseSubliminalOptions {
     /**
      * Whether the camera should start on by default.
      * If a value is found in localStorage, that takes precedence.
@@ -111,7 +80,7 @@ export interface UseSubliminalEngineOptions {
     onCameraChange?(isOn: boolean): void;
 }
 
-export interface UseSubliminalEngineResult {
+export interface UseSubliminalResult {
     /** High-level synthesized metrics used to drive the eye. */
     metrics: {
         isBlinking: boolean;
@@ -178,11 +147,12 @@ export interface UseSubliminalEngineResult {
     CALIBRATION_DOTS: Array<{ x: number; y: number }>;
 }
 
-export function useSubliminalEngine(
-    options?: UseSubliminalEngineOptions
-): UseSubliminalEngineResult;
+export function useSubliminal(
+    options?: UseSubliminalOptions
+): UseSubliminalResult;
 
-export function useSubliminal(): SubliminalContext;
+export function useSubliminalContext(): SubliminalContext;
 
 export function createFaceLandmarker(): Promise<void>;
 export function detectFace(video: HTMLVideoElement, startTimeMs: number): any;
+export function setMediaPipeBasePath(path: string): void;
