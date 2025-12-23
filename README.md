@@ -140,6 +140,7 @@ The main `useSubliminal` hook is composed from focused hooks:
 - **[basic-demo](examples/basic-demo)**: Full app with metrics display
 - **[embedding-demo](examples/embedding-demo)**: GitHub dependency + MediaPipe setup
 - **[camera-test](examples/camera-test)**: Camera debugging tool
+- **[babel-reading](examples/babel-reading)**: Eye + 3D Book integration (based on [babel-catalogue](https://github.com/modellingDH/babel-catalogue))
 
 ```bash
 cd examples/basic-demo
