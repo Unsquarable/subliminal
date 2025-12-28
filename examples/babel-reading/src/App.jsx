@@ -1,10 +1,10 @@
 import React, { useEffect, useRef, useState, useCallback } from 'react';
 import { Canvas } from '@react-three/fiber';
 import { DynamicEyeLogo, useSubliminal, setMediaPipeBasePath } from 'subliminal-eye';
-// Import actual babel-catalogue components
-import { Book } from 'babel-catalogue/components/Book/Book';
-import { Scene } from 'babel-catalogue/components/Book/Scene';
-import { useBookStore } from 'babel-catalogue/stores/bookStore';
+// Import actual babel-catalogue components (direct file imports)
+import { Book } from 'babel-catalogue/components/Book/Book.tsx';
+import { Scene } from 'babel-catalogue/components/Book/Scene.tsx';
+import { useBookStore } from 'babel-catalogue/stores/bookStore.ts';
 
 // Configure MediaPipe
 setMediaPipeBasePath('/mediapipe');
@@ -143,8 +143,6 @@ function ReadingEye({ subliminal }) {
   const blendedGazeY = subliminal.hasFace
     ? gazeY * 0.7 + (subliminal.metrics?.gazeY || 0.5) * 0.3
     : 0.5;
-  
-  const { currentPage, pageCount, frontHinge, backHinge } = useBookStore();
   
   return (
     <div style={{
