@@ -16,7 +16,8 @@
     "@react-three/drei": "^10.0.0",
     "three": "^0.176.0",
     "zustand": "^5.0.0",
-    "subliminal-eye": "file:../.."
+    "subliminal-eye": "file:../..",
+    "babel-catalogue": "github:modellingDH/babel-catalogue"
   },
   "devDependencies": {
     "@vitejs/plugin-react": "^4.3.4",

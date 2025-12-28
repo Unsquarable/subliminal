@@ -1,9 +1,10 @@
 import React, { useEffect, useRef, useState, useCallback } from 'react';
 import { Canvas } from '@react-three/fiber';
-import { OrbitControls, Environment } from '@react-three/drei';
 import { DynamicEyeLogo, useSubliminal, setMediaPipeBasePath } from 'subliminal-eye';
-import { Book } from './Book';
-import { useBookStore } from './bookStore';
+// Import actual babel-catalogue components
+import { Book } from 'babel-catalogue/components/Book/Book';
+import { Scene } from 'babel-catalogue/components/Book/Scene';
+import { useBookStore } from 'babel-catalogue/stores/bookStore';
 
 // Configure MediaPipe
 setMediaPipeBasePath('/mediapipe');
@@ -57,23 +58,46 @@ function useReadingAnimation(isReading, speed = 3000) {
  */
 function SubliminalBookBridge() {
   const { animationState, hasFace } = useSubliminal();
-  const { flipPage, triggerEmotion, setParticleIntensity, isOpen, openBook } = useBookStore();
+  const { flipPage, triggerEmotion, setParticleIntensity, openBook } = useBookStore();
   const lastMeaningRef = useRef(null);
+  const configAppliedRef = useRef(false);
   
-  // Open book when face detected (or start open)
+  // Apply configuration once on mount
   useEffect(() => {
-    if (hasFace && !isOpen) {
+    if (configAppliedRef.current) return;
+    
+    const store = useBookStore.getState();
+    
+    // Apply all config values from provided configuration
+    store.setDimensions({ width: 2, height: 2, depth: 0.6 });
+    store.setSpineRotation(0.5);
+    store.setTilt(0.2);
+    store.setScale(1);
+    store.setBothHinges(1.2566370614359172);
+    store.setPageColor('#00ffcc');
+    store.setPageOpacity(0.15);
+    store.setGlowIntensity(1.8);
+    store.setCoverColor('#2effd0');
+    store.setCoverOpacity(0.1);
+    store.setSpineColor('#ffffff');
+    store.setFrontCoverText('');
+    store.setBackCoverText('');
+    store.setCoverTextColor('#939393');
+    store.setParticlesEnabled(false);
+    store.setParticleIntensity(1);
+    store.setPageCount(30);
+    store.setCurrentPage(15);
+    
+    configAppliedRef.current = true;
+  }, []);
+  
+  // Open book when face detected
+  useEffect(() => {
+    if (hasFace) {
       openBook();
       triggerEmotion('focus');
     }
-  }, [hasFace, isOpen, openBook, triggerEmotion]);
-  
-  // Auto-open on mount (book starts open per config)
-  useEffect(() => {
-    if (!isOpen) {
-      openBook();
-    }
-  }, [isOpen, openBook]);
+  }, [hasFace, openBook, triggerEmotion]);
   
   // Map engagement to particle intensity
   useEffect(() => {
@@ -108,7 +132,8 @@ function SubliminalBookBridge() {
  * Positioned above the book, gaze follows the text
  */
 function ReadingEye({ subliminal }) {
-  const { isOpen, currentPage } = useBookStore();
+  const { frontHinge, backHinge, currentPage, pageCount } = useBookStore();
+  const isOpen = frontHinge > 0.1 || backHinge > 0.1; // Book is open if hinges are rotated
   const { gazeX, gazeY } = useReadingAnimation(isOpen && subliminal.hasFace);
   
   // Blend camera gaze with reading animation
@@ -118,6 +143,8 @@ function ReadingEye({ subliminal }) {
   const blendedGazeY = subliminal.hasFace
     ? gazeY * 0.7 + (subliminal.metrics?.gazeY || 0.5) * 0.3
     : 0.5;
+  
+  const { currentPage, pageCount, frontHinge, backHinge } = useBookStore();
   
   return (
     <div style={{
@@ -148,7 +175,7 @@ function ReadingEye({ subliminal }) {
           color: '#888',
           fontFamily: 'monospace',
         }}>
-          📖 Reading page {currentPage + 1}
+          📖 Reading page {currentPage + 1} / {pageCount || 30}
         </div>
       )}
     </div>
@@ -156,35 +183,20 @@ function ReadingEye({ subliminal }) {
 }
 
 /**
- * 3D Scene with Book
- */
-function Scene() {
-  return (
-    <>
-      <ambientLight intensity={0.4} />
-      <directionalLight position={[5, 5, 5]} intensity={0.8} castShadow />
-      <pointLight position={[-5, 3, 2]} intensity={0.5} color="#ffd700" />
-      
-      <Book position={[0, -0.5, 0]} />
-      
-      <OrbitControls 
-        enablePan={false}
-        minDistance={4}
-        maxDistance={10}
-        minPolarAngle={Math.PI / 4}
-        maxPolarAngle={Math.PI / 2}
-      />
-      
-      <Environment preset="studio" background={false} />
-    </>
-  );
-}
-
-/**
  * Control Panel
  */
 function Controls({ subliminal }) {
-  const { isOpen, openBook, closeBook, flipPage, currentPage, totalPages } = useBookStore();
+  const { 
+    openBook, 
+    closeBook, 
+    flipPage, 
+    currentPage, 
+    pageCount,
+    frontHinge,
+    backHinge
+  } = useBookStore();
+  
+  const isOpen = frontHinge > 0.1 || backHinge > 0.1;
   
   return (
     <div style={{
@@ -215,9 +227,9 @@ function Controls({ subliminal }) {
           ◀ Prev
         </button>
         <span style={{ padding: '8px 12px', color: '#888' }}>
-          {currentPage + 1} / {totalPages}
+          {currentPage + 1} / {pageCount}
         </span>
-        <button onClick={() => flipPage('forward')} style={buttonStyle} disabled={currentPage >= totalPages - 1}>
+        <button onClick={() => flipPage('forward')} style={buttonStyle} disabled={currentPage >= pageCount - 1}>
           Next ▶
         </button>
       </div>
@@ -277,12 +289,14 @@ export default function App() {
       {/* Eye above the book */}
       <ReadingEye subliminal={subliminal} />
       
-      {/* 3D Book scene */}
+      {/* 3D Book scene using babel-catalogue */}
       <Canvas
         camera={{ position: [0, 2, 6], fov: 45 }}
         style={{ position: 'absolute', top: 0, left: 0 }}
       >
-        <Scene />
+        <Scene>
+          <Book />
+        </Scene>
       </Canvas>
       
       {/* Bridge: Subliminal → Book */}
@@ -293,4 +307,3 @@ export default function App() {
     </div>
   );
 }
-
