@@ -14,18 +14,32 @@ export function Book({ position = [0, 0, 0] }) {
   const backCoverRef = useRef();
   const pagesRef = useRef();
   
-  const { isOpen, frontHinge, backHinge, currentPage, totalPages, glowIntensity, emotion } = useBookStore();
+  const { 
+    isOpen, 
+    frontHinge, 
+    backHinge, 
+    currentPage, 
+    totalPages, 
+    glowIntensity, 
+    emotion,
+    dimensions,
+    spineRotation,
+    tilt,
+    scale,
+    pageOpacity,
+    pageColor,
+    coverColor,
+    coverOpacity,
+    spineColor,
+    frontCoverText,
+    coverTextColor
+  } = useBookStore();
   
-  // Book dimensions
-  const width = 2.5;
-  const height = 3.2;
-  const depth = 0.4;
+  // Book dimensions (from config)
+  const width = dimensions.width;
+  const height = dimensions.height;
+  const depth = dimensions.depth;
   const coverThickness = 0.05;
-  
-  // Colors
-  const coverColor = '#2b1e16';
-  const pageColor = '#f5f5dc';
-  const spineColor = '#1a1208';
   
   // Animate covers
   useFrame((state, delta) => {
@@ -68,36 +82,58 @@ export function Book({ position = [0, 0, 0] }) {
   }, [width, height]);
   
   return (
-    <group ref={groupRef} position={position}>
+    <group 
+      ref={groupRef} 
+      position={position}
+      rotation={[0, spineRotation, tilt]}
+      scale={scale}
+    >
       {/* Spine */}
       <mesh position={[0, 0, 0]}>
         <boxGeometry args={[depth, height, coverThickness]} />
-        <meshStandardMaterial color={spineColor} roughness={0.8} />
+        <meshStandardMaterial 
+          color={spineColor} 
+          roughness={0.8}
+          transparent={coverOpacity < 1}
+          opacity={coverOpacity || 1}
+        />
       </mesh>
       
       {/* Front Cover (hinged on left edge) */}
       <group ref={frontCoverRef} position={[-depth / 2, 0, 0]}>
         <mesh position={[-width / 2, 0, 0]}>
           <boxGeometry args={[width, height, coverThickness]} />
-          <meshStandardMaterial color={coverColor} roughness={0.7} />
+          <meshStandardMaterial 
+            color={coverColor} 
+            roughness={0.7}
+            transparent={coverOpacity < 1}
+            opacity={coverOpacity || 1}
+          />
         </mesh>
-        {/* Cover text */}
-        <Text
-          position={[-width / 2, height * 0.1, coverThickness / 2 + 0.01]}
-          fontSize={0.25}
-          color="#c9a876"
-          anchorX="center"
-          anchorY="middle"
-        >
-          Babel Catalogue
-        </Text>
+        {/* Cover text (only if provided) */}
+        {frontCoverText && (
+          <Text
+            position={[-width / 2, height * 0.1, coverThickness / 2 + 0.01]}
+            fontSize={0.25}
+            color={coverTextColor}
+            anchorX="center"
+            anchorY="middle"
+          >
+            {frontCoverText}
+          </Text>
+        )}
       </group>
       
       {/* Back Cover (hinged on right edge) */}
       <group ref={backCoverRef} position={[depth / 2, 0, 0]}>
         <mesh position={[width / 2, 0, 0]}>
           <boxGeometry args={[width, height, coverThickness]} />
-          <meshStandardMaterial color={coverColor} roughness={0.7} />
+          <meshStandardMaterial 
+            color={coverColor} 
+            roughness={0.7}
+            transparent={coverOpacity < 1}
+            opacity={coverOpacity || 1}
+          />
         </mesh>
       </group>
       
@@ -111,6 +147,8 @@ export function Book({ position = [0, 0, 0] }) {
               color={pageColor} 
               emissive={pageColor}
               emissiveIntensity={glowIntensity * 0.1}
+              transparent={pageOpacity < 1}
+              opacity={pageOpacity}
               side={THREE.DoubleSide}
             />
           </mesh>
@@ -126,6 +164,8 @@ export function Book({ position = [0, 0, 0] }) {
               color={pageColor}
               emissive={pageColor}
               emissiveIntensity={glowIntensity * 0.1}
+              transparent={pageOpacity < 1}
+              opacity={pageOpacity}
               side={THREE.DoubleSide}
             />
           </mesh>

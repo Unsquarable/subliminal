@@ -5,21 +5,40 @@ import { create } from 'zustand';
  * @see https://github.com/modellingDH/babel-catalogue
  */
 export const useBookStore = create((set, get) => ({
-  // Book state
+  // Book state (from babel-catalogue config)
   isOpen: false,
-  currentPage: 0,
-  totalPages: 50,
-  frontHinge: 0,
-  backHinge: 0,
+  currentPage: 15,
+  totalPages: 30,
+  frontHinge: 1.2566370614359172,
+  backHinge: 1.2566370614359172,
+  
+  // Dimensions
+  dimensions: {
+    height: 2,
+    width: 2,
+    depth: 0.6
+  },
+  spineRotation: 0.5,
+  tilt: 0.2,
+  scale: 1,
   
   // Visual state
-  particleIntensity: 0.3,
-  glowIntensity: 0.2,
+  pageOpacity: 0.15,
+  pageColor: '#00ffcc',
+  glowIntensity: 1.8,
+  coverColor: '#2effd0',
+  coverOpacity: 0.1,
+  spineColor: '#ffffff',
+  frontCoverText: '',
+  backCoverText: '',
+  coverTextColor: '#939393',
+  particlesEnabled: false,
+  particleIntensity: 1,
   emotion: null,
   
   // Actions
   openBook: () => {
-    set({ isOpen: true, frontHinge: Math.PI / 2.5, backHinge: Math.PI / 2.5 });
+    set({ isOpen: true });
   },
   
   closeBook: () => {

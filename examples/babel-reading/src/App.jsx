@@ -60,13 +60,20 @@ function SubliminalBookBridge() {
   const { flipPage, triggerEmotion, setParticleIntensity, isOpen, openBook } = useBookStore();
   const lastMeaningRef = useRef(null);
   
-  // Open book when face detected
+  // Open book when face detected (or start open)
   useEffect(() => {
     if (hasFace && !isOpen) {
       openBook();
       triggerEmotion('focus');
     }
   }, [hasFace, isOpen, openBook, triggerEmotion]);
+  
+  // Auto-open on mount (book starts open per config)
+  useEffect(() => {
+    if (!isOpen) {
+      openBook();
+    }
+  }, []);
   
   // Map engagement to particle intensity
   useEffect(() => {
@@ -225,6 +232,10 @@ function Controls({ subliminal }) {
         ) : (
           <>📷 Start camera for gesture control</>
         )}
+      </div>
+      
+      <div style={{ fontSize: 10, color: '#444', marginTop: 8, fontFamily: 'monospace' }}>
+        Route: <code>http://localhost:5174/</code>
       </div>
     </div>
   );
