@@ -73,7 +73,7 @@ function SubliminalBookBridge() {
     if (!isOpen) {
       openBook();
     }
-  }, []);
+  }, [isOpen, openBook]);
   
   // Map engagement to particle intensity
   useEffect(() => {
