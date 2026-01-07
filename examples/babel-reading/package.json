@@ -10,18 +10,18 @@
     "postinstall": "node copy-assets.js"
   },
   "dependencies": {
+    "@react-three/drei": "9.105.0",
+    "@react-three/fiber": "^9.5.0",
+    "babel-catalogue": "github:modellingDH/babel-catalogue",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
-    "@react-three/fiber": "^9.0.0",
-    "@react-three/drei": "^10.0.0",
-    "three": "^0.176.0",
-    "zustand": "^5.0.0",
     "subliminal-eye": "file:../..",
-    "babel-catalogue": "github:modellingDH/babel-catalogue"
+    "three": "^0.160.0",
+    "zustand": "^5.0.0"
   },
   "devDependencies": {
     "@vitejs/plugin-react": "^4.3.4",
+    "stats.js": "^0.17.0",
     "vite": "^7.0.0"
   }
 }
-

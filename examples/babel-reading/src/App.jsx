@@ -1,10 +1,10 @@
 import React, { useEffect, useRef, useState, useCallback } from 'react';
 import { Canvas } from '@react-three/fiber';
 import { DynamicEyeLogo, useSubliminal, setMediaPipeBasePath } from 'subliminal-eye';
-// Import actual babel-catalogue components (direct file imports)
-import { Book } from 'babel-catalogue/components/Book/Book.tsx';
-import { Scene } from 'babel-catalogue/components/Book/Scene.tsx';
-import { useBookStore } from 'babel-catalogue/stores/bookStore.ts';
+// Import babel components locally to avoid Stats.js issue
+import { Book } from './babel/components/Book.tsx';
+import { Scene } from './babel/components/Scene.tsx';
+import { BookProvider, useBookStore } from './babel/components/BookContext.tsx';
 
 // Configure MediaPipe
 setMediaPipeBasePath('/mediapipe');
@@ -58,38 +58,13 @@ function useReadingAnimation(isReading, speed = 3000) {
  */
 function SubliminalBookBridge() {
   const { animationState, hasFace } = useSubliminal();
-  const { flipPage, triggerEmotion, setParticleIntensity, openBook } = useBookStore();
+  const flipPage = useBookStore((state) => state.flipPage);
+  const triggerEmotion = useBookStore((state) => state.triggerEmotion);
+  const setParticleIntensity = useBookStore((state) => state.setParticleIntensity);
+  const openBook = useBookStore((state) => state.openBook);
   const lastMeaningRef = useRef(null);
-  const configAppliedRef = useRef(false);
   
-  // Apply configuration once on mount
-  useEffect(() => {
-    if (configAppliedRef.current) return;
-    
-    const store = useBookStore.getState();
-    
-    // Apply all config values from provided configuration
-    store.setDimensions({ width: 2, height: 2, depth: 0.6 });
-    store.setSpineRotation(0.5);
-    store.setTilt(0.2);
-    store.setScale(1);
-    store.setBothHinges(1.2566370614359172);
-    store.setPageColor('#00ffcc');
-    store.setPageOpacity(0.15);
-    store.setGlowIntensity(1.8);
-    store.setCoverColor('#2effd0');
-    store.setCoverOpacity(0.1);
-    store.setSpineColor('#ffffff');
-    store.setFrontCoverText('');
-    store.setBackCoverText('');
-    store.setCoverTextColor('#939393');
-    store.setParticlesEnabled(false);
-    store.setParticleIntensity(1);
-    store.setPageCount(30);
-    store.setCurrentPage(15);
-    
-    configAppliedRef.current = true;
-  }, []);
+  // Configuration is now passed to BookProvider directly
   
   // Open book when face detected
   useEffect(() => {
@@ -268,40 +243,62 @@ export default function App() {
   const subliminal = useSubliminal({ initialIsCameraOn: false });
   
   return (
-    <div style={{ width: '100vw', height: '100vh', background: '#0a0a0f' }}>
-      {/* Hidden video element for MediaPipe */}
-      <video
-        ref={subliminal.videoRef}
-        style={{
-          position: 'fixed',
-          width: 1,
-          height: 1,
-          opacity: 0,
-          pointerEvents: 'none',
-        }}
-        autoPlay
-        playsInline
-        muted
-      />
-      
-      {/* Eye above the book */}
-      <ReadingEye subliminal={subliminal} />
-      
-      {/* 3D Book scene using babel-catalogue */}
-      <Canvas
-        camera={{ position: [0, 2, 6], fov: 45 }}
-        style={{ position: 'absolute', top: 0, left: 0 }}
-      >
-        <Scene>
-          <Book />
-        </Scene>
-      </Canvas>
-      
-      {/* Bridge: Subliminal → Book */}
-      <SubliminalBookBridge />
-      
-      {/* Controls */}
-      <Controls subliminal={subliminal} />
-    </div>
+    <BookProvider
+      pageCount={30}
+      currentPage={15}
+      dimensions={{ height: 2, width: 2, depth: 0.6 }}
+      spineRotation={0.5}
+      tilt={0.2}
+      scale={1}
+      frontHinge={1.2566370614359172}
+      backHinge={1.2566370614359172}
+      pageOpacity={0.15}
+      pageColor="#00ffcc"
+      glowIntensity={1.8}
+      coverColor="#2effd0"
+      coverOpacity={0.1}
+      spineColor="#ffffff"
+      frontCoverText=""
+      backCoverText=""
+      coverTextColor="#939393"
+      particlesEnabled={false}
+      particleIntensity={1}
+    >
+      <div style={{ width: '100vw', height: '100vh', background: '#0a0a0f' }}>
+        {/* Hidden video element for MediaPipe */}
+        <video
+          ref={subliminal.videoRef}
+          style={{
+            position: 'fixed',
+            width: 1,
+            height: 1,
+            opacity: 0,
+            pointerEvents: 'none',
+          }}
+          autoPlay
+          playsInline
+          muted
+        />
+        
+        {/* Eye above the book */}
+        <ReadingEye subliminal={subliminal} />
+        
+        {/* 3D Book scene using babel-catalogue */}
+        <Canvas
+          camera={{ position: [0, 2, 6], fov: 45 }}
+          style={{ position: 'absolute', top: 0, left: 0 }}
+        >
+          <Scene>
+            <Book />
+          </Scene>
+        </Canvas>
+        
+        {/* Bridge: Subliminal → Book */}
+        <SubliminalBookBridge />
+        
+        {/* Controls */}
+        <Controls subliminal={subliminal} />
+      </div>
+    </BookProvider>
   );
 }
