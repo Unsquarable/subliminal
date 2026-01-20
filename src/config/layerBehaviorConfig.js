@@ -26,7 +26,7 @@ export const layerConfig = {
   layer4: {
     name: 'States',
     description: 'Blinking, engagement states',
-    eventTypes: ['blink', 'blink_state']
+    eventTypes: ['blink', 'blink_state', 'meaning']
   }
 };
 

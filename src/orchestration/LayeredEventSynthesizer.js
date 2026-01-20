@@ -44,7 +44,7 @@ export class LayeredEventSynthesizer {
             emotions: this.getEmotionsLayer(eventsByType, timestamp),
             meaning: this.getMeaningLayer(eventsByType, timestamp)
         };
-        
+
         // Add states layer after layers object is created (it needs reference to layers)
         layers.states = this.getStatesLayer(eventsByType, timestamp, layers);
 
@@ -145,7 +145,7 @@ export class LayeredEventSynthesizer {
         // Get most recent emotion event
         const latestEmotion = emotionEvents[emotionEvents.length - 1];
         const emotionData = latestEmotion.data;
-        
+
         if (!emotionData) {
             return layer;
         }
@@ -159,9 +159,9 @@ export class LayeredEventSynthesizer {
         }
 
         // Only activate if sustained for 1s+ and high confidence
-        layer.active = layer.confidence >= this.emotionMinConfidence && 
-                      layer.duration >= this.emotionMinDuration &&
-                      layer.emotion !== 'neutral';
+        layer.active = layer.confidence >= this.emotionMinConfidence &&
+            layer.duration >= this.emotionMinDuration &&
+            layer.emotion !== 'neutral';
 
         return layer;
     }
@@ -190,7 +190,7 @@ export class LayeredEventSynthesizer {
         // Get most recent meaning event
         const latestMeaning = meaningEvents[meaningEvents.length - 1];
         const meaningData = latestMeaning.data;
-        
+
         if (!meaningData) {
             return layer;
         }
@@ -236,7 +236,7 @@ export class LayeredEventSynthesizer {
         // Check for blinking state (highest priority)
         const blinkStateEvents = eventsByType.get('blink_state') || [];
         const blinkCompleteEvents = eventsByType.get('blink') || [];
-        
+
         if (blinkStateEvents.length > 0) {
             const latestBlink = blinkStateEvents[blinkStateEvents.length - 1];
             layer.isBlinking = latestBlink.data?.isBlinking || false;
@@ -255,17 +255,17 @@ export class LayeredEventSynthesizer {
         // Check if face is detected (from mirroring layer)
         // If no gaze events or face not detected for > 1s, disengaged
         const gazeEvents = eventsByType.get('gaze') || [];
-        
+
         // Check if we have recent face detection
         const hasRecentFace = gazeEvents.length > 0 || blinkStateEvents.length > 0;
-        
+
         if (!hasRecentFace) {
             // Check time since last event
             const allEvents = [...gazeEvents, ...blinkStateEvents];
             if (allEvents.length > 0) {
                 const lastEvent = allEvents[allEvents.length - 1];
                 const timeSinceLastEvent = timestamp - lastEvent.timestamp;
-                
+
                 if (timeSinceLastEvent > 1000) {
                     // No face detected for > 1s = disengaged
                     layer.state = 'disengaged';
@@ -302,20 +302,21 @@ export class LayeredEventSynthesizer {
             rawGazeY: mirroring.rawGazeY,
             breathingRate: mirroring.breathingRate,
             breathingPhase: mirroring.breathingPhase,
-            
+
             // Movements (enhance mirroring)
             eyeRollX: null,
             eyeRollY: null,
             eyeRollIntensity: 0,
-            
+
             // Emotions (combine with mirroring)
             emotion: emotions.emotion,
             emotionConfidence: emotions.confidence,
             emotionActive: emotions.active,
             emotionDuration: emotions.duration,
-            
+
             // Meaning (Layer 3 - head gesture meanings)
             meaning: meaning.meaning,
+            meaningAction: meaning.meaning, // Map meaning directly to action (e.g. 'reading', 'yes')
             meaningActive: meaning.active,
             meaningGestureType: meaning.gestureType,
             meaningConfidence: meaning.confidence,
@@ -323,7 +324,7 @@ export class LayeredEventSynthesizer {
             meaningAlternativeMeaning: meaning.alternativeMeaning,
             meaningCulturalContext: meaning.culturalContext,
             meaningSpeed: meaning.speed,
-            
+
             // Derived values
             upperEyelid: 0.65,
             lowerEyelid: 0.65,
@@ -386,27 +387,27 @@ export class LayeredEventSynthesizer {
      */
     getActiveAnimations(layers) {
         const active = [];
-        
+
         if (layers.mirroring.active) {
             active.push('gaze', 'pupil', 'breathing');
         }
-        
+
         if (layers.states.active && layers.states.state === 'blinking') {
             active.push('blink');
         }
-        
+
         if (layers.emotions.active) {
             active.push(`emotion:${layers.emotions.emotion}`);
         }
-        
+
         if (layers.meaning.active) {
             active.push(`meaning:${layers.meaning.meaning}`);
         }
-        
+
         if (layers.states.active && layers.states.state === 'disengaged') {
             active.push('disengaged');
         }
-        
+
         return active;
     }
 
@@ -420,20 +421,20 @@ export class LayeredEventSynthesizer {
                 pupilDilation: 0.5,
                 gazeX: 0.5,
                 gazeY: 0.5,
-            rawGazeX: 0.5,
-            rawGazeY: 0.5,
-            breathingRate: 15,
-            breathingPhase: 0.5,
-            upperEyelid: 0.65,
-            lowerEyelid: 0.65,
-            pupilScale: 1.0,
-            emotion: 'neutral',
-            emotionConfidence: 0,
-            emotionActive: false,
-            emotionDuration: 0,
-            eyeRollX: null,
-            eyeRollY: null,
-            eyeRollIntensity: 0
+                rawGazeX: 0.5,
+                rawGazeY: 0.5,
+                breathingRate: 15,
+                breathingPhase: 0.5,
+                upperEyelid: 0.65,
+                lowerEyelid: 0.65,
+                pupilScale: 1.0,
+                emotion: 'neutral',
+                emotionConfidence: 0,
+                emotionActive: false,
+                emotionDuration: 0,
+                eyeRollX: null,
+                eyeRollY: null,
+                eyeRollIntensity: 0
             },
             layers: {
                 mirroring: { active: true },

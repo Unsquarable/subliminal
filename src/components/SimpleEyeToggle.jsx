@@ -9,12 +9,23 @@ export const SimpleEyeToggle = () => {
     const [isBlinking, setIsBlinking] = useState(false);
     const [gazeX, setGazeX] = useState(0.5);
     const [gazeY, setGazeY] = useState(0.5);
+
     const [emotion, setEmotion] = useState('neutral');
+    const [isReading, setIsReading] = useState(false);
+
+    const animationState = isReading ? {
+        parameters: {
+            meaningActive: true,
+            meaningAction: 'reading',
+            speed: 3000,
+            lineCount: 5
+        }
+    } : null;
 
     return (
         <div className="flex flex-col items-center justify-center h-screen bg-[var(--bg-primary)] gap-6">
             <h1 className="text-xl font-bold text-[var(--text-primary)]">Simple Eye (No Camera)</h1>
-            
+
             <DynamicEyeLogo
                 size={200}
                 isOpen={true}
@@ -23,7 +34,9 @@ export const SimpleEyeToggle = () => {
                 gazeX={gazeX}
                 gazeY={gazeY}
                 currentEmotion={emotion}
+
                 emotionActive={emotion !== 'neutral'}
+                animationState={animationState}
             />
 
             <div className="flex flex-col gap-4 p-4 bg-[var(--bg-secondary)] rounded-lg">
@@ -32,6 +45,13 @@ export const SimpleEyeToggle = () => {
                     className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
                 >
                     {isBlinking ? 'Stop Blink' : 'Blink'}
+                </button>
+
+                <button
+                    onClick={() => setIsReading(!isReading)}
+                    className="px-4 py-2 bg-green-600 text-white rounded hover:bg-green-700"
+                >
+                    {isReading ? 'Stop Reading' : 'Simulate Reading'}
                 </button>
 
                 <div className="flex gap-4">

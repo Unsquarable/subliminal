@@ -18,7 +18,9 @@ export const DynamicEyeLogo = ({
 }) => {
     // Meaning animation state
     const [meaningBlinkState, setMeaningBlinkState] = React.useState({ isBlinking: false, count: 0, targetCount: 0 });
+    const [readingGaze, setReadingGaze] = React.useState({ x: 0.5, y: 0.5, active: false });
     const meaningBlinkTimerRef = React.useRef(null);
+    const readingAnimationRef = React.useRef(null); // Ref for reading animation frame
     const isAnimatingRef = React.useRef(false); // Prevent effect from re-running during animation
 
     // If animationState is provided, use it to override individual props
@@ -114,24 +116,24 @@ export const DynamicEyeLogo = ({
             // Double blink: two rapid blinks
             const blinkDuration = params.blinkDuration || 400;
             const blinkInterval = params.blinkInterval || 400;
-            
+
             // Mark as animating
             isAnimatingRef.current = true;
-            
+
             console.log('[DynamicEyeLogo] Starting double blink:', { blinkDuration, blinkInterval });
-            
+
             // First blink
             setMeaningBlinkState({ isBlinking: true, count: 1, targetCount: 2 });
             meaningBlinkTimerRef.current = setTimeout(() => {
                 // End first blink
                 setMeaningBlinkState({ isBlinking: false, count: 1, targetCount: 2 });
                 console.log('[DynamicEyeLogo] First blink complete, waiting for interval');
-                
+
                 // Wait for interval, then start second blink
                 meaningBlinkTimerRef.current = setTimeout(() => {
                     console.log('[DynamicEyeLogo] Starting second blink');
                     setMeaningBlinkState({ isBlinking: true, count: 2, targetCount: 2 });
-                    
+
                     // End second blink
                     meaningBlinkTimerRef.current = setTimeout(() => {
                         setMeaningBlinkState({ isBlinking: false, count: 2, targetCount: 2 });
@@ -141,22 +143,89 @@ export const DynamicEyeLogo = ({
                     }, blinkDuration);
                 }, blinkInterval);
             }, blinkDuration);
-        } else if (meaningAction === 'eyeRoll') {
-            // Eye roll: temporary gaze offset
-            // This is handled via gazeX/gazeY offset in the component
-            // The offset is already applied via animationState parameters
             console.log('[DynamicEyeLogo] Eye roll:', {
                 pupilOffsetX: params.pupilOffsetX,
                 pupilOffsetY: params.pupilOffsetY
             });
+        } else if (meaningAction === 'reading') {
+            // Reading animation: scan lines left to right
+            // Conflict avoidance: Lock animation for 5 seconds as requested
+            const duration = 5000;
+            const speed = params.speed || 2500; // Slower scan (2.5s per line)
+
+            // Mark as animating
+            isAnimatingRef.current = true;
+            console.log('[DynamicEyeLogo] Starting reading animation (5s lock):', { speed, duration });
+
+            let startTime = Date.now();
+            let currentLine = 0;
+
+            const animateReading = () => {
+                const elapsed = Date.now() - startTime;
+
+                // Stop after duration
+                if (elapsed >= duration) {
+                    console.log('[DynamicEyeLogo] Reading complete (duration)');
+                    isAnimatingRef.current = false;
+                    setReadingGaze({ x: 0.5, y: 0.5, active: false });
+                    readingAnimationRef.current = null;
+                    return;
+                }
+
+                const lineProgress = (elapsed % speed) / speed;
+
+                // Scan RIGHT to LEFT (0.8 to 0.2) as requested
+                // "bottom right to bottom left"
+                const x = 0.8 - lineProgress * 0.6;
+
+                // Debug: Log every ~100ms
+                // if (Math.floor(elapsed / 100) % 5 === 0) {
+                //      console.log('[DynamicEyeLogo] Reading x:', x.toFixed(3), 'progress:', lineProgress.toFixed(2));
+                // }
+
+                // Calculate Y position based on line number
+                // "bottom" implies looking down, so Y > 0.5.
+                // Let's range from 0.7 to 0.85
+                // We can still use currentLine to shift slightly down for each line
+                // but keep it in the "bottom" region.
+                const baseY = 0.7 + (currentLine % 3) * 0.05;
+
+                setReadingGaze({ x, y: baseY, active: true });
+
+                // Move to next line logic
+                if (lineProgress > 0.98) { // Near end of line (Left side)
+                    // Will snap back to Right (0.8) naturally when modulo wraps
+                }
+
+                // Increment line counter when wrapping
+                if (lineProgress < 0.02 && elapsed > speed * 0.5) {
+                    const calculatedLine = Math.floor(elapsed / speed);
+                    if (calculatedLine > currentLine) {
+                        currentLine = calculatedLine;
+                    }
+                }
+
+                readingAnimationRef.current = requestAnimationFrame(animateReading);
+            };
+
+            readingAnimationRef.current = requestAnimationFrame(animateReading);
         }
 
         return () => {
             // Only cleanup if not currently animating (to prevent interrupting active animations)
-            if (!isAnimatingRef.current && meaningBlinkTimerRef.current) {
-                clearTimeout(meaningBlinkTimerRef.current);
-                meaningBlinkTimerRef.current = null;
+            if (!isAnimatingRef.current) {
+                if (meaningBlinkTimerRef.current) {
+                    clearTimeout(meaningBlinkTimerRef.current);
+                    meaningBlinkTimerRef.current = null;
+                }
+                // Also cleanup reading if not validating
+                if (readingAnimationRef.current) {
+                    cancelAnimationFrame(readingAnimationRef.current);
+                    readingAnimationRef.current = null;
+                    setReadingGaze({ x: 0.5, y: 0.5, active: false });
+                }
             }
+
         };
     }, [animationState?.parameters?.meaningActive, animationState?.parameters?.meaningAction, animationState?.parameters?.meaning]);
 
@@ -321,8 +390,14 @@ export const DynamicEyeLogo = ({
 
     // Calculate pupil position based on gaze or wandering
     const isDisengaged = currentEmotion === 'disengaged' && emotionActive;
-    const effectiveGazeX = isDisengaged ? wanderTarget.x : gazeX;
-    const effectiveGazeY = isDisengaged ? wanderTarget.y : gazeY;
+    let effectiveGazeX = isDisengaged ? wanderTarget.x : gazeX;
+    let effectiveGazeY = isDisengaged ? wanderTarget.y : gazeY;
+
+    // Apply reading override if active
+    if (readingGaze.active) {
+        effectiveGazeX = readingGaze.x;
+        effectiveGazeY = readingGaze.y;
+    }
 
     // gazeX and gazeY are normalized (0-1) coordinates
     // Invert X for proper mirroring (when you look right, eye looks right)
@@ -433,7 +508,7 @@ export const DynamicEyeLogo = ({
                     opacity={eyeOpenAmount}
                     clipPath="url(#eyeClip)"
                     style={{
-                        transition: 'cx 0.3s ease-out, cy 0.3s ease-out, opacity 0.15s ease-in-out, r 5s ease-in-out'
+                        transition: 'opacity 0.15s ease-in-out, r 5s ease-in-out'
                     }}
                 />
             )}
@@ -449,7 +524,7 @@ export const DynamicEyeLogo = ({
                     opacity={eyeOpenAmount}
                     clipPath="url(#eyeClip)"
                     style={{
-                        transition: 'cx 0.3s ease-out, cy 0.3s ease-out, opacity 0.15s ease-in-out'
+                        transition: 'opacity 0.15s ease-in-out'
                     }}
                 >
                     {/* Subtle breathing animation when not blinking */}
@@ -474,7 +549,7 @@ export const DynamicEyeLogo = ({
                     opacity={eyeOpenAmount * 0.9}
                     clipPath="url(#eyeClip)"
                     style={{
-                        transition: 'cx 0.3s ease-out, cy 0.3s ease-out, opacity 0.15s ease-in-out'
+                        transition: 'opacity 0.15s ease-in-out'
                     }}
                 />
             )}
