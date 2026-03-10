@@ -23,7 +23,7 @@ const STEPS = [
         title: 'Enable your camera',
         body: 'Click the camera icon in the bottom-right control bar to start tracking. Your browser will ask for camera permission — click Allow.',
         target: '#control-menu-box',
-        cardPosition: 'bottom-left',
+        cardPosition: 'bottom-right',
         cta: 'Got it →',
     },
     {
@@ -97,6 +97,9 @@ function cardStyle(position) {
     switch (position) {
         case 'center':
             return { ...base, top: '50%', left: '50%', transform: 'translate(-50%, -50%)' };
+        case 'bottom-right':
+            // Sits just above the control menu (bottom-6 right-6 = 24px from edges)
+            return { ...base, bottom: '100px', right: '24px' };
         case 'bottom-left':
             return { ...base, bottom: '100px', left: '24px' };
         case 'left':
