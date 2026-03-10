@@ -1,4 +1,5 @@
-import { layer1Config } from '../config/layerBehaviorConfig.js';
+import { layer1Config, layer4Config } from '../config/layerBehaviorConfig.js';
+import { debugLog } from '../utils/debug';
 
 /**
  * Layered Event Synthesizer
@@ -13,6 +14,7 @@ export class LayeredEventSynthesizer {
         // Use centralized emotion gating thresholds, allow per-instance overrides
         this.emotionMinDuration = config.emotionMinDuration || layer1Config.emotions.minDurationMs;
         this.emotionMinConfidence = config.emotionMinConfidence || layer1Config.emotions.minConfidence;
+        this.lastFaceDetectedTime = Date.now();
     }
 
     /**
@@ -23,24 +25,22 @@ export class LayeredEventSynthesizer {
     synthesize(synthesizedEvent) {
         const { events, timestamp } = synthesizedEvent;
 
-        if (events.length === 0) {
-            return this.getDefaultLayeredState();
-        }
-
         // Group events by type
         const eventsByType = new Map();
-        events.forEach(event => {
-            const type = event.type;
-            if (!eventsByType.has(type)) {
-                eventsByType.set(type, []);
-            }
-            eventsByType.get(type).push(event);
-        });
+        if (events && events.length > 0) {
+            events.forEach(event => {
+                const type = event.type;
+                if (!eventsByType.has(type)) {
+                    eventsByType.set(type, []);
+                }
+                eventsByType.get(type).push(event);
+            });
+        }
 
         // Initialize layered state
         // Note: states layer needs layers object, so we initialize it after creating the object
         const layers = {
-            mirroring: this.getMirroringLayer(eventsByType, timestamp),
+            mirroring: this.getMirroringLayer(),
             emotions: this.getEmotionsLayer(eventsByType, timestamp),
             meaning: this.getMeaningLayer(eventsByType, timestamp)
         };
@@ -49,7 +49,7 @@ export class LayeredEventSynthesizer {
         layers.states = this.getStatesLayer(eventsByType, timestamp, layers);
 
         // Combine layers into final parameters
-        const finalParams = this.combineLayers(layers, timestamp);
+        const finalParams = this.combineLayers(layers);
 
         return {
             parameters: finalParams,
@@ -65,62 +65,13 @@ export class LayeredEventSynthesizer {
      * Always active - provides foundation for all other layers
      * Note: Blinking is handled in Layer 4 (States)
      */
-    getMirroringLayer(eventsByType, timestamp) {
+    getMirroringLayer() {
         const layer = {
-            eyelidOpenness: 0.8, // Default (from blendshapes, excluding blink)
-            pupilDilation: 0.5,  // Default
-            gazeX: 0.5,
-            gazeY: 0.5,
-            rawGazeX: 0.5,
-            rawGazeY: 0.5,
-            breathingRate: 15,   // Default BPM
-            breathingPhase: 0.5, // Default phase (0-1)
             active: true // Mirroring is always active
         };
 
-        // Eyelid openness from blendshapes (but not blink state - that's in Layer 4)
-        const blinkStateEvents = eventsByType.get('blink_state') || [];
-        if (blinkStateEvents.length > 0) {
-            const latestBlink = blinkStateEvents[blinkStateEvents.length - 1];
-            // Only extract eyelidOpenness when NOT blinking (blink handled in Layer 4)
-            if (!latestBlink.data?.isBlinking) {
-                layer.eyelidOpenness = latestBlink.data?.eyelidOpenness || layer.eyelidOpenness;
-            }
-        }
-
-        // Gaze (mirroring)
-        const gazeEvents = eventsByType.get('gaze') || [];
-        if (gazeEvents.length > 0) {
-            const latestGaze = gazeEvents[gazeEvents.length - 1];
-            const gazeData = latestGaze.data;
-            if (gazeData) {
-                layer.gazeX = gazeData.gazeX || layer.gazeX;
-                layer.gazeY = gazeData.gazeY || layer.gazeY;
-                layer.rawGazeX = gazeData.rawGazeX || layer.rawGazeX;
-                layer.rawGazeY = gazeData.rawGazeY || layer.rawGazeY;
-            }
-        }
-
-        // Pupil dilation (mirroring)
-        const pupilEvents = eventsByType.get('pupil_dilation') || [];
-        if (pupilEvents.length > 0) {
-            const latestPupil = pupilEvents[pupilEvents.length - 1];
-            const pupilData = latestPupil.data;
-            if (pupilData) {
-                layer.pupilDilation = pupilData.pupilDilation || layer.pupilDilation;
-            }
-        }
-
-        // Breathing rate and phase (mirroring - for pulsing animation)
-        const breathingEvents = eventsByType.get('breathing') || [];
-        if (breathingEvents.length > 0) {
-            const latestBreathing = breathingEvents[breathingEvents.length - 1];
-            const breathingData = latestBreathing.data;
-            if (breathingData) {
-                layer.breathingRate = breathingData.breathingRate || layer.breathingRate;
-                layer.breathingPhase = breathingData.breathingPhase || layer.breathingPhase;
-            }
-        }
+        // Gaze has been migrated to SignalStore for imperative high-frequency tracking.
+        // Breathing, pupil dilation, and natural eyelid openness have also been migrated to SignalStore.
 
         return layer;
     }
@@ -197,6 +148,7 @@ export class LayeredEventSynthesizer {
 
         layer.meaning = meaningData.meaning;
         layer.gestureType = meaningData.gestureType;
+        layer.meaningPhase = meaningData.phase || 'instant';
         layer.confidence = meaningData.confidence || 0;
         layer.ambiguous = meaningData.ambiguous || false;
         layer.alternativeMeaning = meaningData.alternativeMeaning;
@@ -209,7 +161,7 @@ export class LayeredEventSynthesizer {
 
         // Debug logging when meaning is active
         if (layer.active) {
-            console.log('[LayeredEventSynthesizer] Layer 3 (Meaning) active:', {
+            debugLog('App', '[LayeredEventSynthesizer] Layer 3 (Meaning) active:', {
                 meaning: layer.meaning,
                 gestureType: layer.gestureType,
                 confidence: layer.confidence.toFixed(2),
@@ -227,7 +179,7 @@ export class LayeredEventSynthesizer {
      * - Engaged = no modifications (default state)
      * - Blinking = eye closure (highest priority, overrides other layers)
      */
-    getStatesLayer(eventsByType, timestamp, layers) {
+    getStatesLayer(eventsByType, timestamp) {
         const layer = {
             state: 'engaged', // Default
             active: false
@@ -259,27 +211,25 @@ export class LayeredEventSynthesizer {
         // Check if we have recent face detection
         const hasRecentFace = gazeEvents.length > 0 || blinkStateEvents.length > 0;
 
-        if (!hasRecentFace) {
-            // Check time since last event
-            const allEvents = [...gazeEvents, ...blinkStateEvents];
-            if (allEvents.length > 0) {
-                const lastEvent = allEvents[allEvents.length - 1];
-                const timeSinceLastEvent = timestamp - lastEvent.timestamp;
-
-                if (timeSinceLastEvent > 1000) {
-                    // No face detected for > 1s = disengaged
-                    layer.state = 'disengaged';
-                    layer.active = true;
-                }
-            } else {
-                // No events at all = disengaged
-                layer.state = 'disengaged';
-                layer.active = true;
-            }
-        } else {
+        if (hasRecentFace) {
+            this.lastFaceDetectedTime = timestamp;
             // Face detected = engaged (no modifications)
             layer.state = 'engaged';
             layer.active = false; // Engaged doesn't modify anything
+        } else {
+            // Check time since last face
+            const timeSinceLastFace = timestamp - this.lastFaceDetectedTime;
+            const timeoutMs = layer4Config.states.disengagedTimeoutMs || 1000;
+
+            if (timeSinceLastFace > timeoutMs) {
+                // No face detected for > timeout = disengaged
+                layer.state = 'disengaged';
+                layer.active = true;
+            } else {
+                // Still within timeout
+                layer.state = 'engaged';
+                layer.active = false;
+            }
         }
 
         return layer;
@@ -288,21 +238,13 @@ export class LayeredEventSynthesizer {
     /**
      * Combine all layers into final animation parameters
      */
-    combineLayers(layers, timestamp) {
-        const { mirroring, emotions, meaning, states } = layers;
+    combineLayers(layers) {
+        const { emotions, meaning, states } = layers;
 
         // Start with mirroring as base
         const params = {
-            // Mirroring (base layer)
-            eyelidOpenness: mirroring.eyelidOpenness,
-            pupilDilation: mirroring.pupilDilation,
-            gazeX: mirroring.gazeX,
-            gazeY: mirroring.gazeY,
-            rawGazeX: mirroring.rawGazeX,
-            rawGazeY: mirroring.rawGazeY,
-            breathingRate: mirroring.breathingRate,
-            breathingPhase: mirroring.breathingPhase,
-
+            // Note: Continuous high-frequency signals (gaze, breathing, pupil, eyelid) 
+            // have been migrated to SignalStore for imperative rAF extraction.
             // Movements (enhance mirroring)
             eyeRollX: null,
             eyeRollY: null,
@@ -317,6 +259,7 @@ export class LayeredEventSynthesizer {
             // Meaning (Layer 3 - head gesture meanings)
             meaning: meaning.meaning,
             meaningAction: meaning.meaning, // Map meaning directly to action (e.g. 'reading', 'yes')
+            meaningPhase: meaning.meaningPhase,
             meaningActive: meaning.active,
             meaningGestureType: meaning.gestureType,
             meaningConfidence: meaning.confidence,
@@ -341,8 +284,7 @@ export class LayeredEventSynthesizer {
             // All computed automatically from descriptors!
         }
 
-        // Calculate pupil scale from dilation (mirroring)
-        params.pupilScale = 0.7 + (params.pupilDilation * 0.6);
+        // Continuous pupilScale calculation migrated to DynamicEyeLogo rAF loop
 
         // Apply states (Layer 4) - highest priority, can override everything
         if (states.active) {
@@ -356,7 +298,14 @@ export class LayeredEventSynthesizer {
                 // Disengaged state: trigger wandering gaze
                 params.isDisengaged = true;
                 params.wanderGaze = true;
-                // Component will handle random gaze targets every 2s
+
+                // We don't override emotion here if there is a real emotion active
+                // but if there isn't, we force the emotion to 'disengaged' so eyelid drooping works
+                if (!emotions.active) {
+                    params.emotion = 'disengaged';
+                    params.emotionActive = true;
+                    params.emotionConfidence = 1.0;
+                }
             } else {
                 // Engaged: no modifications
                 params.isDisengaged = false;
@@ -369,14 +318,11 @@ export class LayeredEventSynthesizer {
             params.isBlinking = false;
         }
 
-        // Calculate eyelid positions from mirroring (base)
-        // This is the default - emotions will modify this
-        // Only if not blinking (blinking handled above)
+        // Eyelid positions calculation from continuous mirroring migrated to DynamicEyeLogo rAF loop
         if (!params.isBlinking) {
-            // Map eyelidOpenness (0.2-1.0) to positions
-            const normalizedOpenness = (params.eyelidOpenness - 0.2) / 0.8;
-            params.upperEyelid = Math.max(0, Math.min(1, normalizedOpenness));
-            params.lowerEyelid = params.upperEyelid; // Symmetric for natural movement
+            // Default discrete fallback if needed (continuous overrides this natively)
+            params.upperEyelid = 0.5;
+            params.lowerEyelid = 0.5;
         }
 
         return params;
@@ -417,17 +363,8 @@ export class LayeredEventSynthesizer {
     getDefaultLayeredState() {
         return {
             parameters: {
-                eyelidOpenness: 0.8,
-                pupilDilation: 0.5,
-                gazeX: 0.5,
-                gazeY: 0.5,
-                rawGazeX: 0.5,
-                rawGazeY: 0.5,
-                breathingRate: 15,
-                breathingPhase: 0.5,
                 upperEyelid: 0.65,
                 lowerEyelid: 0.65,
-                pupilScale: 1.0,
                 emotion: 'neutral',
                 emotionConfidence: 0,
                 emotionActive: false,

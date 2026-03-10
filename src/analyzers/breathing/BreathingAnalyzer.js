@@ -1,5 +1,6 @@
 import { Analyzer } from '../base/Analyzer.js';
 import { layer0Config } from '../../config/layerBehaviorConfig.js';
+import { signalStore } from '../../orchestration/SignalStore.js';
 
 /**
  * Breathing Analyzer
@@ -165,6 +166,12 @@ export class BreathingAnalyzer extends Analyzer {
                 this.breathingPhase = 0.5; // Neutral if no clear signal
             }
         }
+
+        // Write continuous breathing signals directly to SignalStore
+        signalStore.update({
+            breathingPhase: this.breathingPhase,
+            breathingRate: this.breathingRate
+        });
 
         // Emit breathing event
         this.emitEvent({

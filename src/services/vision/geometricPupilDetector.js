@@ -29,9 +29,10 @@ export class GeometricPupilDetector {
     /**
      * Detect pupil dilation from both eyes
      * @param {Array} faceLandmarks - 478 face landmarks
+     * @param {string} eyePreference - 'left', 'right', or 'both'
      * @returns {number|null} - Estimated pupil dilation ratio (0-1)
      */
-    detectPupil(faceLandmarks) {
+    detectPupil(faceLandmarks, eyePreference = 'both') {
         if (!faceLandmarks || faceLandmarks.length < 478) {
             return null;
         }
@@ -45,12 +46,22 @@ export class GeometricPupilDetector {
 
         if (leftDilation === null && rightDilation === null) return null;
 
-        // Average valid eyes
         let avgDilation = 0;
-        if (leftDilation !== null && rightDilation !== null) {
-            avgDilation = (leftDilation + rightDilation) / 2;
+
+        // Return specific eye if requested
+        if (eyePreference === 'left') {
+            if (leftDilation === null) return null;
+            avgDilation = leftDilation;
+        } else if (eyePreference === 'right') {
+            if (rightDilation === null) return null;
+            avgDilation = rightDilation;
         } else {
-            avgDilation = leftDilation !== null ? leftDilation : rightDilation;
+            // Average valid eyes if 'both'
+            if (leftDilation !== null && rightDilation !== null) {
+                avgDilation = (leftDilation + rightDilation) / 2;
+            } else {
+                avgDilation = leftDilation !== null ? leftDilation : rightDilation;
+            }
         }
 
         // Smooth the result

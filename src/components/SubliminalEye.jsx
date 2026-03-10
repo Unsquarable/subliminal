@@ -1,5 +1,6 @@
 import React from 'react';
 import { DynamicEyeLogo } from './DynamicEyeLogo';
+import { signalStore } from '../orchestration/SignalStore.js';
 
 // Default metrics to prevent errors when metrics are still initializing
 const defaultMetrics = {
@@ -20,6 +21,7 @@ export const SubliminalEye = ({
     animationState = null, // New: Optional animation state from refactored system
     isCameraOn,
     hasFace,
+    isTracked = false,
     videoRef,
     isCalibrating,
     calibrationStep,
@@ -34,6 +36,24 @@ export const SubliminalEye = ({
     // This allows the video element to be rendered immediately while metrics initialize
     const safeMetrics = metrics || defaultMetrics;
 
+    // Gaze pointer: read continuously from SignalStore via rAF (gaze is no longer in React state)
+    const gazePointerRef = React.useRef(null);
+    React.useEffect(() => {
+        let animFrameId;
+        const loop = () => {
+            if (gazePointerRef.current) {
+                const signals = signalStore.getAll();
+                const x = isNaN(signals.gazeX) ? 0.5 : signals.gazeX;
+                const y = isNaN(signals.gazeY) ? 0.5 : signals.gazeY;
+                gazePointerRef.current.style.left = `${x * 100}%`;
+                gazePointerRef.current.style.top = `${y * 100}%`;
+            }
+            animFrameId = requestAnimationFrame(loop);
+        };
+        animFrameId = requestAnimationFrame(loop);
+        return () => cancelAnimationFrame(animFrameId);
+    }, []);
+
     return (
         <div className="relative flex items-center justify-center w-full h-full">
             {/* Video for Processing - Must be visible for browser to render frames
@@ -46,39 +66,22 @@ export const SubliminalEye = ({
                 muted
             />
 
-            {/* Central Dynamic Eye - Clickable */}
-            <div
-                className={`relative z-10 transform scale-150 md:scale-200 lg:scale-[${scale}] cursor-pointer`}
-                onClick={toggleCamera}
-                title={isCameraOn ? "Click to turn camera off" : "Click to turn camera on"}
-            >
+            {/* Central Dynamic Eye */}
+            <div className={`relative z-10 transform scale-150 md:scale-200 lg:scale-[${scale}]`}>
                 <DynamicEyeLogo
                     isFocused={isCameraOn}
-                    isBlinking={safeMetrics.isBlinking ?? false}
-                    gazeX={safeMetrics.gazeX ?? 0.5}
-                    gazeY={safeMetrics.gazeY ?? 0.5}
-                    eyelidOpenness={safeMetrics.eyelidOpenness ?? 0.8}
                     size={200}
-                    isOpen={isCameraOn}
-                    currentEmotion={safeMetrics.currentEmotion ?? 'neutral'}
-                    emotionConfidence={safeMetrics.emotionConfidence ?? 0}
-                    emotionActive={safeMetrics.emotionActive ?? false}
-                    breathingRate={safeMetrics.breathingRate ?? 15}
-                    breathingPhase={safeMetrics.breathingPhase ?? 0.5}
-                    pupilDilation={safeMetrics.pupilDilation ?? 0.5}
+                    isOpen={isCameraOn && isTracked}
                     animationState={animationState}
                 />
             </div>
 
-            {/* Debug Gaze Pointer */}
-            {isCameraOn && showGazePointer && safeMetrics && (
+            {/* Debug Gaze Pointer – position updated via rAF from SignalStore (no React re-render needed) */}
+            {isCameraOn && showGazePointer && (
                 <div
+                    ref={gazePointerRef}
                     className="fixed w-6 h-6 bg-red-500 rounded-full z-[100] pointer-events-none transform -translate-x-1/2 -translate-y-1/2 shadow-[0_0_10px_rgba(255,0,0,0.8)] border-2 border-white opacity-80"
-                    style={{
-                        left: `${(safeMetrics.gazeX ?? 0.5) * 100}%`,
-                        top: `${(safeMetrics.gazeY ?? 0.5) * 100}%`,
-                        transition: 'left 0.1s ease-out, top 0.1s ease-out'
-                    }}
+                    style={{ left: '50%', top: '50%' }}
                 />
             )}
 

@@ -1,4 +1,4 @@
-import { useEffect, useCallback } from 'react';
+import { useEffect, useCallback, useState } from 'react';
 import { useCameraStream } from './useCameraStream.js';
 import { useVisionPipeline } from './useVisionPipeline.js';
 import { useCalibration } from './useCalibration.js';
@@ -11,15 +11,21 @@ import { useCalibration } from './useCalibration.js';
  * @param {boolean} options.initialIsCameraOn - Whether camera starts on
  * @param {number} options.analysisFrequency - Target FPS for face analysis
  * @param {Function} options.onCameraChange - Callback when camera state changes
+ * @param {string} options.initialEyePreference - The initial eye tracking preference
  * @returns {Object}
  */
 export const useSubliminal = ({
     initialIsCameraOn = false,
     analysisFrequency = 30,
+    initialEyePreference = 'both',
     onCameraChange
 } = {}) => {
+    // Eye tracking preference (left/right/both)
+    // We lift this state up here so that we can easily re-initialize the pipeline if it changes
+    const [eyePreference, setEyePreference] = useState(initialEyePreference);
+
     // Vision pipeline (analyzers, orchestrator, animation)
-    const vision = useVisionPipeline({ analysisFrequency });
+    const vision = useVisionPipeline({ analysisFrequency, eyePreference });
 
     // Camera stream
     const camera = useCameraStream({
@@ -62,6 +68,7 @@ export const useSubliminal = ({
         metrics: getMetrics(),
         animationState: vision.animationState,
         hasFace: vision.hasFace,
+        isTracked: vision.isTracked,
 
         // Camera
         isCameraOn: camera.isCameraOn,
@@ -82,6 +89,8 @@ export const useSubliminal = ({
         // Advanced
         setManualEmotion: vision.setManualEmotion,
         analyzerManager: vision.analyzerManager,
-        orchestrator: vision.orchestrator
+        orchestrator: vision.orchestrator,
+        eyePreference,
+        setEyePreference
     };
 };

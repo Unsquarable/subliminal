@@ -2,6 +2,7 @@
 // import type { AnimationState, AnimationParameters, AnimationConfig } from '../types/animation.js';
 
 import { getDefaultConfig, loadAnimationConfig } from './loadConfig.js';
+import { debugLog } from '../utils/debug';
 
 /**
  * Animation Synthesizer
@@ -80,7 +81,7 @@ export class AnimationSynthesizer {
                 const meetsConfidence = parameters.meaningConfidence >= (meaningAnim.minConfidence || 0);
                 
                 if (meetsConfidence) {
-                    console.log('[AnimationSynthesizer] Applying meaning animation:', {
+                    debugLog('App', '[AnimationSynthesizer] Applying meaning animation:', {
                         meaning: parameters.meaning,
                         action: meaningAnim.parameters?.meaningAction,
                         confidence: parameters.meaningConfidence.toFixed(2)
@@ -91,14 +92,14 @@ export class AnimationSynthesizer {
                         priority: meaningAnim.priority || 60
                     });
                 } else {
-                    console.log('[AnimationSynthesizer] Meaning animation skipped (confidence):', {
+                    debugLog('App', '[AnimationSynthesizer] Meaning animation skipped (confidence):', {
                         meaning: parameters.meaning,
                         confidence: parameters.meaningConfidence.toFixed(2),
                         minRequired: meaningAnim.minConfidence
                     });
                 }
             } else {
-                console.log('[AnimationSynthesizer] Meaning animation not found:', {
+                debugLog('App', '[AnimationSynthesizer] Meaning animation not found:', {
                     meaning: parameters.meaning,
                     available: Object.keys(this.config.animations.meaning || {})
                 });

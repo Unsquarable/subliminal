@@ -1,5 +1,6 @@
 import { Analyzer } from '../base/Analyzer.js';
 import { layer0Config } from '../../config/layerBehaviorConfig.js';
+import { signalStore } from '../../orchestration/SignalStore.js';
 
 /**
  * Gaze Analyzer
@@ -17,15 +18,15 @@ export class GazeAnalyzer extends Analyzer {
         this.centerX = options.centerX || layer0Config.gaze.centerX;
         this.centerY = options.centerY || layer0Config.gaze.centerY;
         this.smoothingAlpha = options.smoothingAlpha || layer0Config.gaze.smoothingAlpha;
-        this.logInterval = options.logInterval || layer0Config.gaze.logIntervalMs; // Log warnings every second
-
-        // State tracking
-        this.rawGazeX = 0.5;
-        this.rawGazeY = 0.5;
         this.gazeX = 0.5;
         this.gazeY = 0.5;
+        this.rawGazeX = 0.5;
+        this.rawGazeY = 0.5;
         this.calibrationMapping = null; // {minX, maxX, minY, maxY}
         this.lastLogTime = 0;
+
+        // Eye tracking preference: 'both'(avg), 'left', 'right'
+        this.eyePreference = options.eyePreference || 'both';
     }
 
     /**
@@ -68,14 +69,23 @@ export class GazeAnalyzer extends Analyzer {
 
         // Simple gaze estimation using iris landmarks
         // Left iris: 468-473, Right iris: 473-478
-        // Use Iris center landmarks: 468 (Left), 473 (Right)
         if (landmarks[468] && landmarks[473]) {
             const leftIris = landmarks[468];
             const rightIris = landmarks[473];
 
-            // Average the two iris centers
-            const avgX = (leftIris.x + rightIris.x) / 2;
-            const avgY = (leftIris.y + rightIris.y) / 2;
+            // Select iris based on eyePreference
+            let avgX, avgY;
+            if (this.eyePreference === 'left') {
+                avgX = leftIris.x;
+                avgY = leftIris.y;
+            } else if (this.eyePreference === 'right') {
+                avgX = rightIris.x;
+                avgY = rightIris.y;
+            } else {
+                // Average the two iris centers
+                avgX = (leftIris.x + rightIris.x) / 2;
+                avgY = (leftIris.y + rightIris.y) / 2;
+            }
 
             // Map normalized coordinates (0-1) to screen coordinates
             // Inverting X because webcam is usually mirrored
@@ -96,10 +106,10 @@ export class GazeAnalyzer extends Analyzer {
             let calibratedGazeY = this.rawGazeY;
 
             if (this.calibrationMapping) {
-                const normX = (this.rawGazeX - this.calibrationMapping.minX) / 
-                             (this.calibrationMapping.maxX - this.calibrationMapping.minX);
-                const normY = (this.rawGazeY - this.calibrationMapping.minY) / 
-                             (this.calibrationMapping.maxY - this.calibrationMapping.minY);
+                const normX = (this.rawGazeX - this.calibrationMapping.minX) /
+                    (this.calibrationMapping.maxX - this.calibrationMapping.minX);
+                const normY = (this.rawGazeY - this.calibrationMapping.minY) /
+                    (this.calibrationMapping.maxY - this.calibrationMapping.minY);
                 calibratedGazeX = normX;
                 calibratedGazeY = normY;
             }
@@ -113,6 +123,14 @@ export class GazeAnalyzer extends Analyzer {
             // Normalize for eye component (0-1)
             const normalizedGazeX = Math.max(0, Math.min(1, calibratedGazeX));
             const normalizedGazeY = Math.max(0, Math.min(1, calibratedGazeY));
+
+            // Write high-frequency continuous signals directly to SignalStore
+            signalStore.update({
+                gazeX: normalizedGazeX,
+                gazeY: normalizedGazeY,
+                rawGazeX: this.rawGazeX,
+                rawGazeY: this.rawGazeY
+            });
 
             // Emit gaze event
             this.emitEvent({

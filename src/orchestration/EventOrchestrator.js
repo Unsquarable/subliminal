@@ -1,6 +1,7 @@
 import { Subject, merge, bufferTime, filter } from 'rxjs';
 import { layerConfig, getAllLayerIds } from '../config/layerBehaviorConfig.js';
 import { orchestratorConfig } from '../config/layerBehaviorConfig.js';
+import { debugLog, debugWarn } from '../utils/debug';
 // Note: JSDoc types are used instead of TypeScript type imports
 
 /**
@@ -16,7 +17,8 @@ export class EventOrchestrator {
             // Use centralized defaults from layerBehaviorConfig, allow per-instance override
             timeWindow: config.timeWindow || orchestratorConfig.timeWindowMs,
             priorityOrder: config.priorityOrder || orchestratorConfig.priorityOrder,
-            enableBlending: config.enableBlending !== false && orchestratorConfig.enableBlending
+            enableBlending: config.enableBlending !== false && orchestratorConfig.enableBlending,
+            maxEventAgeMs: config.maxEventAgeMs || 500 // TTL for events to prevent backlogs
         };
 
         // Event streams
@@ -83,7 +85,7 @@ export class EventOrchestrator {
      */
     setLayerEnabled(layerId, enabled) {
         this.layersEnabled[layerId] = enabled;
-        console.log(`[EventOrchestrator] Layer ${layerId} ${enabled ? 'enabled' : 'disabled'}`);
+        debugLog('EventOrchestrator', ` Layer ${layerId} ${enabled ? 'enabled' : 'disabled'}`);
     }
 
     /**
@@ -92,7 +94,7 @@ export class EventOrchestrator {
      */
     registerAnalyzer(analyzer) {
         if (this.analyzerStreams.has(analyzer.getId())) {
-            console.warn(`[EventOrchestrator] Analyzer ${analyzer.getId()} already registered`);
+            debugWarn('EventOrchestrator', ` Analyzer ${analyzer.getId()} already registered`);
             return;
         }
 
@@ -102,7 +104,7 @@ export class EventOrchestrator {
         // Subscribe to analyzer events and forward to combined stream
         const subscription = stream.subscribe(event => {
             if (event.type === 'meaning') {
-                console.log('[EventOrchestrator] Received meaning event from analyzer:', {
+                debugLog('App', '[EventOrchestrator] Received meaning event from analyzer:', {
                     analyzerId: analyzer.getId(),
                     eventType: event.type,
                     meaning: event.data?.meaning
@@ -112,7 +114,7 @@ export class EventOrchestrator {
         });
 
         this.subscriptions.push(subscription);
-        console.log(`[EventOrchestrator] Registered analyzer: ${analyzer.getId()}`);
+        debugLog('EventOrchestrator', ` Registered analyzer: ${analyzer.getId()}`);
     }
 
     /**
@@ -133,7 +135,7 @@ export class EventOrchestrator {
                 this.subscriptions.splice(index, 1);
             }
             this.analyzerStreams.delete(analyzerId);
-            console.log(`[EventOrchestrator] Unregistered analyzer: ${analyzerId}`);
+            debugLog('EventOrchestrator', ` Unregistered analyzer: ${analyzerId}`);
         }
     }
 
@@ -154,7 +156,7 @@ export class EventOrchestrator {
         if (!this.filteringSubscription) {
             this.filteringSubscription = this.combinedStream.subscribe(event => {
                 if (event.type === 'meaning') {
-                    console.log('[EventOrchestrator] Processing meaning event in combined stream:', {
+                    debugLog('App', '[EventOrchestrator] Processing meaning event in combined stream:', {
                         eventType: event.type,
                         meaning: event.data?.meaning,
                         allowed: this.shouldAllowEvent(event)
@@ -162,12 +164,12 @@ export class EventOrchestrator {
                 }
                 if (this.shouldAllowEvent(event)) {
                     if (event.type === 'meaning') {
-                        console.log('[EventOrchestrator] Meaning event passed filter, forwarding to buffered stream');
+                        debugLog('EventOrchestrator', ' Meaning event passed filter, forwarding to buffered stream');
                     }
                     this.filteredStream.next(event);
                 } else {
                     if (event.type === 'meaning') {
-                        console.log('[EventOrchestrator] Meaning event filtered out (layer disabled)');
+                        debugLog('EventOrchestrator', ' Meaning event filtered out (layer disabled)');
                     }
                 }
             });
@@ -180,13 +182,27 @@ export class EventOrchestrator {
         );
 
         // Subscribe to buffered events
-        const subscription = bufferedStream.subscribe(events => {
+        const subscription = bufferedStream.subscribe(rawEvents => {
+            if (rawEvents.length === 0) return;
+
+            const now = performance.now();
+
+            // Apply TTL filtering to drop stale events (prevents non-responsive latency/backlogs)
+            const events = rawEvents.filter(event => {
+                const age = now - event.timestamp;
+                if (age > this.config.maxEventAgeMs) {
+                    debugWarn('EventOrchestrator', ` Dropped stale event: ${event.type} (age: ${age}ms > TTL: ${this.config.maxEventAgeMs}ms)`);
+                    return false;
+                }
+                return true;
+            });
+
             if (events.length === 0) return;
 
             // Check if there are meaning events
             const meaningEvents = events.filter(e => e.type === 'meaning');
             if (meaningEvents.length > 0) {
-                console.log('[EventOrchestrator] Buffered meaning events:', {
+                debugLog('App', '[EventOrchestrator] Buffered meaning events:', {
                     count: meaningEvents.length,
                     meanings: meaningEvents.map(e => e.data?.meaning)
                 });
@@ -208,13 +224,13 @@ export class EventOrchestrator {
 
             // Emit synthesized event
             if (meaningEvents.length > 0) {
-                console.log('[EventOrchestrator] Emitting synthesized event with meaning events');
+                debugLog('EventOrchestrator', ' Emitting synthesized event with meaning events');
             }
             this.synthesizedStream.next(synthesized);
         });
 
         this.subscriptions.push(subscription);
-        console.log('[EventOrchestrator] Started orchestrating events');
+        debugLog('EventOrchestrator', ' Started orchestrating events');
     }
 
     /**
@@ -223,7 +239,7 @@ export class EventOrchestrator {
     stop() {
         this.subscriptions.forEach(sub => sub.unsubscribe());
         this.subscriptions = [];
-        console.log('[EventOrchestrator] Stopped orchestrating events');
+        debugLog('EventOrchestrator', ' Stopped orchestrating events');
     }
 
     /**

@@ -1,5 +1,6 @@
 import { Analyzer } from '../base/Analyzer.js';
 import { GeometricPupilDetector } from '../../services/vision/geometricPupilDetector.js';
+import { signalStore } from '../../orchestration/SignalStore.js';
 
 /**
  * Pupil Analyzer
@@ -34,7 +35,14 @@ export class PupilAnalyzer extends Analyzer {
         this.pupilFrameCounter = 0;
         this.leftPupilDilation = 0;
         this.rightPupilDilation = 0;
+        this.baselinePupilSize = 0.5; // Calibrated baseline
+        this.pupilFrameCounter = 0;
+        this.leftPupilDilation = 0;
+        this.rightPupilDilation = 0;
         this.avgPupilDilation = 0;
+
+        // Eye tracking preference: 'both'(avg), 'left', 'right'
+        this.eyePreference = options.eyePreference || 'both';
     }
 
     /**
@@ -60,7 +68,7 @@ export class PupilAnalyzer extends Analyzer {
             this.pupilFrameCounter++;
             if (this.pupilFrameCounter % this.frameThrottle === 0) {
                 try {
-                    geometricRatio = this.pupilDetector.detectPupil(landmarks);
+                    geometricRatio = this.pupilDetector.detectPupil(landmarks, this.eyePreference);
                 } catch (error) {
                     console.error('[PupilAnalyzer] Error in geometric detection:', error);
                 }
@@ -73,8 +81,8 @@ export class PupilAnalyzer extends Analyzer {
         }
 
         // Use geometric if available, otherwise fall back to blendshape
-        const pupilRatio = geometricRatio !== null ? geometricRatio : 
-                          (blendshapeRatio !== null ? blendshapeRatio : null);
+        const pupilRatio = geometricRatio !== null ? geometricRatio :
+            (blendshapeRatio !== null ? blendshapeRatio : null);
 
         if (pupilRatio !== null) {
             // Store in history
@@ -96,6 +104,9 @@ export class PupilAnalyzer extends Analyzer {
             // Store current ratio
             this.pupilDilation = pupilRatio;
             this.avgPupilDilation = pupilRatio;
+
+            // Write high-frequency continuous signal directly to SignalStore
+            signalStore.update({ pupilDilation: this.pupilDilation });
 
             // Determine if dilated or constricted (20% threshold)
             const isDilated = this.pupilDilation > (this.baselinePupilSize * 1.2);
@@ -151,7 +162,14 @@ export class PupilAnalyzer extends Analyzer {
 
         this.leftPupilDilation = Math.min(100, Math.max(0, baseDilation - (squintLeft * 30) + randomFlux));
         this.rightPupilDilation = Math.min(100, Math.max(0, baseDilation - (squintRight * 30) + randomFlux));
-        this.avgPupilDilation = (this.leftPupilDilation + this.rightPupilDilation) / 2;
+
+        if (this.eyePreference === 'left') {
+            this.avgPupilDilation = this.leftPupilDilation;
+        } else if (this.eyePreference === 'right') {
+            this.avgPupilDilation = this.rightPupilDilation;
+        } else {
+            this.avgPupilDilation = (this.leftPupilDilation + this.rightPupilDilation) / 2;
+        }
 
         // Normalize to 0-1 range (0.3-0.7 typical)
         return 0.3 + (this.avgPupilDilation / 100) * 0.4;

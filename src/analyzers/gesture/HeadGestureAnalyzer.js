@@ -3,6 +3,7 @@ import { HeadPoseTracker } from '../../services/gestures/headPoseTracker.js';
 import { GestureDetector } from '../../services/gestures/gestureDetector.js';
 import { CulturalMapper } from '../../services/gestures/culturalMapper.js';
 import { layer3Config } from '../../config/layerBehaviorConfig.js';
+import { debugLog, debugWarn, debugError } from '../../utils/debug';
 
 /**
  * Head Gesture Analyzer
@@ -49,7 +50,7 @@ export class HeadGestureAnalyzer extends Analyzer {
         // Gesture instance tracking (group micro-events into short/long gestures)
         this.gestureInstances = {};
 
-        console.log('[HeadGestureAnalyzer] Initialized:', {
+        debugLog('App', '[HeadGestureAnalyzer] Initialized:', {
             enabled: this.enabled,
             priority: this.defaultPriority,
             minConfidence: this.minConfidence,
@@ -92,7 +93,7 @@ export class HeadGestureAnalyzer extends Analyzer {
         if (!faceResult.faceLandmarks || !Array.isArray(faceResult.faceLandmarks) || faceResult.faceLandmarks.length === 0) {
             // Debug: log occasionally when landmarks are missing
             if (this.frameCount % 60 === 0) { // Log every ~2 seconds at 30fps
-                console.log('[HeadGestureAnalyzer] No face landmarks available');
+                debugLog('HeadGestureAnalyzer', ' No face landmarks available');
             }
             return;
         }
@@ -124,7 +125,7 @@ export class HeadGestureAnalyzer extends Analyzer {
                 if (this.poseExtractionCount % 60 === 0) { // Every ~2 seconds at 30fps
                     const failureRate = (this.poseExtractionFailures / this.poseExtractionCount * 100).toFixed(1);
                     if (failureRate > 50) {
-                        console.warn('[HeadGestureAnalyzer] High pose extraction failure rate:', {
+                        debugWarn('App', '[HeadGestureAnalyzer] High pose extraction failure rate:', {
                             failures: this.poseExtractionFailures,
                             total: this.poseExtractionCount,
                             rate: failureRate + '%'
@@ -136,7 +137,7 @@ export class HeadGestureAnalyzer extends Analyzer {
 
             // Process pose through gesture detector (micro-event)
             const micro = this.gestureDetector.processFrame(pose);
-            
+
             if (!micro) {
                 return;
             }
@@ -148,7 +149,7 @@ export class HeadGestureAnalyzer extends Analyzer {
 
             // Debug: log raw micro-detection occasionally
             if (micro.type === 'verticalNod' || micro.type === 'horizontalShake') {
-                console.log('[HeadGestureAnalyzer] Micro gesture detected:', {
+                debugLog('App', '[HeadGestureAnalyzer] Micro gesture detected:', {
                     type: micro.type,
                     amplitude: micro.amplitude,
                     oscillations: micro.oscillations,
@@ -163,7 +164,7 @@ export class HeadGestureAnalyzer extends Analyzer {
 
         } catch (error) {
             // Graceful error handling - don't crash the system
-            console.warn('[HeadGestureAnalyzer] Error processing gesture:', error);
+            debugWarn('HeadGestureAnalyzer', ' Error processing gesture:', error);
             this.handleError(error);
         }
     }
@@ -203,7 +204,9 @@ export class HeadGestureAnalyzer extends Analyzer {
         }
 
         let inst = this.gestureInstances[type];
+        let isNewInstance = false;
         if (!inst || !inst.active) {
+            isNewInstance = true;
             inst = {
                 active: true,
                 isLong: false,
@@ -245,20 +248,34 @@ export class HeadGestureAnalyzer extends Analyzer {
             inst.microCount >= cfg.long.minMicroCount) {
             inst.isLong = true;
 
-            // For long gestures, we may emit a 'begin' event early
-            const avgInterEventMs = inst.intervalCount > 0
-                ? inst.intervalSum / inst.intervalCount
-                : 0;
+            // If we haven't emitted begin yet, emit it now as long gesture
+            if (!inst.emittedBegin) {
+                const avgInterEventMs = inst.intervalCount > 0
+                    ? inst.intervalSum / inst.intervalCount
+                    : 0;
 
+                this.emitGestureInstance(inst, {
+                    category: 'long',
+                    phase: 'begin',
+                    microCount: inst.microCount,
+                    durationMs,
+                    avgInterEventMs,
+                });
+                inst.emittedBegin = true;
+            }
+            // Do not close instance yet; we'll wait for inactivity or max duration
+        }
+
+        // IMMEDIATELY EMIT TO ELIMINATE LATENCY
+        if (isNewInstance && !inst.emittedBegin) {
             this.emitGestureInstance(inst, {
-                category: 'long',
+                category: 'short',
                 phase: 'begin',
                 microCount: inst.microCount,
-                durationMs,
-                avgInterEventMs,
+                durationMs: 0,
+                avgInterEventMs: 0,
             });
             inst.emittedBegin = true;
-            // Do not close instance yet; we'll wait for inactivity or max duration
         }
 
         // If duration exceeds hard max, close instance now
@@ -320,7 +337,7 @@ export class HeadGestureAnalyzer extends Analyzer {
         // Only enforce a very low floor to avoid pure noise.
         const minInstanceConfidence = category === 'short' ? Math.min(this.minConfidence, 0.2) : this.minConfidence;
         if (instanceConfidence < minInstanceConfidence) {
-            console.log('[HeadGestureAnalyzer] Instance dropped (low confidence):', {
+            debugLog('App', '[HeadGestureAnalyzer] Instance dropped (low confidence):', {
                 type,
                 category,
                 instanceConfidence: instanceConfidence.toFixed(2),
@@ -333,7 +350,7 @@ export class HeadGestureAnalyzer extends Analyzer {
         }
 
         if (now - this.lastGestureTime < this.cooldown) {
-            console.log('[HeadGestureAnalyzer] Instance dropped (cooldown):', {
+            debugLog('App', '[HeadGestureAnalyzer] Instance dropped (cooldown):', {
                 type,
                 category,
                 timeSinceLast: (now - this.lastGestureTime).toFixed(0) + 'ms',
@@ -344,10 +361,11 @@ export class HeadGestureAnalyzer extends Analyzer {
         }
 
         if (category === 'short') {
-            // Single instant event at end of gesture
+            // We now emit a 'begin' phase immediately for zero-latency.
+            // On finalize, we emit 'end' (or 'instant' if begin was skipped).
             this.emitGestureInstance(inst, {
                 category: 'short',
-                phase: 'instant',
+                phase: inst.emittedBegin ? 'end' : 'instant',
                 microCount: inst.microCount,
                 durationMs,
                 avgInterEventMs,
@@ -405,7 +423,7 @@ export class HeadGestureAnalyzer extends Analyzer {
         // Interpret gesture meaning using cultural mapper
         const interpreted = this.culturalMapper.interpret(gestureForMapping);
         if (!interpreted || !interpreted.meaning) {
-            console.log('[HeadGestureAnalyzer] Gesture instance has no meaning:', {
+            debugLog('App', '[HeadGestureAnalyzer] Gesture instance has no meaning:', {
                 type,
                 category: meta.category,
                 phase: meta.phase,
@@ -443,7 +461,7 @@ export class HeadGestureAnalyzer extends Analyzer {
             priority: this.defaultPriority,
         };
 
-        console.log('[HeadGestureAnalyzer] Emitting meaning event:', {
+        debugLog('App', '[HeadGestureAnalyzer] Emitting meaning event:', {
             meaning: eventPayload.data.meaning,
             gestureType: eventPayload.data.gestureType,
             category: eventPayload.data.category,
@@ -485,12 +503,12 @@ export class HeadGestureAnalyzer extends Analyzer {
      */
     triggerMeaning(meaning) {
         if (!this.enabled) {
-            console.warn('[HeadGestureAnalyzer] Cannot trigger meaning - analyzer is disabled');
+            debugWarn('HeadGestureAnalyzer', ' Cannot trigger meaning - analyzer is disabled');
             return;
         }
 
         const now = performance.now();
-        
+
         // Map meaning to gesture type for consistency
         const meaningToGestureType = {
             'yes': 'verticalNod',
@@ -502,8 +520,8 @@ export class HeadGestureAnalyzer extends Analyzer {
 
         const gestureType = meaningToGestureType[meaning] || 'verticalNod';
 
-        console.log('[HeadGestureAnalyzer] Manual meaning trigger:', { 
-            meaning, 
+        debugLog('App', '[HeadGestureAnalyzer] Manual meaning trigger:', {
+            meaning,
             gestureType,
             enabled: this.enabled,
             eventSubject: !!this.eventSubject
@@ -529,9 +547,9 @@ export class HeadGestureAnalyzer extends Analyzer {
                 confidence: 1.0,
                 priority: this.defaultPriority
             });
-            console.log('[HeadGestureAnalyzer] Meaning event emitted successfully');
+            debugLog('HeadGestureAnalyzer', ' Meaning event emitted successfully');
         } catch (error) {
-            console.error('[HeadGestureAnalyzer] Error emitting meaning event:', error);
+            debugError('HeadGestureAnalyzer', ' Error emitting meaning event:', error);
         }
     }
 }

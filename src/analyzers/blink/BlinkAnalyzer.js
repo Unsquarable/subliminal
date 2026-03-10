@@ -1,5 +1,6 @@
 import { Analyzer } from '../base/Analyzer.js';
 import { layer4Config } from '../../config/layerBehaviorConfig.js';
+import { signalStore } from '../../orchestration/SignalStore.js';
 
 /**
  * Blink Analyzer
@@ -20,10 +21,12 @@ export class BlinkAnalyzer extends Analyzer {
         // State tracking
         this.isBlinking = false;
         this.blinkStartTime = 0;
-        this.lastBlinkTime = 0;
         this.blinkCount = 0;
         this.blinks = []; // Array of {timestamp, duration}
         this.eyelidOpenness = 0.8; // Track eyelid openness for natural movement
+
+        // Eye tracking preference: 'both'(avg), 'left', 'right'
+        this.eyePreference = options.eyePreference || 'both';
     }
 
     /**
@@ -45,7 +48,14 @@ export class BlinkAnalyzer extends Analyzer {
         // Detect blinks
         const leftBlink = blendshapes.categories.find(c => c.categoryName === 'eyeBlinkLeft')?.score || 0;
         const rightBlink = blendshapes.categories.find(c => c.categoryName === 'eyeBlinkRight')?.score || 0;
-        const avgBlink = (leftBlink + rightBlink) / 2;
+        let avgBlink;
+        if (this.eyePreference === 'left') {
+            avgBlink = leftBlink;
+        } else if (this.eyePreference === 'right') {
+            avgBlink = rightBlink;
+        } else {
+            avgBlink = (leftBlink + rightBlink) / 2;
+        }
 
         // Extract eyelid openness (for natural eyelid movement)
         const eyeWideLeft = blendshapes.categories.find(c => c.categoryName === 'eyeWideLeft')?.score || 0;
@@ -53,12 +63,23 @@ export class BlinkAnalyzer extends Analyzer {
         const eyeSquintLeft = blendshapes.categories.find(c => c.categoryName === 'eyeSquintLeft')?.score || 0;
         const eyeSquintRight = blendshapes.categories.find(c => c.categoryName === 'eyeSquintRight')?.score || 0;
 
-        // Calculate average eyelid openness (0 = squinted/closed, 1 = wide open)
-        // Base is 0.8 (normal relaxed state), reduced by squinting, increased by wide eyes
-        const avgEyeWide = (eyeWideLeft + eyeWideRight) / 2;
-        const avgEyeSquint = (eyeSquintLeft + eyeSquintRight) / 2;
+        let avgEyeWide, avgEyeSquint;
+        if (this.eyePreference === 'left') {
+            avgEyeWide = eyeWideLeft;
+            avgEyeSquint = eyeSquintLeft;
+        } else if (this.eyePreference === 'right') {
+            avgEyeWide = eyeWideRight;
+            avgEyeSquint = eyeSquintRight;
+        } else {
+            avgEyeWide = (eyeWideLeft + eyeWideRight) / 2;
+            avgEyeSquint = (eyeSquintLeft + eyeSquintRight) / 2;
+        }
+
         const eyelidOpenness = 0.8 - (avgEyeSquint * 0.6) + (avgEyeWide * 0.3);
         this.eyelidOpenness = Math.max(0.2, Math.min(1, eyelidOpenness));
+
+        // Update continuous signal store directly (bypasses React loop)
+        signalStore.update({ eyelidOpenness: this.eyelidOpenness });
 
         // Detect blink state changes
         const wasBlinking = this.isBlinking;
@@ -131,7 +152,7 @@ export class BlinkAnalyzer extends Analyzer {
      */
     triggerBlink(duration = 300) {
         const timestamp = Date.now();
-        
+
         // Emit blink start state immediately
         this.emitEvent({
             type: 'blink_state',
@@ -152,7 +173,7 @@ export class BlinkAnalyzer extends Analyzer {
         const interval = 50; // Emit every 50ms (matches EventOrchestrator buffer window)
         const intervals = Math.floor(duration / interval);
         let intervalCount = 0;
-        
+
         const intervalId = setInterval(() => {
             intervalCount++;
             if (intervalCount < intervals) {
