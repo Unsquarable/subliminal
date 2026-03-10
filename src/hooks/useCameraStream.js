@@ -26,6 +26,12 @@ export const useCameraStream = ({
     const videoElementReadyRef = useRef(false);
     const pendingStartRef = useRef(false);
     const streamRef = useRef(null);
+    // Keep a ref to the latest isCameraOn so startStream never has it as a dep
+    const isCameraOnRef = useRef(isCameraOn);
+    // Keep a stable ref to onStreamReady so startStream doesn't re-create on prop change
+    const onStreamReadyRef = useRef(onStreamReady);
+    useEffect(() => { onStreamReadyRef.current = onStreamReady; }, [onStreamReady]);
+    useEffect(() => { isCameraOnRef.current = isCameraOn; }, [isCameraOn]);
 
     // Toggle camera
     const toggleCamera = useCallback(() => {
@@ -38,9 +44,9 @@ export const useCameraStream = ({
         });
     }, [onCameraChange]);
 
-    // Start camera stream
+    // Start camera stream — stable function (no isCameraOn in deps, read via ref)
     const startStream = useCallback(async () => {
-        if (!isCameraOn || !isFocusedRef.current || !videoRef.current) return;
+        if (!isCameraOnRef.current || !isFocusedRef.current || !videoRef.current) return;
         if (streamRef.current?.active) return; // Already streaming
 
         try {
@@ -49,14 +55,13 @@ export const useCameraStream = ({
 
             if (videoRef.current) {
                 videoRef.current.srcObject = stream;
-                await videoRef.current.play().catch(() => {});
-                onStreamReady?.(videoRef.current);
+                await videoRef.current.play().catch(() => { });
+                onStreamReadyRef.current?.(videoRef.current);
             }
         } catch (err) {
-            // Errors are important - keep visible
             console.error('[useCameraStream] Failed:', err.name);
         }
-    }, [isCameraOn, onStreamReady]);
+    }, []); // stable — no deps that change
 
     // Stop camera stream
     const stopStream = useCallback(() => {
@@ -98,7 +103,8 @@ export const useCameraStream = ({
         };
     }, [startStream, stopStream]);
 
-    // Handle camera state changes
+    // Handle camera state changes — NO cleanup teardown here to avoid flicker.
+    // The stream is only stopped explicitly when isCameraOn goes false.
     useEffect(() => {
         if (isCameraOn && isFocusedRef.current) {
             if (videoElementReadyRef.current) {
@@ -110,9 +116,12 @@ export const useCameraStream = ({
             pendingStartRef.current = false;
             stopStream();
         }
-
-        return stopStream;
+        // No `return stopStream` — that caused the flicker by stopping the
+        // stream on every re-render of this effect before the new one ran.
     }, [isCameraOn, startStream, stopStream]);
+
+    // Teardown only on unmount
+    useEffect(() => () => stopStream(), [stopStream]);
 
     // Callback ref for video element
     const setVideoRef = useCallback((element) => {
