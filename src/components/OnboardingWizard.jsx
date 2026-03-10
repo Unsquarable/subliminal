@@ -2,83 +2,110 @@ import React, { useState, useEffect, useRef } from 'react';
 
 const STORAGE_KEY = 'subliminal_onboarded';
 
+/**
+ * Wizard steps – each defines:
+ *   title/body: text content
+ *   target: CSS selector of the element to spotlight (null = no spotlight)
+ *   cardPosition: where to position the dialog card relative to viewport
+ *     'center' | 'bottom-right' | 'left' | 'right'
+ */
 const STEPS = [
     {
         id: 'welcome',
         title: 'Welcome to Subliminal',
-        body: 'Subliminal is an eye-tracking and behaviour awareness system that mirrors your attention in real-time using just your webcam — no special hardware required.',
-        arrow: null,
-        cta: 'Get started'
+        body: 'A real-time behaviour-awareness system that mirrors your attention using just your webcam — no special hardware.',
+        target: null,
+        cardPosition: 'center',
+        cta: 'Get started →',
     },
     {
         id: 'camera',
-        title: 'Enable Your Camera',
-        body: 'Click the camera icon in the bottom-right corner to start tracking. Your browser will ask for camera permission — click "Allow".',
-        arrow: 'bottom-right',
-        cta: 'Got it'
+        title: 'Enable your camera',
+        body: 'Click the camera icon in the bottom-right control bar to start tracking. Your browser will ask for camera permission — click Allow.',
+        target: '#control-menu-box',
+        cardPosition: 'bottom-left',
+        cta: 'Got it →',
     },
     {
         id: 'layer1',
         title: 'Layer 1 – Mirroring',
-        body: 'The eye mirrors your gaze, pupil size, and breathing rhythm in real-time. This is the continuous, always-active foundation layer.',
-        layer: 'left-top',
-        cta: 'Next'
+        body: 'Gaze, pupil size, and breathing rhythm are mirrored continuously in the eye. Always active.',
+        target: null,
+        cardPosition: 'left',
+        cta: 'Next →',
     },
     {
         id: 'layer2',
         title: 'Layer 2 – Emotions',
-        body: 'Sustained facial expressions — happiness, sadness, surprise, anger — are detected after about one second of hold time.',
-        layer: 'left-bottom',
-        cta: 'Next'
+        body: 'Facial expressions (happy, sad, angry, surprised) are detected after ~1 second of sustained expression.',
+        target: null,
+        cardPosition: 'left',
+        cta: 'Next →',
     },
     {
         id: 'layer3',
         title: 'Layer 3 – Meaning',
-        body: 'Head gestures like nodding (yes), shaking (no), or a sideways wobble (maybe) are recognised and reflected in the eye\'s animations.',
-        layer: 'right-top',
-        cta: 'Next'
+        body: 'Head gestures — nodding (yes), shaking (no), a lateral wobble (maybe) — are recognised and animated.',
+        target: null,
+        cardPosition: 'right',
+        cta: 'Next →',
     },
     {
         id: 'layer4',
         title: 'Layer 4 – States',
-        body: 'Blinking is detected and animated. If you look away for more than a second, the eye enters a "disengaged" state with a drowsy, wandering gaze.',
-        layer: 'right-bottom',
-        cta: 'Done'
+        body: 'Blink detection and engagement. When you look away for a second the eye goes drowsy and starts to wander.',
+        target: null,
+        cardPosition: 'right',
+        cta: 'Done',
     },
 ];
 
-// Animated arrow pointing toward a corner of the screen
-function CornerArrow({ direction }) {
-    const arrowStyle = {
+// Compute spotlight rect from a CSS selector
+function useSpotlight(selector) {
+    const [rect, setRect] = useState(null);
+
+    useEffect(() => {
+        if (!selector) { setRect(null); return; }
+
+        const update = () => {
+            const el = document.querySelector(selector);
+            if (el) {
+                const r = el.getBoundingClientRect();
+                setRect({ top: r.top, left: r.left, width: r.width, height: r.height });
+            } else {
+                setRect(null);
+            }
+        };
+
+        update();
+        window.addEventListener('resize', update);
+        return () => window.removeEventListener('resize', update);
+    }, [selector]);
+
+    return rect;
+}
+
+// Card position styles
+function cardStyle(position) {
+    const base = {
         position: 'fixed',
         zIndex: 10001,
-        pointerEvents: 'none',
+        width: 'min(380px, 90vw)',
+        pointerEvents: 'auto',
     };
 
-    if (direction === 'bottom-right') {
-        arrowStyle.bottom = '90px';
-        arrowStyle.right = '28px';
+    switch (position) {
+        case 'center':
+            return { ...base, top: '50%', left: '50%', transform: 'translate(-50%, -50%)' };
+        case 'bottom-left':
+            return { ...base, bottom: '100px', left: '24px' };
+        case 'left':
+            return { ...base, top: '50%', left: '110px', transform: 'translateY(-50%)' };
+        case 'right':
+            return { ...base, top: '50%', right: '110px', transform: 'translateY(-50%)' };
+        default:
+            return { ...base, top: '50%', left: '50%', transform: 'translate(-50%, -50%)' };
     }
-
-    return (
-        <div style={arrowStyle} className="flex flex-col items-center animate-bounce">
-            <svg
-                width="32" height="48" viewBox="0 0 32 48" fill="none"
-                style={{ transform: direction === 'bottom-right' ? 'rotate(180deg)' : undefined }}
-            >
-                <path
-                    d="M16 0 L16 36 M4 24 L16 40 L28 24"
-                    stroke="#a855f7" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round"
-                />
-            </svg>
-            <div
-                className="text-xs font-semibold mt-1 px-2 py-0.5 rounded-full"
-                style={{ background: 'rgba(168,85,247,0.2)', color: '#a855f7', border: '1px solid rgba(168,85,247,0.5)' }}
-            >
-                Click here
-            </div>
-        </div>
-    );
 }
 
 export function OnboardingWizard({ onComplete, forceShow = false }) {
@@ -113,91 +140,153 @@ export function OnboardingWizard({ onComplete, forceShow = false }) {
         }
     };
 
+    const current = STEPS[step];
+    const spotlightRect = useSpotlight(visible ? current.target : null);
+    const progress = ((step + 1) / STEPS.length) * 100;
+
     if (!visible) return null;
 
-    const current = STEPS[step];
-    const isLast = step === STEPS.length - 1;
-    const progress = ((step + 1) / STEPS.length) * 100;
+    // Build the SVG clip path: full screen minus the spotlight rectangle
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const pad = 8; // padding around the highlighted element
+
+    let clipPath = null;
+    if (spotlightRect) {
+        const { top, left, width, height } = spotlightRect;
+        const x = left - pad;
+        const y = top - pad;
+        const w = width + pad * 2;
+        const h = height + pad * 2;
+        const r = 14; // border radius of cutout
+        clipPath = `M0,0 H${vw} V${vh} H0 Z M${x + r},${y} H${x + w - r} Q${x + w},${y} ${x + w},${y + r} V${y + h - r} Q${x + w},${y + h} ${x + w - r},${y + h} H${x + r} Q${x},${y + h} ${x},${y + h - r} V${y + r} Q${x},${y} ${x + r},${y} Z`;
+    }
 
     return (
         <>
-            {/* Backdrop */}
+            {/* Semi-transparent dim overlay — NO blur so UI remains readable underneath */}
             <div
-                className="fixed inset-0 z-[10000] bg-black/60 backdrop-blur-sm"
+                style={{ position: 'fixed', inset: 0, zIndex: 10000, pointerEvents: 'auto' }}
                 onClick={dismiss}
                 aria-hidden="true"
-            />
+            >
+                {spotlightRect ? (
+                    // Overlay with a cutout hole over the target element
+                    <svg
+                        width={vw}
+                        height={vh}
+                        style={{ position: 'absolute', inset: 0, display: 'block' }}
+                        aria-hidden="true"
+                    >
+                        <defs>
+                            <clipPath id="spotlight-clip">
+                                <path d={clipPath} fillRule="evenodd" />
+                            </clipPath>
+                        </defs>
+                        <rect
+                            x="0" y="0" width={vw} height={vh}
+                            fill="rgba(0,0,0,0.6)"
+                            clipPath="url(#spotlight-clip)"
+                        />
+                        {/* Glowing ring around the highlighted element */}
+                        <rect
+                            x={spotlightRect.left - pad}
+                            y={spotlightRect.top - pad}
+                            width={spotlightRect.width + pad * 2}
+                            height={spotlightRect.height + pad * 2}
+                            rx={14}
+                            fill="none"
+                            stroke="#a855f7"
+                            strokeWidth="2"
+                            opacity="0.9"
+                        />
+                    </svg>
+                ) : (
+                    <div style={{ position: 'absolute', inset: 0, background: 'rgba(0,0,0,0.5)' }} />
+                )}
+            </div>
 
-            {/* Arrow indicator */}
-            {current.arrow && <CornerArrow direction={current.arrow} />}
-
-            {/* Card */}
+            {/* Floating card — click doesn't bubble to backdrop */}
             <div
-                className="fixed z-[10001] left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[min(480px,90vw)]"
+                style={cardStyle(current.cardPosition)}
                 onClick={e => e.stopPropagation()}
                 role="dialog"
                 aria-modal="true"
                 aria-labelledby="wizard-title"
             >
                 <div
-                    className="rounded-3xl shadow-2xl border p-8 flex flex-col gap-5"
                     style={{
-                        background: 'var(--bg-secondary, #1a1a2e)',
-                        borderColor: 'var(--border, rgba(255,255,255,0.08))',
-                        backdropFilter: 'blur(24px)',
+                        background: 'rgba(15,10,30,0.95)',
+                        border: '1px solid rgba(168,85,247,0.25)',
+                        borderRadius: '20px',
+                        padding: '24px',
+                        boxShadow: '0 24px 64px rgba(0,0,0,0.6), 0 0 0 1px rgba(168,85,247,0.1)',
+                        display: 'flex',
+                        flexDirection: 'column',
+                        gap: '16px',
                     }}
                 >
                     {/* Progress bar */}
-                    <div className="w-full h-1 rounded-full" style={{ background: 'rgba(255,255,255,0.08)' }}>
+                    <div style={{ width: '100%', height: '3px', borderRadius: '9999px', background: 'rgba(255,255,255,0.08)' }}>
                         <div
-                            className="h-1 rounded-full transition-all duration-500"
-                            style={{ width: `${progress}%`, background: 'linear-gradient(90deg, #7c3aed, #a855f7)' }}
+                            style={{
+                                height: '3px',
+                                borderRadius: '9999px',
+                                width: `${progress}%`,
+                                background: 'linear-gradient(90deg, #7c3aed, #a855f7)',
+                                transition: 'width 0.4s ease',
+                            }}
                         />
                     </div>
 
                     {/* Step badge */}
-                    <div className="flex items-center gap-2">
-                        <span
-                            className="text-xs font-bold px-2.5 py-0.5 rounded-full"
-                            style={{ background: 'rgba(168,85,247,0.15)', color: '#a855f7', border: '1px solid rgba(168,85,247,0.3)' }}
-                        >
+                    <div>
+                        <span style={{
+                            fontSize: '11px', fontWeight: 700, padding: '2px 10px',
+                            borderRadius: '9999px', background: 'rgba(168,85,247,0.15)',
+                            color: '#a855f7', border: '1px solid rgba(168,85,247,0.3)',
+                        }}>
                             {step + 1} / {STEPS.length}
                         </span>
                     </div>
 
-                    {/* Content */}
+                    {/* Text */}
                     <div>
                         <h2
                             id="wizard-title"
-                            className="text-xl font-bold mb-2"
-                            style={{ color: 'var(--text-primary, #fff)' }}
+                            style={{ color: '#fff', fontSize: '17px', fontWeight: 700, marginBottom: '8px' }}
                         >
                             {current.title}
                         </h2>
-                        <p
-                            className="text-sm leading-relaxed"
-                            style={{ color: 'var(--text-secondary, rgba(255,255,255,0.65))' }}
-                        >
+                        <p style={{ color: 'rgba(255,255,255,0.65)', fontSize: '13px', lineHeight: 1.6, margin: 0 }}>
                             {current.body}
                         </p>
                     </div>
 
                     {/* Actions */}
-                    <div className="flex items-center justify-between pt-1">
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                         <button
                             onClick={dismiss}
-                            className="text-xs underline underline-offset-2 opacity-50 hover:opacity-80 transition-opacity"
-                            style={{ color: 'var(--text-secondary, rgba(255,255,255,0.5))' }}
+                            style={{
+                                fontSize: '12px', color: 'rgba(255,255,255,0.35)',
+                                background: 'none', border: 'none', cursor: 'pointer',
+                                textDecoration: 'underline', padding: 0,
+                            }}
                         >
                             Skip tour
                         </button>
-
                         <button
                             onClick={next}
-                            className="px-5 py-2 rounded-xl font-semibold text-sm text-white transition-all active:scale-95 hover:brightness-110"
-                            style={{ background: 'linear-gradient(135deg, #7c3aed, #a855f7)' }}
+                            style={{
+                                padding: '8px 20px', borderRadius: '12px', border: 'none',
+                                fontWeight: 600, fontSize: '13px', color: '#fff',
+                                background: 'linear-gradient(135deg, #7c3aed, #a855f7)',
+                                cursor: 'pointer', transition: 'filter 0.15s',
+                            }}
+                            onMouseEnter={e => e.target.style.filter = 'brightness(1.15)'}
+                            onMouseLeave={e => e.target.style.filter = ''}
                         >
-                            {current.cta} {!isLast && '→'}
+                            {current.cta}
                         </button>
                     </div>
                 </div>
