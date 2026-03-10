@@ -1,66 +1,87 @@
 import React from 'react';
+import { debugLog } from '../utils/debug';
+import { signalStore } from '../orchestration/SignalStore.js';
 
 export const DynamicEyeLogo = ({
     isFocused,
-    isBlinking = false,
-    gazeX = 0.5,
-    gazeY = 0.5,
-    eyelidOpenness = 0.8,
-    size = 64,
     isOpen = true,
-    currentEmotion = 'neutral',
-    emotionConfidence = 0,
-    emotionActive = false,
-    breathingRate = 15, // Default breathing rate (BPM)
-    breathingPhase = null, // 0-1, current phase in breathing cycle (null = use free-running)
-    pupilDilation = 0.5, // 0-1, real-time pupil dilation ratio (0.5 = baseline)
-    animationState = null // New: Optional animation state from synthesizer
+    size = 64,
+    animationState = null // Discrete animation state from synthesizer
 }) => {
-    // Meaning animation state
+    // Extract discrete states from animationState
+    const params = animationState?.parameters || {};
+    const isBlinking = params.isBlinking || false;
+    const currentEmotion = params.emotion || 'neutral';
+    const emotionConfidence = params.emotionConfidence || 0;
+    const emotionActive = params.emotionActive || false;
+
+    // Meaning animation state (discrete)
     const [meaningBlinkState, setMeaningBlinkState] = React.useState({ isBlinking: false, count: 0, targetCount: 0 });
     const [readingGaze, setReadingGaze] = React.useState({ x: 0.5, y: 0.5, active: false });
     const meaningBlinkTimerRef = React.useRef(null);
     const readingAnimationRef = React.useRef(null); // Ref for reading animation frame
     const isAnimatingRef = React.useRef(false); // Prevent effect from re-running during animation
 
-    // If animationState is provided, use it to override individual props
-    if (animationState && animationState.parameters) {
-        const params = animationState.parameters;
-        isBlinking = params.isBlinking !== undefined ? params.isBlinking : isBlinking;
-        gazeX = params.gazeX !== undefined ? params.gazeX : gazeX;
-        gazeY = params.gazeY !== undefined ? params.gazeY : gazeY;
-        eyelidOpenness = params.eyelidOpenness !== undefined ? params.eyelidOpenness : eyelidOpenness;
-        currentEmotion = params.emotion !== undefined ? params.emotion : currentEmotion;
-        emotionConfidence = params.emotionConfidence !== undefined ? params.emotionConfidence : emotionConfidence;
-        emotionActive = params.emotionActive !== undefined ? params.emotionActive : emotionActive;
-        breathingPhase = params.breathingPhase !== undefined ? params.breathingPhase : breathingPhase;
-        // Note: pupilDilation is derived from pupilScale in animationState
-    }
+    // --- CONTINUOUS SIGNAL PERFORMANCE ENHANCEMENT ---
+    // Create a ref for the latest discrete state to pass into the fast requestAnimationFrame loop
+    const effectiveIsBlinking = meaningBlinkState.isBlinking || isBlinking;
+
+    const discreteStateRef = React.useRef({
+        isFocused,
+        isOpen,
+        effectiveIsBlinking,
+        currentEmotion,
+        emotionConfidence,
+        emotionActive,
+        readingGaze,
+        isDisengaged: currentEmotion === 'disengaged' && emotionActive
+    });
+
+    React.useEffect(() => {
+        discreteStateRef.current = {
+            isFocused,
+            isOpen,
+            effectiveIsBlinking,
+            currentEmotion,
+            emotionConfidence,
+            emotionActive,
+            readingGaze,
+            isDisengaged: currentEmotion === 'disengaged' && emotionActive
+        };
+    });
+
+    // SVG Element Refs for imperative continuous animation (bypassing React re-renders)
+    const outerEyeRef = React.useRef(null);
+    const whiteEyeRef = React.useRef(null);
+    const irisRef = React.useRef(null);
+    const pupilRef = React.useRef(null);
+    const lightRef = React.useRef(null);
+    const closedLineRef = React.useRef(null);
+    const clipEllipseRef = React.useRef(null); // The clip path must match whiteEye
+
+    // Physics state for smooth interpolation across frames
+    const physicsStateRef = React.useRef({
+        currentHeight: 5, // Starts closed
+        animatedPupilScale: 1.0,
+        wanderTarget: { x: 0.5, y: 0.5 },
+        lastWanderTime: 0
+    });
 
     // Handle meaning animations (Layer 3 - head gesture responses)
     React.useEffect(() => {
         if (!animationState?.parameters) return;
 
-        const params = animationState.parameters;
-        const meaningAction = params.meaningAction;
-        const meaningActive = params.meaningActive;
+        const p = animationState.parameters;
+        const meaningAction = p.meaningAction;
+        const meaningActive = p.meaningActive;
+        const meaningPhase = p.meaningPhase;
 
-        console.log('[DynamicEyeLogo] Meaning animation effect:', {
-            meaningActive,
-            meaningAction,
-            meaning: params.meaning,
-            hasParams: !!params,
-            isAnimating: isAnimatingRef.current
-        });
-
-        // If already animating, don't restart (prevents re-running during animation)
+        // If already animating, don't restart
         if (isAnimatingRef.current) {
-            console.log('[DynamicEyeLogo] Animation already in progress, skipping');
             return;
         }
 
-        if (!meaningActive || !meaningAction) {
-            // Clear any ongoing meaning animation only if not currently animating
+        if (!meaningActive || !meaningAction || meaningPhase === 'end') {
             if (!isAnimatingRef.current) {
                 if (meaningBlinkTimerRef.current) {
                     clearTimeout(meaningBlinkTimerRef.current);
@@ -71,101 +92,62 @@ export const DynamicEyeLogo = ({
             return;
         }
 
-        console.log('[DynamicEyeLogo] Starting meaning animation:', {
-            action: meaningAction,
-            blinkCount: params.blinkCount,
-            blinkDuration: params.blinkDuration
-        });
-
         // Handle different meaning actions
         if (meaningAction === 'blink' || meaningAction === 'quickBlink' || meaningAction === 'slowBlink') {
-            const blinkCount = params.blinkCount || 1;
-            const blinkDuration = params.blinkDuration || 800;
-            const blinkInterval = params.blinkInterval || 300;
+            const blinkCount = p.blinkCount || 1;
+            const blinkDuration = p.blinkDuration || 800;
+            const blinkInterval = p.blinkInterval || 300;
 
-            // Mark as animating
             isAnimatingRef.current = true;
-
-            // Start blink sequence
             let currentCount = 0;
+
             const performBlink = () => {
                 if (currentCount < blinkCount) {
-                    console.log('[DynamicEyeLogo] Performing blink:', { currentCount: currentCount + 1, blinkDuration });
                     setMeaningBlinkState({ isBlinking: true, count: currentCount + 1, targetCount: blinkCount });
                     currentCount++;
 
-                    // End blink after duration
                     meaningBlinkTimerRef.current = setTimeout(() => {
                         setMeaningBlinkState(prev => ({ ...prev, isBlinking: false }));
-
-                        // If more blinks needed, schedule next one
                         if (currentCount < blinkCount) {
                             meaningBlinkTimerRef.current = setTimeout(performBlink, blinkInterval);
                         } else {
-                            // All blinks complete
-                            console.log('[DynamicEyeLogo] Blink sequence complete');
                             meaningBlinkTimerRef.current = null;
                             isAnimatingRef.current = false;
                         }
                     }, blinkDuration);
                 }
             };
-
             performBlink();
-        } else if (meaningAction === 'doubleBlink') {
-            // Double blink: two rapid blinks
-            const blinkDuration = params.blinkDuration || 400;
-            const blinkInterval = params.blinkInterval || 400;
 
-            // Mark as animating
+        } else if (meaningAction === 'doubleBlink') {
+            const blinkDuration = p.blinkDuration || 400;
+            const blinkInterval = p.blinkInterval || 400;
             isAnimatingRef.current = true;
 
-            console.log('[DynamicEyeLogo] Starting double blink:', { blinkDuration, blinkInterval });
-
-            // First blink
             setMeaningBlinkState({ isBlinking: true, count: 1, targetCount: 2 });
             meaningBlinkTimerRef.current = setTimeout(() => {
-                // End first blink
                 setMeaningBlinkState({ isBlinking: false, count: 1, targetCount: 2 });
-                console.log('[DynamicEyeLogo] First blink complete, waiting for interval');
-
-                // Wait for interval, then start second blink
                 meaningBlinkTimerRef.current = setTimeout(() => {
-                    console.log('[DynamicEyeLogo] Starting second blink');
                     setMeaningBlinkState({ isBlinking: true, count: 2, targetCount: 2 });
-
-                    // End second blink
                     meaningBlinkTimerRef.current = setTimeout(() => {
                         setMeaningBlinkState({ isBlinking: false, count: 2, targetCount: 2 });
-                        console.log('[DynamicEyeLogo] Double blink complete');
                         meaningBlinkTimerRef.current = null;
                         isAnimatingRef.current = false;
                     }, blinkDuration);
                 }, blinkInterval);
             }, blinkDuration);
-            console.log('[DynamicEyeLogo] Eye roll:', {
-                pupilOffsetX: params.pupilOffsetX,
-                pupilOffsetY: params.pupilOffsetY
-            });
-        } else if (meaningAction === 'reading') {
-            // Reading animation: scan lines left to right
-            // Conflict avoidance: Lock animation for 5 seconds as requested
-            const duration = 5000;
-            const speed = params.speed || 2500; // Slower scan (2.5s per line)
 
-            // Mark as animating
+        } else if (meaningAction === 'reading') {
+            const duration = 5000;
+            const speed = p.speed || 2500;
             isAnimatingRef.current = true;
-            console.log('[DynamicEyeLogo] Starting reading animation (5s lock):', { speed, duration });
 
             let startTime = Date.now();
             let currentLine = 0;
 
             const animateReading = () => {
                 const elapsed = Date.now() - startTime;
-
-                // Stop after duration
                 if (elapsed >= duration) {
-                    console.log('[DynamicEyeLogo] Reading complete (duration)');
                     isAnimatingRef.current = false;
                     setReadingGaze({ x: 0.5, y: 0.5, active: false });
                     readingAnimationRef.current = null;
@@ -173,270 +155,208 @@ export const DynamicEyeLogo = ({
                 }
 
                 const lineProgress = (elapsed % speed) / speed;
-
-                // Scan RIGHT to LEFT (0.8 to 0.2) as requested
-                // "bottom right to bottom left"
                 const x = 0.8 - lineProgress * 0.6;
-
-                // Debug: Log every ~100ms
-                // if (Math.floor(elapsed / 100) % 5 === 0) {
-                //      console.log('[DynamicEyeLogo] Reading x:', x.toFixed(3), 'progress:', lineProgress.toFixed(2));
-                // }
-
-                // Calculate Y position based on line number
-                // "bottom" implies looking down, so Y > 0.5.
-                // Let's range from 0.7 to 0.85
-                // We can still use currentLine to shift slightly down for each line
-                // but keep it in the "bottom" region.
                 const baseY = 0.7 + (currentLine % 3) * 0.05;
 
                 setReadingGaze({ x, y: baseY, active: true });
 
-                // Move to next line logic
-                if (lineProgress > 0.98) { // Near end of line (Left side)
-                    // Will snap back to Right (0.8) naturally when modulo wraps
-                }
-
-                // Increment line counter when wrapping
                 if (lineProgress < 0.02 && elapsed > speed * 0.5) {
                     const calculatedLine = Math.floor(elapsed / speed);
                     if (calculatedLine > currentLine) {
                         currentLine = calculatedLine;
                     }
                 }
-
                 readingAnimationRef.current = requestAnimationFrame(animateReading);
             };
-
             readingAnimationRef.current = requestAnimationFrame(animateReading);
         }
 
         return () => {
-            // Only cleanup if not currently animating (to prevent interrupting active animations)
             if (!isAnimatingRef.current) {
                 if (meaningBlinkTimerRef.current) {
                     clearTimeout(meaningBlinkTimerRef.current);
                     meaningBlinkTimerRef.current = null;
                 }
-                // Also cleanup reading if not validating
                 if (readingAnimationRef.current) {
                     cancelAnimationFrame(readingAnimationRef.current);
                     readingAnimationRef.current = null;
                     setReadingGaze({ x: 0.5, y: 0.5, active: false });
                 }
             }
-
         };
-    }, [animationState?.parameters?.meaningActive, animationState?.parameters?.meaningAction, animationState?.parameters?.meaning]);
+    }, [animationState?.parameters?.meaningActive, animationState?.parameters?.meaningAction, animationState?.parameters?.meaning, animationState?.parameters?.meaningPhase]);
 
-    // Apply meaning blink state to isBlinking (must be after state is set)
-    const effectiveIsBlinking = meaningBlinkState.isBlinking || isBlinking;
-    // Eye state: 0 = closed, 1 = open
-    // Use effectiveIsBlinking which includes meaning animations
-    const eyeOpenAmount = (isOpen && isFocused && !effectiveIsBlinking) ? 1 : 0;
-
-    // Emotion-to-eyelid mapping (upper and lower positions: 0-1 range)
-    // Enhanced ranges for more dramatic expressions
-    const emotionMap = {
-        neutral: { upper: 0.65, lower: 0.65, pupilScale: 1.0 },
-        happy: { upper: 0.6, lower: 0.85 },     // Much more squinted (joyful eyes)
-        sad: { upper: 0.15, lower: 0.45 },      // Very droopy (heavy, tired)
-        angry: { upper: 0.25, lower: 0.7 },     // Very narrow (intense glare)
-        surprised: { upper: 1.0, lower: 0.15 }, // Maximum wide (shocked)
-        thinking: { upper: 0.5, lower: 0.5, pupilScale: 1.4 },  // Enlarged pupils (cognitive load)
-        focused: { upper: 0.5, lower: 0.5, pupilScale: 0.6 },   // Shrunken pupils (intense focus)
-        disengaged: { upper: 0.35, lower: 0.5, pupilScale: 1.0 }     // Half-closed, disengaged
-    };
-
-    // Calculate effective eyelid positions and pupil scale
-    let upperEyelidPos = 0.5;
-    let lowerEyelidPos = 0.5;
-    let pupilScale = 1.0;
-
-    // Calculate pupil scale FIRST - for thinking/focused, always apply regardless of emotionActive
-    // This prevents flickering when emotionActive toggles  
-    const emotionData = emotionMap[currentEmotion] || emotionMap.neutral;
-    if (emotionData.pupilScale !== undefined) {
-        pupilScale = emotionData.pupilScale;
-    }
-
-    // Modulate pupil scale by real-time dilation
-    // pupilDilation: 0.0-1.0 (typical range: 0.3-0.7)
-    // Map to scale multiplier: 0.7-1.3 (±30% around baseline)
-    // Formula: multiplier = 0.7 + (pupilDilation * 0.6)
-    const dilationMultiplier = 0.7 + (pupilDilation * 0.6);
-    pupilScale *= dilationMultiplier;
-
-    // Use Web Animations API for smooth pupil scaling (not interrupted by re-renders)
-    const pupilRef = React.useRef(null);
-    const currentAnimationRef = React.useRef(null);
-    const [animatedPupilScale, setAnimatedPupilScale] = React.useState(1.0);
-
+    // THE HIGH-PERFORMANCE ANIMATION LOOP
+    // Bypasses React and runs natively at 60fps against the browser using SignalStore
     React.useEffect(() => {
-        if (!pupilRef.current) return;
-
-        const targetScale = emotionData.pupilScale !== undefined ? emotionData.pupilScale : 1.0;
-
-        // Only animate if scale actually changed
-        if (Math.abs(targetScale - animatedPupilScale) < 0.01) return;
-
-        // Cancel any existing animation
-        if (currentAnimationRef.current) {
-            currentAnimationRef.current.cancel();
-        }
-
-        // Create Web Animation for smooth pupil scaling
-        const animation = pupilRef.current.animate(
-            [
-                { r: `${8 * animatedPupilScale}px` },
-                { r: `${8 * targetScale}px` }
-            ],
-            {
-                duration: 5000,
-                easing: 'ease-in-out',
-                fill: 'forwards'
-            }
-        );
-
-        currentAnimationRef.current = animation;
-
-        // Update state when animation completes
-        animation.onfinish = () => {
-            setAnimatedPupilScale(targetScale);
+        let animationFrameId;
+        const emotionMap = {
+            neutral: { upper: 0.65, lower: 0.65, pupilScale: 1.0 },
+            happy: { upper: 0.6, lower: 0.85 },
+            sad: { upper: 0.15, lower: 0.45 },
+            angry: { upper: 0.25, lower: 0.7 },
+            surprised: { upper: 1.0, lower: 0.15 },
+            thinking: { upper: 0.5, lower: 0.5, pupilScale: 1.4 },
+            focused: { upper: 0.5, lower: 0.5, pupilScale: 0.6 },
+            disengaged: { upper: 0.35, lower: 0.5, pupilScale: 1.0 }
         };
 
-        return () => {
-            if (currentAnimationRef.current) {
-                currentAnimationRef.current.cancel();
-            }
-        };
-    }, [pupilScale, emotionData.pupilScale, animatedPupilScale]);
+        const minHeight = 15;
+        const maxHeight = 45;
+        const defaultClosedHeight = 5;
 
-    if (emotionActive) {
-        // Use emotion-based eyelid positions, blended with confidence
-        const neutralData = emotionMap.neutral;
+        const animateLoop = (time) => {
+            const state = discreteStateRef.current;
+            const signals = signalStore.getAll();
+            const physics = physicsStateRef.current;
 
-        // Blend between neutral and emotion based on confidence
-        upperEyelidPos = neutralData.upper + (emotionData.upper - neutralData.upper) * emotionConfidence;
-        lowerEyelidPos = neutralData.lower + (emotionData.lower - neutralData.lower) * emotionConfidence;
-    } else if (eyeOpenAmount > 0) {
-        // Use natural eyelid openness (from mirroring)
-        // Map eyelidOpenness (0.2-1.0) to positions
-        upperEyelidPos = (eyelidOpenness - 0.2) / 0.8; // 0.2 → 0, 0.8 → 0.75, 1.0 → 1.0
-        lowerEyelidPos = upperEyelidPos; // Symmetric for natural movement
-    }
-
-    // Clamp positions
-    upperEyelidPos = Math.max(0, Math.min(1, upperEyelidPos));
-    lowerEyelidPos = Math.max(0, Math.min(1, lowerEyelidPos));
-
-    // Convert to eye height using both upper and lower positions
-    // Upper controls top of ellipse, lower controls bottom
-    // Average determines the overall ry, difference could create asymmetry
-    const avgPosition = (upperEyelidPos + lowerEyelidPos) / 2;
-
-    const defaultClosedHeight = 5;
-    const minHeight = 15;
-    const maxHeight = 45;
-
-    const eyelidHeight = minHeight + avgPosition * (maxHeight - minHeight);
-    const targetHeight = eyeOpenAmount > 0 ? eyelidHeight : defaultClosedHeight;
-
-    // Smooth height logic for organic movement and physics
-    const currentHeightRef = React.useRef(defaultClosedHeight);
-
-    // Adaptive lerp: fast for blinks, fast for mirroring (Layer 0), slow for emotions
-    const isBlinkingMotion = targetHeight < 12 || currentHeightRef.current < 12;
-    // Check if this is mirroring (no emotion active) vs emotion-driven change
-    const isMirroring = !emotionActive || currentEmotion === 'neutral';
-    // Fast for blinks (0.3), fast for mirroring/Layer 0 (0.15), slower for emotions (0.01)
-    // Layer 0 mirroring should be responsive for natural eyelid movement
-    const lerpFactor = isBlinkingMotion ? 0.3 : (isMirroring ? 0.15 : 0.01);
-
-    currentHeightRef.current += (targetHeight - currentHeightRef.current) * lerpFactor;
-    const finalEyeHeight = currentHeightRef.current;
-
-    // Wandering gaze for disengaged state
-    const [wanderTarget, setWanderTarget] = React.useState({ x: 0.5, y: 0.5 });
-    const wanderTimerRef = React.useRef(null);
-
-    React.useEffect(() => {
-        if (currentEmotion === 'disengaged' && emotionActive) {
-            // Start wandering - create new random target every 2 seconds
-            const wander = () => {
-                setWanderTarget({
-                    x: 0.3 + Math.random() * 0.4, // Random between 0.3-0.7
+            // Handle wandering target natively in the loop
+            if (state.isDisengaged && (time - physics.lastWanderTime > 2000)) {
+                physics.wanderTarget = {
+                    x: 0.3 + Math.random() * 0.4,
                     y: 0.3 + Math.random() * 0.4
-                });
-            };
-
-            // Set initial target
-            wander();
-            // Update target every 2 seconds
-            wanderTimerRef.current = setInterval(wander, 2000);
-
-            return () => {
-                if (wanderTimerRef.current) {
-                    clearInterval(wanderTimerRef.current);
-                }
-            };
-        } else {
-            // Clear wandering when not disengaged
-            if (wanderTimerRef.current) {
-                clearInterval(wanderTimerRef.current);
+                };
+                physics.lastWanderTime = time;
+            } else if (!state.isDisengaged) {
+                physics.lastWanderTime = 0;
             }
-        }
-    }, [currentEmotion, emotionActive]);
 
-    // Calculate pupil position based on gaze or wandering
-    const isDisengaged = currentEmotion === 'disengaged' && emotionActive;
-    let effectiveGazeX = isDisengaged ? wanderTarget.x : gazeX;
-    let effectiveGazeY = isDisengaged ? wanderTarget.y : gazeY;
+            // Eye state: 0 = closed, 1 = open
+            const eyeOpenAmount = (state.isOpen && state.isFocused && !state.effectiveIsBlinking) ? 1 : 0;
 
-    // Apply reading override if active
-    if (readingGaze.active) {
-        effectiveGazeX = readingGaze.x;
-        effectiveGazeY = readingGaze.y;
-    }
+            // Calculate effective eyelid positions
+            let upperEyelidPos = 0.5;
+            let lowerEyelidPos = 0.5;
+            const emotionData = emotionMap[state.currentEmotion] || emotionMap.neutral;
 
-    // gazeX and gazeY are normalized (0-1) coordinates
-    // Invert X for proper mirroring (when you look right, eye looks right)
-    const pupilOffsetX = (effectiveGazeX - 0.5) * 30; // Increased range
-    const pupilOffsetY = (effectiveGazeY - 0.5) * 30;
+            if (state.emotionActive) {
+                const neutralData = emotionMap.neutral;
+                upperEyelidPos = neutralData.upper + (emotionData.upper - neutralData.upper) * state.emotionConfidence;
+                lowerEyelidPos = neutralData.lower + (emotionData.lower - neutralData.lower) * state.emotionConfidence;
+            } else if (eyeOpenAmount > 0) {
+                // Use natural continuous eyelid openness (from mirroring)
+                const safeOpenness = isNaN(signals.eyelidOpenness) ? 0.8 : signals.eyelidOpenness;
+                upperEyelidPos = (safeOpenness - 0.2) / 0.8;
+                lowerEyelidPos = upperEyelidPos;
+            }
 
-    // Scale pupil offset based on eye height to keep it contained
-    // When eye is narrower (smaller finalEyeHeight), reduce the vertical offset proportionally
-    const eyeHeightRatio = finalEyeHeight / maxHeight; // 0-1, where 1 is fully open
-    const verticalScale = Math.max(0.3, eyeHeightRatio); // Never scale below 30%
+            // Clamp positions
+            upperEyelidPos = Math.max(0, Math.min(1, upperEyelidPos));
+            lowerEyelidPos = Math.max(0, Math.min(1, lowerEyelidPos));
 
-    // Constrain pupil to iris bounds, scaled by eye size
-    const maxOffsetX = 12;
-    const maxOffsetY = 12 * verticalScale; // Scale Y offset with eye height
-    const constrainedX = Math.max(-maxOffsetX, Math.min(maxOffsetX, pupilOffsetX));
-    const constrainedY = Math.max(-maxOffsetY, Math.min(maxOffsetY, pupilOffsetY));
+            const avgPosition = (upperEyelidPos + lowerEyelidPos) / 2;
+            const eyelidHeight = minHeight + avgPosition * (maxHeight - minHeight);
+            const targetHeight = eyeOpenAmount > 0 ? eyelidHeight : defaultClosedHeight;
 
-    // Scale white of eye proportionally to eyelid to prevent overflow
-    // Organic breathing margin
-    const time = Date.now() / 1000;
+            // Physics Height interpolation
+            const isBlinkingMotion = targetHeight < 12 || physics.currentHeight < 12;
+            const isMirroring = !state.emotionActive || state.currentEmotion === 'neutral';
+            const lerpFactor = isBlinkingMotion ? 0.3 : (isMirroring ? 0.15 : 0.01);
 
-    // Calculate organic margin based on breathing
-    let organicMargin;
+            physics.currentHeight += (targetHeight - physics.currentHeight) * lerpFactor;
+            const finalEyeHeight = physics.currentHeight;
 
-    if (breathingPhase !== null && breathingPhase !== undefined) {
-        // Synchronized to actual breathing signal (0=exhale/min, 1=inhale/max)
-        // Map 0-1 to sine-like curve for smooth organic movement
-        // Convert to -1 to 1 range centered at 0
-        const normalizedSignal = (breathingPhase - 0.5) * 2;
-        // Use the signal directly (already smooth from moving average)
-        organicMargin = 8 + normalizedSignal * 0.5;
-    } else {
-        // Fall back to free-running sine at detected/default rate
-        const pulseFreq = (breathingRate / 60) * 2 * Math.PI;
-        organicMargin = 8 + Math.sin(time * pulseFreq) * 0.5;
-    }
+            // Mathematical calculation of gaze
+            let effectiveGazeX = isNaN(signals.gazeX) ? 0.5 : signals.gazeX;
+            let effectiveGazeY = isNaN(signals.gazeY) ? 0.5 : signals.gazeY;
 
-    // White eye height (locked to outer, contained)
-    const whiteEyeHeight = Math.max(0, finalEyeHeight - organicMargin);
+            if (state.isDisengaged) {
+                effectiveGazeX = physics.wanderTarget.x;
+                effectiveGazeY = physics.wanderTarget.y;
+            }
+            if (state.readingGaze.active) {
+                effectiveGazeX = state.readingGaze.x;
+                effectiveGazeY = state.readingGaze.y;
+            }
+
+            const pupilOffsetX = (effectiveGazeX - 0.5) * 30;
+            const pupilOffsetY = (effectiveGazeY - 0.5) * 30;
+
+            const eyeHeightRatio = finalEyeHeight / maxHeight;
+            const verticalScale = Math.max(0.3, eyeHeightRatio);
+
+            const maxOffsetX = 12;
+            const maxOffsetY = 12 * verticalScale;
+            // Native pupil containment bounds based on eye height
+            const constrainedX = Math.max(-maxOffsetX, Math.min(maxOffsetX, pupilOffsetX));
+            const constrainedY = Math.max(-maxOffsetY, Math.min(maxOffsetY, pupilOffsetY));
+
+            // Pupil Scaling
+            let targetScale = emotionData.pupilScale !== undefined ? emotionData.pupilScale : 1.0;
+            const safePupilDilation = isNaN(signals.pupilDilation) ? 0.5 : signals.pupilDilation;
+            const dilationMultiplier = 0.7 + (safePupilDilation * 0.6);
+            targetScale *= dilationMultiplier;
+
+            if (!state.effectiveIsBlinking) {
+                physics.animatedPupilScale += (targetScale - physics.animatedPupilScale) * 0.05;
+            }
+            const currentPupilScale = physics.animatedPupilScale;
+
+            // Breathing / Organic Margin
+            const pulseFreq = (signals.breathingRate / 60) * 2 * Math.PI;
+            let organicMargin;
+            if (signals.breathingPhase !== null && signals.breathingPhase !== undefined) {
+                const normalizedSignal = (signals.breathingPhase - 0.5) * 2;
+                organicMargin = 8 + normalizedSignal * 0.5;
+            } else {
+                organicMargin = 8 + Math.sin(time / 1000 * pulseFreq) * 0.5;
+            }
+            const whiteEyeHeight = Math.max(0, finalEyeHeight - organicMargin);
+
+            // NATIVE DOM MANIPULATIONS! No React overhead here.
+            if (outerEyeRef.current) {
+                outerEyeRef.current.setAttribute('ry', finalEyeHeight);
+            }
+            if (whiteEyeRef.current) {
+                whiteEyeRef.current.setAttribute('ry', whiteEyeHeight);
+                whiteEyeRef.current.setAttribute('opacity', eyeOpenAmount);
+            }
+
+            // Critical Clip path must scale identically to keep colored iris inside eye white boundaries
+            if (clipEllipseRef.current) {
+                clipEllipseRef.current.setAttribute('ry', whiteEyeHeight);
+            }
+
+            if (irisRef.current) {
+                irisRef.current.setAttribute('cx', 50 + constrainedX);
+                irisRef.current.setAttribute('cy', 50 + constrainedY);
+                irisRef.current.setAttribute('opacity', eyeOpenAmount);
+            }
+
+            if (pupilRef.current) {
+                pupilRef.current.setAttribute('cx', 50 + constrainedX);
+                pupilRef.current.setAttribute('cy', 50 + constrainedY);
+
+                // Keep the subtle breathing animation natively when not blinking
+                let scaleToUse = currentPupilScale;
+                if (!state.effectiveIsBlinking) {
+                    const subtlePulse = 1.0 + Math.sin(time / 1000 * pulseFreq * 1.5) * 0.03;
+                    scaleToUse *= subtlePulse;
+                }
+                pupilRef.current.setAttribute('r', 8 * scaleToUse);
+                pupilRef.current.setAttribute('opacity', eyeOpenAmount);
+            }
+
+            if (lightRef.current) {
+                lightRef.current.setAttribute('cx', 45 + constrainedX * 0.5);
+                lightRef.current.setAttribute('cy', 45 + constrainedY * 0.5);
+                lightRef.current.setAttribute('opacity', eyeOpenAmount * 0.9);
+            }
+
+            if (closedLineRef.current) {
+                const shouldShowLine = !state.isFocused || state.effectiveIsBlinking || !state.isOpen;
+                closedLineRef.current.setAttribute('opacity', shouldShowLine ? (1 - eyeOpenAmount) : 0);
+            }
+
+            animationFrameId = requestAnimationFrame(animateLoop);
+        };
+
+        animationFrameId = requestAnimationFrame(animateLoop);
+        return () => cancelAnimationFrame(animationFrameId);
+    }, []);
+
+    // Initial style state
+    const defaultWhiteHeight = Math.max(0, 5 - 8);
 
     return (
         <svg
@@ -445,7 +365,6 @@ export const DynamicEyeLogo = ({
             viewBox="0 0 100 100"
             className="transition-all duration-300"
         >
-            {/* Eye Background - Gradient Purple */}
             <defs>
                 <radialGradient id="eyeGradient" cx="50%" cy="50%" r="50%">
                     <stop offset="0%" stopColor="#a855f7" />
@@ -459,117 +378,88 @@ export const DynamicEyeLogo = ({
                         <feMergeNode in="SourceGraphic" />
                     </feMerge>
                 </filter>
-                {/* ClipPath to contain iris and pupil within eye bounds */}
                 <clipPath id="eyeClip">
                     <ellipse
+                        ref={clipEllipseRef}
                         cx="50"
                         cy="50"
                         rx="35"
-                        ry={whiteEyeHeight}
+                        ry={defaultWhiteHeight}
                     />
                 </clipPath>
             </defs>
 
-            {/* Outer Eye Shape - animates height when blinking AND mirrors eyelid position */}
+            {/* Outer Eye Shape */}
             <ellipse
+                ref={outerEyeRef}
                 cx="50"
                 cy="50"
                 rx="45"
-                ry={finalEyeHeight}
+                ry="5"
                 fill="url(#eyeGradient)"
-                style={{
-                    // transition removed for JS smoothing
-                }}
                 filter="url(#glow)"
             />
 
-            {/* White of Eye - fades out when blinking, scales with eyelid */}
-            {isFocused && (
-                <ellipse
-                    cx="50"
-                    cy="50"
-                    rx="35"
-                    ry={whiteEyeHeight}
-                    fill="white"
-                    opacity={eyeOpenAmount}
-                    style={{
-                        transition: 'opacity 0.15s ease-in-out'
-                    }}
-                />
-            )}
+            {/* White of Eye */}
+            <ellipse
+                ref={whiteEyeRef}
+                cx="50"
+                cy="50"
+                rx="35"
+                ry={defaultWhiteHeight}
+                fill="white"
+                opacity="0"
+                style={{ transition: 'opacity 0.15s ease-in-out' }}
+            />
 
-            {/* Iris - Purple, follows gaze */}
-            {isFocused && eyeOpenAmount > 0 && (
-                <circle
-                    cx={50 + constrainedX}
-                    cy={50 + constrainedY}
-                    r="15"
-                    fill="#7c3aed"
-                    opacity={eyeOpenAmount}
-                    clipPath="url(#eyeClip)"
-                    style={{
-                        transition: 'opacity 0.15s ease-in-out, r 5s ease-in-out'
-                    }}
-                />
-            )}
+            {/* Iris */}
+            <circle
+                ref={irisRef}
+                cx="50"
+                cy="50"
+                r="15"
+                fill="#7c3aed"
+                opacity="0"
+                clipPath="url(#eyeClip)"
+                style={{ transition: 'opacity 0.15s ease-in-out' }}
+            />
 
-            {/* Pupil - Black, follows gaze */}
-            {isFocused && eyeOpenAmount > 0 && (
-                <circle
-                    ref={pupilRef}
-                    cx={50 + constrainedX}
-                    cy={50 + constrainedY}
-                    r={8 * pupilScale}
-                    fill="black"
-                    opacity={eyeOpenAmount}
-                    clipPath="url(#eyeClip)"
-                    style={{
-                        transition: 'opacity 0.15s ease-in-out'
-                    }}
-                >
-                    {/* Subtle breathing animation when not blinking */}
-                    {!isBlinking && (
-                        <animate
-                            attributeName="r"
-                            values="8;8.5;8"
-                            dur="3s"
-                            repeatCount="indefinite"
-                        />
-                    )}
-                </circle>
-            )}
+            {/* Pupil */}
+            <circle
+                ref={pupilRef}
+                cx="50"
+                cy="50"
+                r="8"
+                fill="black"
+                opacity="0"
+                clipPath="url(#eyeClip)"
+                style={{ transition: 'opacity 0.15s ease-in-out' }}
+            />
 
-            {/* Light Reflection - follows pupil */}
-            {isFocused && eyeOpenAmount > 0 && (
-                <circle
-                    cx={45 + constrainedX * 0.5}
-                    cy={45 + constrainedY * 0.5}
-                    r="3"
-                    fill="white"
-                    opacity={eyeOpenAmount * 0.9}
-                    clipPath="url(#eyeClip)"
-                    style={{
-                        transition: 'opacity 0.15s ease-in-out'
-                    }}
-                />
-            )}
+            {/* Light Reflection */}
+            <circle
+                ref={lightRef}
+                cx="45"
+                cy="45"
+                r="3"
+                fill="white"
+                opacity="0"
+                clipPath="url(#eyeClip)"
+                style={{ transition: 'opacity 0.15s ease-in-out' }}
+            />
 
-            {/* Closed Eye Line - shows when blinking, unfocused, or closed */}
-            {(!isFocused || isBlinking || !isOpen) && (
-                <line
-                    x1="10"
-                    y1="50"
-                    x2="90"
-                    y2="50"
-                    stroke="#7c3aed"
-                    strokeWidth="4"
-                    strokeLinecap="round"
-                    opacity={1 - eyeOpenAmount}
-                    style={{
-                        transition: 'ry 5s ease-in-out'
-                    }}
-                />
-            )}
+            {/* Closed Eye Line */}
+            <line
+                ref={closedLineRef}
+                x1="10"
+                y1="50"
+                x2="90"
+                y2="50"
+                stroke="#7c3aed"
+                strokeWidth="4"
+                strokeLinecap="round"
+                opacity="1"
+            />
         </svg>
     );
 };

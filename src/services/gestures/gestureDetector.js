@@ -76,14 +76,9 @@ export class GestureDetector {
             return null;
         }
 
-        // Try to detect each gesture type
-        // Order by priority: most distinct first
-
-        const headWobble = this.detectHeadWobble();
-        if (headWobble) {
-            this.lastGestureTime = now;
-            return headWobble;
-        }
+        // Try to detect each gesture type.
+        // ORDER MATTERS: horizontalShake must come before headWobble because a "No" shake
+        // can produce incidental roll that would otherwise trigger the wobble detector first.
 
         const upwardNod = this.detectUpwardNod();
         if (upwardNod) {
@@ -101,6 +96,13 @@ export class GestureDetector {
         if (horizontalShake) {
             this.lastGestureTime = now;
             return horizontalShake;
+        }
+
+        // Wobble checked AFTER horizontal shake – only fires when roll is clearly dominant
+        const headWobble = this.detectHeadWobble();
+        if (headWobble) {
+            this.lastGestureTime = now;
+            return headWobble;
         }
 
         const headTilt = this.detectHeadTilt();
@@ -125,25 +127,33 @@ export class GestureDetector {
 
         const threshold = this.thresholds.verticalNod;
 
-        // Extract pitch values
+        // Extract pitch and yaw values to perform cross-axis comparison
         const pitchValues = window.map(p => p.pitch);
-        
+        const yawValues = window.map(p => p.yaw);
+
         // Calculate amplitude first to see if there's any movement
         const amplitude = Math.max(...pitchValues) - Math.min(...pitchValues);
-        
+        const crossAmplitude = Math.max(...yawValues) - Math.min(...yawValues);
+
         // If amplitude is too small, no gesture
         if (amplitude < threshold.minAmplitude) {
+            return null;
+        }
+
+        // Cross-axis constraint: isolate the primary vertical gesture.
+        // If yaw movement is >= 80% of pitch movement, it's a diagonal/unclear shake.
+        if (crossAmplitude > amplitude * 0.8) {
             return null;
         }
 
         // Calculate baseline (median is more robust than mean for noisy data)
         const sortedValues = [...pitchValues].sort((a, b) => a - b);
         const baseline = sortedValues[Math.floor(sortedValues.length / 2)];
-        
+
         // Use relative thresholds: peaks should be above baseline, troughs below
         // The threshold is relative to the amplitude, not absolute
         const relativeThreshold = amplitude * 0.3; // 30% of amplitude
-        
+
         // Find peaks and troughs using relative thresholds
         const peaks = this.findPeaksRelative(pitchValues, baseline, relativeThreshold);
         const troughs = this.findTroughsRelative(pitchValues, baseline, relativeThreshold);
@@ -195,16 +205,24 @@ export class GestureDetector {
 
         const threshold = this.thresholds.horizontalShake;
 
-        // Extract yaw values (head rotation left/right)
+        // Extract yaw and pitch values to perform cross-axis checking
         const yawValues = window.map(p => p.yaw);
-        
+        const pitchValues = window.map(p => p.pitch);
+
         // Calculate amplitude first
         const amplitude = Math.max(...yawValues) - Math.min(...yawValues);
-        
-        
+        const crossAmplitude = Math.max(...pitchValues) - Math.min(...pitchValues);
+
+
         // Use a slightly more lenient threshold (0.5 degrees tolerance) to account for timing differences
         const effectiveThreshold = threshold.minAmplitude - 0.5;
         if (amplitude < effectiveThreshold) {
+            return null;
+        }
+
+        // Cross-axis constraint: isolate the primary horizontal gesture.
+        // Normal nodding shifts yaw slightly. If pitch movement is >= 80% of yaw, discard.
+        if (crossAmplitude > amplitude * 0.8) {
             return null;
         }
 
@@ -235,10 +253,10 @@ export class GestureDetector {
             return null;
         }
 
-        // Additional validation for shake: require at least 2 oscillations for a clear shake gesture
+        // Additional validation for shake: require at least threshold.minOscillations for a clear shake gesture
         // This helps reduce false positives from natural head movement
-        // BUT: if amplitude is very large (20+ degrees), it's clearly intentional
-        if (oscillations < 2 && amplitude < 20) {
+        // BUT: if amplitude is very large, it's clearly intentional
+        if (oscillations < threshold.minOscillations && amplitude < threshold.largeAmplitudeThreshold) {
             return null;
         }
 
@@ -336,8 +354,17 @@ export class GestureDetector {
 
         const threshold = this.thresholds.headWobble;
 
-        // Wobble is oscillating roll (side-to-side tilt)
+        // Wobble is oscillating roll (side-to-side tilt), NOT yaw (horizontal shake).
+        // Cross-axis constraint: if yaw amplitude is >= roll amplitude, this is a horizontal shake.
         const rollValues = window.map(p => p.roll);
+        const yawValues = window.map(p => p.yaw);
+        const rollAmplitude = Math.max(...rollValues) - Math.min(...rollValues);
+        const yawAmplitude = Math.max(...yawValues) - Math.min(...yawValues);
+
+        // Strict isolation: wobble requires roll to be clearly dominant over yaw
+        if (yawAmplitude >= rollAmplitude * 0.7) {
+            return null; // Yaw is too prominent → this is a shake, not a wobble
+        }
 
         // Count zero crossings (oscillations)
         const zeroCrossings = this.countZeroCrossings(rollValues);

@@ -1,11 +1,66 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { layerConfig } from '../config/layerBehaviorConfig.js';
+import { debugLog, debugError } from '../utils/debug';
+
+/**
+ * Custom hook to implement a generic highlight system with smooth decay and hold times.
+ * Supports fleeting events by forcing minimum visibility duration (e.g. 500ms).
+ */
+const useHighlight = (isActive, confidence = 1.0, minHoldTimeMs = 800) => {
+    const [highlightState, setHighlightState] = useState({ active: false, opacity: 0 });
+
+    useEffect(() => {
+        let timeout;
+
+        if (isActive) {
+            // Instantly active with incoming confidence
+            setHighlightState({ active: true, opacity: confidence });
+        } else {
+            if (highlightState.active) {
+                // Decay the highlight after minHoldTimeMs if no longer active
+                timeout = setTimeout(() => {
+                    setHighlightState({ active: false, opacity: 0 });
+                }, minHoldTimeMs);
+            }
+        }
+
+        return () => clearTimeout(timeout);
+    }, [isActive, confidence, minHoldTimeMs, highlightState.active]);
+
+    return highlightState;
+};
+
+/**
+ * Resilient menu button that pulses a dynamic green highlight 
+ * mapped to the active state and confidence.
+ */
+const DebugMenuButton = ({ onClick, title, children, active, confidence = 1.0 }) => {
+    const highlight = useHighlight(active, confidence);
+
+    return (
+        <button
+            onClick={onClick}
+            className="p-1.5 rounded-lg text-[var(--text-primary)] transition-all active:scale-95 text-xs flex items-center justify-center whitespace-nowrap relative min-h-[32px] w-full"
+            title={title}
+        >
+            <div
+                className="absolute inset-0 rounded-lg bg-green-500 transition-opacity duration-300 pointer-events-none"
+                style={{
+                    opacity: highlight.active ? Math.max(0.15, highlight.opacity * 0.4) : 0
+                }}
+            />
+            <div className={`absolute inset-0 rounded-lg hover:bg-[var(--bg-tertiary)] transition-colors pointer-events-none ${!highlight.active && 'bg-transparent'}`} />
+            <span className="relative z-10">{children}</span>
+        </button>
+    );
+};
 
 /**
  * Layer-based Debug Menu
  * Minimalistic vertical islands for each layer with toggle switches
  */
 export const LayerDebugMenu = ({
+    hasFace = false,
     setManualEmotion,
     layersEnabled = {
         layer0: true,
@@ -14,8 +69,18 @@ export const LayerDebugMenu = ({
         layer4: true
     },
     onLayerToggle,
-    analyzerManager
+    analyzerManager,
+    animationState
 }) => {
+    // Unpack states for active highlights
+    const isBlinking = animationState?.parameters?.isBlinking || false;
+    const isDisengaged = animationState?.parameters?.isDisengaged || false;
+    const currentEmotion = animationState?.parameters?.emotion || 'neutral';
+    const emotionConfidence = animationState?.parameters?.emotionConfidence || 0;
+    const currentMeaning = animationState?.parameters?.meaning || null;
+    const meaningConfidence = animationState?.parameters?.meaningConfidence || 0;
+    const pupilScale = animationState?.parameters?.pupilScale || 1.0;
+
     const toggleLayerEnabled = (layerId) => {
         if (onLayerToggle) {
             onLayerToggle(layerId, !layersEnabled[layerId]);
@@ -45,26 +110,28 @@ export const LayerDebugMenu = ({
                     </label>
                     {/* Thinking and Focused buttons (pupil size) - stacked */}
                     <div className="flex flex-col gap-1">
-                        <button
+                        <DebugMenuButton
                             onClick={() => {
                                 setManualEmotion('thinking');
                                 setTimeout(() => setManualEmotion(null), 5000);
                             }}
-                            className="p-1.5 rounded-lg text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)] transition-all active:scale-95 text-xs flex items-center justify-center whitespace-nowrap"
                             title="Thinking - enlarged pupils"
+                            active={hasFace && pupilScale > 1.1} // e.g. enlarged
+                            confidence={Math.min(1, (pupilScale - 1.1) * 2)} // scale highlight
                         >
                             *_*
-                        </button>
-                        <button
+                        </DebugMenuButton>
+                        <DebugMenuButton
                             onClick={() => {
                                 setManualEmotion('focused');
                                 setTimeout(() => setManualEmotion(null), 5000);
                             }}
-                            className="p-1.5 rounded-lg text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)] transition-all active:scale-95 text-xs flex items-center justify-center whitespace-nowrap"
                             title="Focused - shrunken pupils"
+                            active={hasFace && pupilScale < 0.9} // e.g. shrunken
+                            confidence={Math.min(1, (0.9 - pupilScale) * 2)}
                         >
                             ·_·
-                        </button>
+                        </DebugMenuButton>
                     </div>
                 </div>
 
@@ -87,53 +154,58 @@ export const LayerDebugMenu = ({
                     </label>
                     {/* Emotion buttons - stacked vertically */}
                     <div className="flex flex-col gap-1">
-                        <button
+                        <DebugMenuButton
                             onClick={() => setManualEmotion(null)}
-                            className="p-1.5 rounded-lg text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)] transition-all active:scale-95 text-xs flex items-center justify-center whitespace-nowrap"
                             title="Clear"
+                            active={hasFace && currentEmotion === 'neutral'}
+                            confidence={1.0}
                         >
                             •_•
-                        </button>
-                        <button
+                        </DebugMenuButton>
+                        <DebugMenuButton
                             onClick={() => {
                                 setManualEmotion('happy');
                                 setTimeout(() => setManualEmotion(null), 5000);
                             }}
-                            className="p-1.5 rounded-lg text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)] transition-all active:scale-95 text-xs flex items-center justify-center whitespace-nowrap"
                             title="Happy"
+                            active={hasFace && currentEmotion === 'happy'}
+                            confidence={emotionConfidence}
                         >
                             ^_^
-                        </button>
-                        <button
+                        </DebugMenuButton>
+                        <DebugMenuButton
                             onClick={() => {
                                 setManualEmotion('sad');
                                 setTimeout(() => setManualEmotion(null), 5000);
                             }}
-                            className="p-1.5 rounded-lg text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)] transition-all active:scale-95 text-xs flex items-center justify-center whitespace-nowrap"
                             title="Sad"
+                            active={hasFace && currentEmotion === 'sad'}
+                            confidence={emotionConfidence}
                         >
                             ;_;
-                        </button>
-                        <button
+                        </DebugMenuButton>
+                        <DebugMenuButton
                             onClick={() => {
                                 setManualEmotion('angry');
                                 setTimeout(() => setManualEmotion(null), 5000);
                             }}
-                            className="p-1.5 rounded-lg text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)] transition-all active:scale-95 text-xs flex items-center justify-center whitespace-nowrap"
                             title="Angry"
+                            active={hasFace && currentEmotion === 'angry'}
+                            confidence={emotionConfidence}
                         >
                             •_•"
-                        </button>
-                        <button
+                        </DebugMenuButton>
+                        <DebugMenuButton
                             onClick={() => {
                                 setManualEmotion('surprised');
                                 setTimeout(() => setManualEmotion(null), 5000);
                             }}
-                            className="p-1.5 rounded-lg text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)] transition-all active:scale-95 text-xs flex items-center justify-center whitespace-nowrap"
                             title="Surprised"
+                            active={hasFace && currentEmotion === 'surprised'}
+                            confidence={emotionConfidence}
                         >
                             O_O
-                        </button>
+                        </DebugMenuButton>
                     </div>
                 </div>
             </div>
@@ -159,13 +231,13 @@ export const LayerDebugMenu = ({
                     </label>
                     {/* Yes and No buttons - stacked */}
                     <div className="flex flex-col gap-1">
-                        <button
+                        <DebugMenuButton
                             onClick={() => {
                                 // Trigger meaning event through analyzer
                                 if (analyzerManager) {
                                     const gestureAnalyzer = analyzerManager.getAnalyzer('gesture');
                                     if (gestureAnalyzer) {
-                                        console.log('[LayerDebugMenu] Yes button clicked, triggering meaning:', {
+                                        debugLog('App', '[LayerDebugMenu] Yes button clicked, triggering meaning:', {
                                             analyzer: !!gestureAnalyzer,
                                             hasTriggerMethod: !!gestureAnalyzer.triggerMeaning,
                                             enabled: gestureAnalyzer.isEnabled()
@@ -173,27 +245,28 @@ export const LayerDebugMenu = ({
                                         if (gestureAnalyzer.triggerMeaning) {
                                             gestureAnalyzer.triggerMeaning('yes');
                                         } else {
-                                            console.error('[LayerDebugMenu] triggerMeaning method not found on gesture analyzer');
+                                            debugError('LayerDebugMenu', ' triggerMeaning method not found on gesture analyzer');
                                         }
                                     } else {
-                                        console.error('[LayerDebugMenu] Gesture analyzer not found');
+                                        debugError('LayerDebugMenu', ' Gesture analyzer not found');
                                     }
                                 } else {
-                                    console.error('[LayerDebugMenu] AnalyzerManager not available');
+                                    debugError('LayerDebugMenu', ' AnalyzerManager not available');
                                 }
                             }}
-                            className="p-1.5 rounded-lg text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)] transition-all active:scale-95 text-xs flex items-center justify-center whitespace-nowrap"
                             title="Yes - single blink"
+                            active={hasFace && currentMeaning === 'yes'}
+                            confidence={currentMeaning === 'yes' ? meaningConfidence : 0}
                         >
                             Yes
-                        </button>
-                        <button
+                        </DebugMenuButton>
+                        <DebugMenuButton
                             onClick={() => {
                                 // Trigger meaning event through analyzer
                                 if (analyzerManager) {
                                     const gestureAnalyzer = analyzerManager.getAnalyzer('gesture');
                                     if (gestureAnalyzer) {
-                                        console.log('[LayerDebugMenu] No button clicked, triggering meaning:', {
+                                        debugLog('App', '[LayerDebugMenu] No button clicked, triggering meaning:', {
                                             analyzer: !!gestureAnalyzer,
                                             hasTriggerMethod: !!gestureAnalyzer.triggerMeaning,
                                             enabled: gestureAnalyzer.isEnabled()
@@ -201,20 +274,21 @@ export const LayerDebugMenu = ({
                                         if (gestureAnalyzer.triggerMeaning) {
                                             gestureAnalyzer.triggerMeaning('no');
                                         } else {
-                                            console.error('[LayerDebugMenu] triggerMeaning method not found on gesture analyzer');
+                                            debugError('LayerDebugMenu', ' triggerMeaning method not found on gesture analyzer');
                                         }
                                     } else {
-                                        console.error('[LayerDebugMenu] Gesture analyzer not found');
+                                        debugError('LayerDebugMenu', ' Gesture analyzer not found');
                                     }
                                 } else {
-                                    console.error('[LayerDebugMenu] AnalyzerManager not available');
+                                    debugError('LayerDebugMenu', ' AnalyzerManager not available');
                                 }
                             }}
-                            className="p-1.5 rounded-lg text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)] transition-all active:scale-95 text-xs flex items-center justify-center whitespace-nowrap"
                             title="No - double blink"
+                            active={hasFace && currentMeaning === 'no'}
+                            confidence={currentMeaning === 'no' ? meaningConfidence : 0}
                         >
                             No
-                        </button>
+                        </DebugMenuButton>
                     </div>
                 </div>
 
@@ -237,7 +311,7 @@ export const LayerDebugMenu = ({
                     </label>
                     {/* Blink and Disengaged buttons - stacked */}
                     <div className="flex flex-col gap-1">
-                        <button
+                        <DebugMenuButton
                             onClick={() => {
                                 // Trigger blink event through analyzer
                                 if (analyzerManager) {
@@ -248,22 +322,24 @@ export const LayerDebugMenu = ({
                                     }
                                 }
                             }}
-                            className="p-1.5 rounded-lg text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)] transition-all active:scale-95 text-xs w-full flex items-center justify-center whitespace-nowrap"
                             title="Blink - eye closure"
+                            active={hasFace && isBlinking}
+                            confidence={1.0}
                         >
                             &gt;_&lt;
-                        </button>
-                        <button
+                        </DebugMenuButton>
+                        <DebugMenuButton
                             onClick={() => {
                                 setManualEmotion('disengaged');
                                 setTimeout(() => setManualEmotion(null), 5000);
                             }}
-                            className="p-1.5 rounded-lg text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)] transition-all active:scale-95 text-xs w-full flex items-center justify-center whitespace-nowrap"
                             title="Disengaged - wandering gaze"
+                            active={hasFace && isDisengaged}
+                            confidence={1.0}
                         >
                             &gt;_&gt;
-                        </button>
-                        <button
+                        </DebugMenuButton>
+                        <DebugMenuButton
                             onClick={() => {
                                 // Trigger reading meaning event
                                 if (analyzerManager) {
@@ -271,15 +347,16 @@ export const LayerDebugMenu = ({
                                     if (gestureAnalyzer && gestureAnalyzer.triggerMeaning) {
                                         gestureAnalyzer.triggerMeaning('reading');
                                     } else {
-                                        console.error('[LayerDebugMenu] Gesture analyzer missing or cannot trigger meaning');
+                                        debugError('LayerDebugMenu', ' Gesture analyzer missing or cannot trigger meaning');
                                     }
                                 }
                             }}
-                            className="p-1.5 rounded-lg text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)] transition-all active:scale-95 text-xs w-full flex items-center justify-center whitespace-nowrap"
                             title="Reading - scan text"
+                            active={hasFace && currentMeaning === 'reading'}
+                            confidence={currentMeaning === 'reading' ? meaningConfidence : 0}
                         >
                             [¬_¬]
-                        </button>
+                        </DebugMenuButton>
                     </div>
                 </div>
             </div>

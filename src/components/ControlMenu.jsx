@@ -6,13 +6,27 @@ export const ControlMenu = ({
     showGazePointer,
     setShowGazePointer,
     setIsCalibrating,
-    resetCalibration
+    resetCalibration,
+    eyePreference = 'both',
+    setEyePreference
 }) => {
     return (
         <div
             id="control-menu-box"
-            className="fixed bottom-6 right-6 flex flex-row gap-3 z-50 bg-[var(--bg-secondary)] p-3 rounded-2xl shadow-xl border border-[var(--border)] backdrop-blur-sm bg-opacity-90"
+            className="fixed bottom-6 right-6 flex flex-row items-center gap-3 z-50 bg-[var(--bg-secondary)] p-3 rounded-2xl shadow-xl border border-[var(--border)] backdrop-blur-sm bg-opacity-90"
         >
+            {/* Eye Preference Toggle */}
+            <button
+                onClick={() => {
+                    const nextPref = eyePreference === 'left' ? 'right' : (eyePreference === 'right' ? 'both' : 'left');
+                    setEyePreference?.(nextPref);
+                }}
+                className="p-3 rounded-xl hover:bg-[var(--bg-tertiary)] text-[var(--text-primary)] transition-all active:scale-95 flex items-center justify-center font-bold text-sm min-w-[44px]"
+                title={`Tracking: ${eyePreference === 'both' ? 'Both Eyes' : eyePreference === 'left' ? 'Left Eye' : 'Right Eye'}`}
+            >
+                {eyePreference === 'both' ? 'B' : eyePreference === 'left' ? 'L' : 'R'}
+            </button>
+
             {/* Camera Toggle */}
             <button
                 onClick={toggleCamera}

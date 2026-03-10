@@ -151,10 +151,26 @@ npm run dev
 ## Documentation
 
 - [Usage Guide](USAGE.md)
-- [Head Gestures](HEAD_GESTURES.md)
-- [Layer 3 Meaning](LAYER3_MEANING.md)
-- [Animation Flow](ANIMATION_FLOW.md)
 - [API Types](src/index.d.ts)
+
+### Architecture
+
+- [Architecture Overview](docs/architecture/ARCHITECTURE.md)
+- [Animation Flow](docs/architecture/ANIMATION_FLOW.md)
+- [Behaviors](docs/architecture/BEHAVIORS.md)
+- [Head Gestures](docs/architecture/HEAD_GESTURES.md)
+- [Implementation Summary](docs/architecture/IMPLEMENTATION_SUMMARY.md)
+- [Layer 3 Meaning](docs/architecture/LAYER3_MEANING.md)
+- [Layer Clarification](docs/architecture/LAYER_CLARIFICATION.md)
+- [Updated Layer Structure](docs/architecture/UPDATED_LAYER_STRUCTURE.md)
+
+### Planning
+
+- [Animation Risk Assessment](docs/planning/ANIMATION_RISK_ASSESSMENT.md)
+- [Animation System Plan](docs/planning/ANIMATION_SYSTEM_PLAN.md)
+- [Feature Classification](docs/planning/FEATURE_CLASSIFICATION.md)
+- [Head Gesture Layer 3 Plan](docs/planning/HEAD_GESTURE_LAYER3_PLAN.md)
+- [Layer Merging Approach](docs/planning/LAYER_MERGING_APPROACH.md)
 
 ## License
 

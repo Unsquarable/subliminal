@@ -20,6 +20,7 @@ const Subliminal = ({ isCameraOn: initialIsCameraOn = false, onCameraToggle, ana
         animationState,
         isCameraOn,
         hasFace,
+        isTracked,
         toggleCamera,
         isCalibrating,
         setIsCalibrating,
@@ -32,6 +33,8 @@ const Subliminal = ({ isCameraOn: initialIsCameraOn = false, onCameraToggle, ana
         setManualEmotion,
         analyzerManager,
         orchestrator,
+        eyePreference,
+        setEyePreference,
         CALIBRATION_DOTS
     } = useSubliminal({
         initialIsCameraOn,
@@ -77,6 +80,7 @@ const Subliminal = ({ isCameraOn: initialIsCameraOn = false, onCameraToggle, ana
                 animationState={animationState}
                 isCameraOn={isCameraOn}
                 hasFace={hasFace}
+                isTracked={isTracked}
                 videoRef={videoRef}
                 isCalibrating={isCalibrating}
                 calibrationStep={calibrationStep}
@@ -89,11 +93,13 @@ const Subliminal = ({ isCameraOn: initialIsCameraOn = false, onCameraToggle, ana
 
             {/* Layer-based Debug Menu */}
             {!isCalibrating && (
-                <LayerDebugMenu 
+                <LayerDebugMenu
+                    hasFace={isTracked}
                     setManualEmotion={setManualEmotion}
                     layersEnabled={layersEnabled}
                     onLayerToggle={handleLayerToggle}
                     analyzerManager={analyzerManager}
+                    animationState={animationState}
                 />
             )}
 
@@ -106,6 +112,8 @@ const Subliminal = ({ isCameraOn: initialIsCameraOn = false, onCameraToggle, ana
                     setShowGazePointer={setShowGazePointer}
                     setIsCalibrating={setIsCalibrating}
                     resetCalibration={resetCalibration}
+                    eyePreference={eyePreference}
+                    setEyePreference={setEyePreference}
                 />
             )}
         </div>

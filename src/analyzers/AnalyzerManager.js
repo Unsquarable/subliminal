@@ -5,6 +5,7 @@ import { PupilAnalyzer } from './pupil/PupilAnalyzer.js';
 import { BreathingAnalyzer } from './breathing/BreathingAnalyzer.js';
 import { AttentionAnalyzer } from './attention/AttentionAnalyzer.js';
 import { HeadGestureAnalyzer } from './gesture/HeadGestureAnalyzer.js';
+import { debugLog } from '../utils/debug';
 
 /**
  * Analyzer Manager
@@ -39,7 +40,7 @@ export class AnalyzerManager {
         this.registerAnalyzer(attentionAnalyzer);
         this.registerAnalyzer(gestureAnalyzer);
 
-        console.log('[AnalyzerManager] Initialized all analyzers');
+        debugLog('AnalyzerManager', ' Initialized all analyzers');
     }
 
     /**

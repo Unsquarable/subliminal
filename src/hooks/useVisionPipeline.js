@@ -27,11 +27,13 @@ const DEFAULT_ANIMATION_STATE = {
  * 
  * @param {Object} options
  * @param {number} options.analysisFrequency - Target FPS for analysis
+ * @param {string} options.eyePreference - 'left', 'right', or 'both'
  * @returns {Object}
  */
-export const useVisionPipeline = ({ analysisFrequency = 30 } = {}) => {
+export const useVisionPipeline = ({ analysisFrequency = 30, eyePreference = 'both' } = {}) => {
     const [animationState, setAnimationState] = useState(DEFAULT_ANIMATION_STATE);
     const [hasFace, setHasFace] = useState(false);
+    const [isTracked, setIsTracked] = useState(false);
 
     const analyzerManagerRef = useRef(null);
     const orchestratorRef = useRef(null);
@@ -48,7 +50,8 @@ export const useVisionPipeline = ({ analysisFrequency = 30 } = {}) => {
     useEffect(() => {
         const init = async () => {
             try {
-                const analyzerManager = new AnalyzerManager();
+                // Initialize AnalyzerManager with the global eyePreference
+                const analyzerManager = new AnalyzerManager({ eyePreference });
                 await analyzerManager.initialize();
                 analyzerManagerRef.current = analyzerManager;
 
@@ -86,7 +89,19 @@ export const useVisionPipeline = ({ analysisFrequency = 30 } = {}) => {
                         }
                     }
 
-                    setAnimationState(state);
+                    setAnimationState(prevState => {
+                        // Bail out of React render if discrete animation parameters haven't actually changed.
+                        // Continuous tracking (gaze, breathing) is handled outside React now.
+                        const newParamsStr = JSON.stringify(state.parameters);
+                        const oldParamsStr = JSON.stringify(prevState.parameters);
+                        const newAnimsStr = JSON.stringify(state.activeAnimations);
+                        const oldAnimsStr = JSON.stringify(prevState.activeAnimations);
+
+                        if (newParamsStr !== oldParamsStr || newAnimsStr !== oldAnimsStr) {
+                            return state;
+                        }
+                        return prevState;
+                    });
                 });
             } catch (error) {
                 // Errors are important - keep visible
@@ -126,6 +141,7 @@ export const useVisionPipeline = ({ analysisFrequency = 30 } = {}) => {
         if (result?.faceLandmarks?.length > 0) {
             lastFaceDetectedTimeRef.current = now;
             setHasFace(true);
+            setIsTracked(true);
 
             if (analyzerManagerRef.current) {
                 await analyzerManagerRef.current.process({
@@ -136,18 +152,15 @@ export const useVisionPipeline = ({ analysisFrequency = 30 } = {}) => {
             }
         } else {
             setHasFace(false);
+
+            // Debounce the tracking state Drop by 1 second (1000ms) to prevent flickering blinks
             const timeSinceLastFace = now - lastFaceDetectedTimeRef.current;
-            if (timeSinceLastFace > layer4Config.states.disengagedTimeoutMs && !manualEmotionRef.current) {
-                setAnimationState(prev => ({
-                    ...prev,
-                    parameters: {
-                        ...prev.parameters,
-                        emotion: 'disengaged',
-                        emotionConfidence: 1.0,
-                        emotionActive: true
-                    }
-                }));
+            if (timeSinceLastFace > (layer4Config.states.disengagedTimeoutMs || 1000)) {
+                setIsTracked(false);
             }
+
+            // The EventOrchestrator and LayeredEventSynthesizer will naturally handle the 
+            // disengaged timeout on their standard tick cycle.
         }
 
         requestRef.current = requestAnimationFrame(predictWebcam);
@@ -199,6 +212,7 @@ export const useVisionPipeline = ({ analysisFrequency = 30 } = {}) => {
         animationState,
         metrics,
         hasFace,
+        isTracked,
         start,
         stop,
         setManualEmotion,

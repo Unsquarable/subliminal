@@ -1,3 +1,4 @@
+import { debugLog } from '../../utils/debug';
 /**
  * HeadPoseTracker
  * 
@@ -67,7 +68,7 @@ export class HeadPoseTracker {
             }
             // Debug: log what's missing (but not too frequently)
             if (Math.random() < 0.1) { // 10% chance to log
-                console.log('[HeadPoseTracker] Missing landmarks:', {
+                debugLog('App', '[HeadPoseTracker] Missing landmarks:', {
                     hasNose: !!hasNose,
                     hasVerticalRef: !!hasVerticalRef,
                     hasEyes: !!hasEyes,

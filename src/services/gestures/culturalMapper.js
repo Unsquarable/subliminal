@@ -1,3 +1,4 @@
+import { debugLog } from '../../utils/debug';
 /**
  * CulturalMapper
  * 
@@ -219,7 +220,7 @@ export class CulturalMapper {
      */
     setManualContext(context) {
         this.manualOverride = context;
-        console.log(`[CulturalMapper] Manual context set to: ${context}`);
+        debugLog('CulturalMapper', ` Manual context set to: ${context}`);
     }
 
     /**
@@ -227,7 +228,7 @@ export class CulturalMapper {
      */
     clearManualContext() {
         this.manualOverride = null;
-        console.log('[CulturalMapper] Manual context cleared, using behavioral inference');
+        debugLog('CulturalMapper', ' Manual context cleared, using behavioral inference');
     }
 
     /**
@@ -259,6 +260,6 @@ export class CulturalMapper {
             headTilt: { count: 0 }
         };
         this.disambiguationMode = 'neutral';
-        console.log('[CulturalMapper] Observations reset');
+        debugLog('CulturalMapper', ' Observations reset');
     }
 }

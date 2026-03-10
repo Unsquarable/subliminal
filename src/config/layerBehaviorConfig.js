@@ -26,7 +26,7 @@ export const layerConfig = {
   layer4: {
     name: 'States',
     description: 'Blinking, engagement states',
-    eventTypes: ['blink', 'blink_state', 'meaning']
+    eventTypes: ['blink', 'blink_state']
   }
 };
 
@@ -103,10 +103,10 @@ export const layer3Config = {
         maxFrequency: 3.0,
       },
       horizontalShake: {
-        minAmplitude: 2.5,
+        minAmplitude: 5.0, // Increased to avoid micro-rotations
         maxAmplitude: 50,
-        minOscillations: 1,
-        minFrequency: 0.5,
+        minOscillations: 2, // Require clear back-and-forth
+        minFrequency: 1.0, // Must be moderately fast
         maxFrequency: 4.0,
         largeAmplitudeThreshold: 20, // for single-oscillation large shakes
         amplitudeTolerance: 0.5, // leniency around minAmplitude

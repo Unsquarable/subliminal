@@ -1,5 +1,6 @@
 import { Analyzer } from '../base/Analyzer.js';
 import { layer1Config } from '../../config/layerBehaviorConfig.js';
+import { debugLog } from '../../utils/debug';
 
 /**
  * Emotion Analyzer
@@ -23,6 +24,15 @@ export class EmotionAnalyzer extends Analyzer {
         this.emotionStartTime = 0;
         this.emotionHistory = [];
         this._lastLoggedEmotion = null;
+
+        // Throttle: emotions change slowly, no need to analyse every video frame.
+        // Process every Nth frame to reduce CPU usage and event bus pressure.
+        this.frameThrottle = options.frameThrottle || 3;
+        this._frameCounter = 0;
+
+        // Only emit when there is a meaningful state change (avoids flooding the orchestrator).
+        this._lastEmittedEmotion = null;
+        this._lastEmittedConfidence = -1;
     }
 
     /**
@@ -33,6 +43,12 @@ export class EmotionAnalyzer extends Analyzer {
      */
     async process(faceResult, timestamp) {
         if (!faceResult.faceBlendshapes || !faceResult.faceBlendshapes[0]) {
+            return;
+        }
+
+        // Frame throttle: emotions change slowly, skip most frames
+        this._frameCounter++;
+        if (this._frameCounter % this.frameThrottle !== 0) {
             return;
         }
 
@@ -115,30 +131,40 @@ export class EmotionAnalyzer extends Analyzer {
             this.emotionHistory.shift();
         }
 
-        // Emit event
-        this.emitEvent({
-            type: 'emotion',
-            timestamp,
-            data: {
-                emotion: this.currentEmotion,
+        // Only emit when emotion state has meaningfully changed.
+        // This prevents flooding the orchestrator buffer on every frame.
+        const emotionChanged = this.currentEmotion !== this._lastEmittedEmotion;
+        const confidenceShifted = Math.abs(this.emotionConfidence - this._lastEmittedConfidence) > 0.05;
+
+        if (emotionChanged || confidenceShifted) {
+            this._lastEmittedEmotion = this.currentEmotion;
+            this._lastEmittedConfidence = this.emotionConfidence;
+
+            // Emit event
+            this.emitEvent({
+                type: 'emotion',
+                timestamp,
+                data: {
+                    emotion: this.currentEmotion,
+                    confidence: this.emotionConfidence,
+                    startTime: this.emotionStartTime,
+                    duration: this.emotionStartTime > 0 ? timestamp - this.emotionStartTime : 0,
+                    scores: {
+                        happy: happyScore,
+                        sad: sadScore,
+                        angry: angryScore,
+                        surprised: surprisedScore
+                    }
+                },
                 confidence: this.emotionConfidence,
-                startTime: this.emotionStartTime,
-                duration: this.emotionStartTime > 0 ? timestamp - this.emotionStartTime : 0,
-                scores: {
-                    happy: happyScore,
-                    sad: sadScore,
-                    angry: angryScore,
-                    surprised: surprisedScore
-                }
-            },
-            confidence: this.emotionConfidence,
-            priority: this.defaultPriority
-        });
+                priority: this.defaultPriority
+            });
+        }
 
         // Debug logging (only on emotion changes)
         if (!this._lastLoggedEmotion || this._lastLoggedEmotion !== this.currentEmotion) {
             this._lastLoggedEmotion = this.currentEmotion;
-            console.log('[EmotionAnalyzer] Emotion Changed:', {
+            debugLog('App', '[EmotionAnalyzer] Emotion Changed:', {
                 newEmotion: this.currentEmotion,
                 confidence: this.emotionConfidence.toFixed(2),
                 scores: {
@@ -160,6 +186,9 @@ export class EmotionAnalyzer extends Analyzer {
         this.emotionStartTime = 0;
         this.emotionHistory = [];
         this._lastLoggedEmotion = null;
+        this._lastEmittedEmotion = null;
+        this._lastEmittedConfidence = -1;
+        this._frameCounter = 0;
         super.reset();
     }
 }

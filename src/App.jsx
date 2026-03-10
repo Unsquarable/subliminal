@@ -3,8 +3,9 @@ import Subliminal from './components/Subliminal';
 import { HeadGestureWorkbench } from './components/HeadGestureWorkbench';
 import { SimpleEyeToggle } from './components/SimpleEyeToggle';
 import { SimpleCameraEyeToggle } from './components/SimpleCameraEyeToggle';
+import { ErrorBoundary } from './components/ErrorBoundary';
 
-function App() {
+function AppContent() {
     // Lightweight routing without react-router:
     // - '/'                 → main Subliminal view
     // - '/finetuning'       → Finetuning Workbench
@@ -28,6 +29,14 @@ function App() {
     }
 
     return <Subliminal />;
+}
+
+function App() {
+    return (
+        <ErrorBoundary>
+            <AppContent />
+        </ErrorBoundary>
+    );
 }
 
 export default App;
