@@ -89,12 +89,12 @@ export const LayerDebugMenu = ({
 
     return (
         <>
-            {/* Left side: Layer 0 and 1 */}
+            {/* Left side: Layer 1 and 2 */}
             <div className="fixed left-6 top-1/2 -translate-y-1/2 flex flex-col gap-4 z-50">
-                {/* Layer 0: Mirroring */}
+                {/* Layer 1: Mirroring */}
                 <div className="bg-[var(--bg-secondary)] p-3 rounded-2xl shadow-xl border border-[var(--border)] backdrop-blur-sm bg-opacity-90 w-20">
                     <div className="text-center mb-2">
-                        <div className="text-xs font-semibold text-[var(--text-primary)] mb-1">Layer 0</div>
+                        <div className="text-xs font-semibold text-[var(--text-primary)] mb-1">Layer 1</div>
                         <div className="text-[10px] text-[var(--text-secondary)]">Mirroring</div>
                     </div>
                     <label className="relative inline-flex items-center cursor-pointer justify-center mb-2 w-full">
@@ -135,10 +135,10 @@ export const LayerDebugMenu = ({
                     </div>
                 </div>
 
-                {/* Layer 1: Emotions */}
+                {/* Layer 2: Emotions */}
                 <div className="bg-[var(--bg-secondary)] p-3 rounded-2xl shadow-xl border border-[var(--border)] backdrop-blur-sm bg-opacity-90 w-20">
                     <div className="text-center mb-2">
-                        <div className="text-xs font-semibold text-[var(--text-primary)] mb-1">Layer 1</div>
+                        <div className="text-xs font-semibold text-[var(--text-primary)] mb-1">Layer 2</div>
                         <div className="text-[10px] text-[var(--text-secondary)]">Emotions</div>
                     </div>
                     <label className="relative inline-flex items-center cursor-pointer justify-center mb-2 w-full">

@@ -3,6 +3,7 @@ import { useSubliminal } from '../hooks/useSubliminal';
 import { SubliminalEye } from './SubliminalEye';
 import { ControlMenu } from './ControlMenu';
 import { LayerDebugMenu } from './LayerDebugMenu';
+import { OnboardingWizard } from './OnboardingWizard';
 
 /**
  * Main Subliminal component using the modular analyzer system
@@ -14,6 +15,7 @@ const Subliminal = ({ isCameraOn: initialIsCameraOn = false, onCameraToggle, ana
         layer3: true,
         layer4: true
     });
+    const [showWizard, setShowWizard] = useState(false);
 
     const {
         metrics,
@@ -114,8 +116,15 @@ const Subliminal = ({ isCameraOn: initialIsCameraOn = false, onCameraToggle, ana
                     resetCalibration={resetCalibration}
                     eyePreference={eyePreference}
                     setEyePreference={setEyePreference}
+                    onResetTutorial={() => {
+                        localStorage.removeItem('subliminal_onboarded');
+                        setShowWizard(true);
+                    }}
                 />
             )}
+
+            {/* Onboarding wizard – shown only on first visit (or when manually triggered) */}
+            <OnboardingWizard forceShow={showWizard} onComplete={() => setShowWizard(false)} />
         </div>
     );
 };

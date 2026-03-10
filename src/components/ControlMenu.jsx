@@ -8,7 +8,8 @@ export const ControlMenu = ({
     setIsCalibrating,
     resetCalibration,
     eyePreference = 'both',
-    setEyePreference
+    setEyePreference,
+    onResetTutorial
 }) => {
     return (
         <div
@@ -61,6 +62,17 @@ export const ControlMenu = ({
             >
                 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10" /><line x1="12" y1="8" x2="12" y2="16" /><line x1="8" y1="12" x2="16" y2="12" /></svg>
             </button>
+
+            {/* Tutorial / Help Button */}
+            {onResetTutorial && (
+                <button
+                    onClick={onResetTutorial}
+                    className="p-3 rounded-xl hover:bg-[var(--bg-tertiary)] text-[var(--text-primary)] transition-all active:scale-95 flex items-center justify-center font-bold text-sm min-w-[44px]"
+                    title="Show tutorial"
+                >
+                    ?
+                </button>
+            )}
 
             {/* Reset Calibration Button */}
             <button
