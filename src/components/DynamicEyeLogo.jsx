@@ -59,14 +59,6 @@ export const DynamicEyeLogo = ({
     const lightRef = React.useRef(null);
     const closedLineRef = React.useRef(null);
     const clipEllipseRef = React.useRef(null); // The clip path must match whiteEye
-    const sleepZsRef = React.useRef(null);     // <g> group for floating Z particles
-
-    // Sleep animation particle state (mutable, never triggers React renders)
-    const sleepStateRef = React.useRef({
-        particles: [],   // { el, x, y, opacity, scale, speed }
-        lastSpawnTime: 0,
-        spawnInterval: 2200, // ms between Zs
-    });
 
     // Physics state for smooth interpolation across frames
     const physicsStateRef = React.useRef({
@@ -387,14 +379,12 @@ export const DynamicEyeLogo = ({
 
             // ---- SLEEPING ANIMATION (only when camera is off / eye fully closed) ----
             const isSleeping = !state.isOpen && !wakeUpRef.current.active;
-            if (isSleeping && sleepZsRef.current) {
-                const sleep = sleepStateRef.current;
-
+            if (isSleeping) {
                 // 1. Gentle closed-eyelid breathing twitch: outerEye ry oscillates 5..8
                 const breathAmt = 5 + Math.abs(Math.sin(time / 4000 * Math.PI)) * 3;
                 if (outerEyeRef.current) outerEyeRef.current.setAttribute('ry', breathAmt);
 
-                // 2. Dreamy REM-style pupil drift: iris drifts left-right under the lid
+                // 2. Dreamy REM-style pupil drift under the closed lid
                 const remX = 50 + Math.sin(time / 6000 * Math.PI * 2) * 14;
                 const remOpacity = 0.18 + Math.abs(Math.sin(time / 8000 * Math.PI)) * 0.12;
                 if (irisRef.current) {
@@ -408,57 +398,6 @@ export const DynamicEyeLogo = ({
                     pupilRef.current.setAttribute('cy', 52);
                     pupilRef.current.setAttribute('opacity', remOpacity * 0.6);
                 }
-
-                // 3. Floating Z particles
-                // Spawn a new Z every spawnInterval ms
-                if (time - sleep.lastSpawnTime > sleep.spawnInterval) {
-                    sleep.lastSpawnTime = time;
-                    const ns = 'http://www.w3.org/2000/svg';
-                    const el = document.createElementNS(ns, 'text');
-                    // Pick a random size tier: small z, medium z, or capital Z
-                    const tier = Math.random();
-                    const char = tier < 0.4 ? 'z' : (tier < 0.75 ? 'z' : 'Z');
-                    const fontSize = tier < 0.4 ? 6 : (tier < 0.75 ? 9 : 13);
-                    const startX = 52 + (Math.random() - 0.5) * 20;
-                    const startY = 44;
-                    el.textContent = char;
-                    el.setAttribute('x', startX);
-                    el.setAttribute('y', startY);
-                    el.setAttribute('font-size', fontSize);
-                    el.setAttribute('font-family', 'serif');
-                    el.setAttribute('font-weight', 'bold');
-                    el.setAttribute('fill', '#a855f7');
-                    el.setAttribute('opacity', '0');
-                    el.setAttribute('text-anchor', 'middle');
-                    sleepZsRef.current.appendChild(el);
-                    sleep.particles.push({ el, x: startX, y: startY, opacity: 0, speed: 0.008 + Math.random() * 0.006, life: 0 });
-                }
-
-                // Animate existing particles
-                sleep.particles = sleep.particles.filter(p => {
-                    p.life = Math.min(1, p.life + 0.007);
-                    // Fade in for first 20%, full for 60%, fade out for last 20%
-                    if (p.life < 0.2) p.opacity = p.life / 0.2 * 0.85;
-                    else if (p.life < 0.8) p.opacity = 0.85;
-                    else p.opacity = (1 - (p.life - 0.8) / 0.2) * 0.85;
-                    // Drift upward and slightly right (dreamy float)
-                    p.y -= 0.12;
-                    p.x += Math.sin(p.life * Math.PI * 3) * 0.08;
-                    p.el.setAttribute('x', p.x);
-                    p.el.setAttribute('y', p.y);
-                    p.el.setAttribute('opacity', p.opacity);
-                    if (p.life >= 1) {
-                        p.el.remove();
-                        return false; // remove from array
-                    }
-                    return true;
-                });
-            } else if (!isSleeping && sleepZsRef.current) {
-                // Clear any remaining Zs when waking up
-                const sleep = sleepStateRef.current;
-                sleep.particles.forEach(p => p.el.remove());
-                sleep.particles = [];
-                sleep.lastSpawnTime = 0;
             }
 
             animationFrameId = requestAnimationFrame(animateLoop);
@@ -476,6 +415,7 @@ export const DynamicEyeLogo = ({
             width={size}
             height={size}
             viewBox="0 0 100 100"
+            overflow="visible"
             className="transition-all duration-300"
         >
             <defs>
@@ -573,9 +513,6 @@ export const DynamicEyeLogo = ({
                 strokeLinecap="round"
                 opacity="1"
             />
-
-            {/* Sleeping Z particles (imperatively managed in rAF loop) */}
-            <g ref={sleepZsRef} />
         </svg>
     );
 };
