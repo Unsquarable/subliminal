@@ -380,24 +380,9 @@ export const DynamicEyeLogo = ({
             // ---- SLEEPING ANIMATION (only when camera is off / eye fully closed) ----
             const isSleeping = !state.isOpen && !wakeUpRef.current.active;
             if (isSleeping) {
-                // 1. Gentle closed-eyelid breathing twitch: outerEye ry oscillates 5..8
+                // Gentle closed-eyelid breathing twitch: outerEye ry oscillates 5..8
                 const breathAmt = 5 + Math.abs(Math.sin(time / 4000 * Math.PI)) * 3;
                 if (outerEyeRef.current) outerEyeRef.current.setAttribute('ry', breathAmt);
-
-                // 2. Dreamy REM-style pupil drift under the closed lid
-                const remX = 50 + Math.sin(time / 6000 * Math.PI * 2) * 14;
-                const remOpacity = 0.18 + Math.abs(Math.sin(time / 8000 * Math.PI)) * 0.12;
-                if (irisRef.current) {
-                    irisRef.current.setAttribute('cx', remX);
-                    irisRef.current.setAttribute('cy', 52);
-                    irisRef.current.setAttribute('opacity', remOpacity);
-                    irisRef.current.setAttribute('r', '10');
-                }
-                if (pupilRef.current) {
-                    pupilRef.current.setAttribute('cx', remX);
-                    pupilRef.current.setAttribute('cy', 52);
-                    pupilRef.current.setAttribute('opacity', remOpacity * 0.6);
-                }
             }
 
             animationFrameId = requestAnimationFrame(animateLoop);
@@ -424,7 +409,7 @@ export const DynamicEyeLogo = ({
                     <stop offset="50%" stopColor="#7c3aed" />
                     <stop offset="100%" stopColor="#6366f1" />
                 </radialGradient>
-                <filter id="glow">
+                <filter id="glow" x="-40%" y="-200%" width="180%" height="500%">
                     <feGaussianBlur stdDeviation="2" result="coloredBlur" />
                     <feMerge>
                         <feMergeNode in="coloredBlur" />

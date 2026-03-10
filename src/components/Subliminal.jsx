@@ -76,7 +76,7 @@ const Subliminal = ({ isCameraOn: initialIsCameraOn = false, onCameraToggle, ana
     };
 
     return (
-        <div className="flex flex-col items-center justify-center h-screen bg-[var(--bg-primary)] overflow-hidden relative">
+        <div className="flex flex-col items-center justify-center h-screen bg-[var(--bg-primary)] relative" style={{ overflow: 'clip' }}>
             <SubliminalEye
                 metrics={metrics}
                 animationState={animationState}
