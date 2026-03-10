@@ -6,7 +6,8 @@ export const DynamicEyeLogo = ({
     isFocused,
     isOpen = true,
     size = 64,
-    animationState = null // Discrete animation state from synthesizer
+    isCameraOn = false,      // triggers wake-up animation on camera start
+    animationState = null    // Discrete animation state from synthesizer
 }) => {
     // Extract discrete states from animationState
     const params = animationState?.parameters || {};
@@ -66,6 +67,21 @@ export const DynamicEyeLogo = ({
         wanderTarget: { x: 0.5, y: 0.5 },
         lastWanderTime: 0
     });
+
+    // Wake-up animation state (runs inside the rAF loop, no React re-renders)
+    const wakeUpRef = React.useRef({ active: false, startTime: 0, duration: 1800 });
+    const prevCameraOnRef = React.useRef(isCameraOn);
+
+    React.useEffect(() => {
+        const wasOn = prevCameraOnRef.current;
+        prevCameraOnRef.current = isCameraOn;
+        if (!wasOn && isCameraOn) {
+            // Camera just turned on — start wake-up
+            wakeUpRef.current = { active: true, startTime: performance.now(), duration: 1800 };
+            // Reset physics so we always animate from fully closed
+            physicsStateRef.current.currentHeight = 5;
+        }
+    }, [isCameraOn]);
 
     // Handle meaning animations (Layer 3 - head gesture responses)
     React.useEffect(() => {
@@ -246,12 +262,25 @@ export const DynamicEyeLogo = ({
 
             const avgPosition = (upperEyelidPos + lowerEyelidPos) / 2;
             const eyelidHeight = minHeight + avgPosition * (maxHeight - minHeight);
-            const targetHeight = eyeOpenAmount > 0 ? eyelidHeight : defaultClosedHeight;
+            // Wake-up: if camera just turned on, animate eyelid open over ~1.8s (ease-out cubic)
+            let targetHeight;
+            const wakeUp = wakeUpRef.current;
+            if (wakeUp.active) {
+                const elapsed = performance.now() - wakeUp.startTime;
+                const t = Math.min(1, elapsed / wakeUp.duration);
+                const eased = 1 - Math.pow(1 - t, 3); // ease-out cubic
+                targetHeight = defaultClosedHeight + eased * (maxHeight - defaultClosedHeight);
+                if (t >= 1) wakeUp.active = false;
+            } else {
+                targetHeight = eyeOpenAmount > 0 ? eyelidHeight : defaultClosedHeight;
+            }
 
             // Physics Height interpolation
             const isBlinkingMotion = targetHeight < 12 || physics.currentHeight < 12;
             const isMirroring = !state.emotionActive || state.currentEmotion === 'neutral';
-            const lerpFactor = isBlinkingMotion ? 0.3 : (isMirroring ? 0.15 : 0.01);
+            const lerpFactor = wakeUp.active
+                ? 1.0  // during wake-up, directly track the animated target (no physics lag)
+                : (isBlinkingMotion ? 0.3 : (isMirroring ? 0.15 : 0.01));
 
             physics.currentHeight += (targetHeight - physics.currentHeight) * lerpFactor;
             const finalEyeHeight = physics.currentHeight;

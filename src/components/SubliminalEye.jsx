@@ -72,6 +72,7 @@ export const SubliminalEye = ({
                     isFocused={isCameraOn}
                     size={200}
                     isOpen={isCameraOn && isTracked}
+                    isCameraOn={isCameraOn}
                     animationState={animationState}
                 />
             </div>
