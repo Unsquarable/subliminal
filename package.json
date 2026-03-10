@@ -18,6 +18,7 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
+    "build:app": "vite build --config vite.config.app.js",
     "lint": "eslint .",
     "preview": "vite preview",
     "test": "vitest"
