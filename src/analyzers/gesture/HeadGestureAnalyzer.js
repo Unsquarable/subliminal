@@ -119,6 +119,7 @@ export class HeadGestureAnalyzer extends Analyzer {
             // Extract head pose from landmarks
             this.poseExtractionCount++;
             const pose = this.headPoseTracker.extractPose(landmarks);
+            this.currentPose = pose;
             if (!pose) {
                 this.poseExtractionFailures++;
                 // Log pose extraction failure rate occasionally

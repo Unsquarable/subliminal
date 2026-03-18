@@ -1,12 +1,11 @@
 import React, { useRef, useState, useEffect } from 'react';
 import { useSubliminal } from '../../hooks/useSubliminal';
 import { useStudioRecorder } from '../../hooks/useStudioRecorder';
-import { SubliminalEye } from '../SubliminalEye';
 
 const GESTURE_INSTRUCTIONS = {
     nod: 'Nod your head slowly up and down (2–3 times)',
     shake: 'Shake your head side to side (2–3 times)',
-    tilt: 'Tilt your head to one side and hold',
+    tilt: 'Tilt your head to one side and hold for ~1s',
     wobble: 'Rock your head gently back and forth',
     idle: 'Stay still and look at the camera naturally',
     talking: 'Talk or mouth words while keeping your head relatively still',
@@ -17,15 +16,23 @@ const GESTURE_INSTRUCTIONS = {
  *
  * Step 1 of the annotation workflow: continuous session capture.
  * The user records a 10–30s raw session of head movements.
- * No labels are assigned here — slicing/labeling happens in TimelineScrubber.
+ * No labels are assigned here — slicing and labeling happen in TimelineScrubber.
  *
  * @param {Object} props
  * @param {Function} props.onSessionComplete - Called with completed session object
  */
 export function SessionRecorder({ onSessionComplete }) {
-    const { videoRef, isCameraOn, toggleCamera, metrics, animationState } = useSubliminal({
+    const isRecordingRef = useRef(false);
+    const captureFrameRef = useRef(null);
+
+    const { videoRef, metrics } = useSubliminal({
         initialIsCameraOn: true,
         analysisFrequency: 30,
+        onAnalysisFrame: (faceResult, headPose) => {
+            if (isRecordingRef.current && captureFrameRef.current) {
+                captureFrameRef.current(faceResult, headPose);
+            }
+        }
     });
 
     const { start, stop, captureFrame, isRecording, session } = useStudioRecorder({ videoRef });
@@ -33,13 +40,15 @@ export function SessionRecorder({ onSessionComplete }) {
     const [elapsed, setElapsed] = useState(0);
     const intervalRef = useRef(null);
 
-    // Forward the current MediaPipe+pose frame into the recorder
-    useEffect(() => {
-        if (!isRecording || !metrics?.rawFaceResult) return;
-        captureFrame(metrics.rawFaceResult, metrics.headPose);
-    }, [metrics, isRecording, captureFrame]);
+    const hasFace = metrics?.hasFace ?? false;
 
-    // Timer
+    // Sync refs for the callback
+    useEffect(() => {
+        isRecordingRef.current = isRecording;
+        captureFrameRef.current = captureFrame;
+    }, [isRecording, captureFrame]);
+
+    // Elapsed timer while recording
     useEffect(() => {
         if (isRecording) {
             setElapsed(0);
@@ -50,7 +59,7 @@ export function SessionRecorder({ onSessionComplete }) {
         return () => clearInterval(intervalRef.current);
     }, [isRecording]);
 
-    // When session completes, hand it up
+    // Hand off completed session to parent
     useEffect(() => {
         if (session && onSessionComplete) {
             onSessionComplete(session);
@@ -64,32 +73,41 @@ export function SessionRecorder({ onSessionComplete }) {
 
     return (
         <div style={styles.root}>
-            {/* Eye + camera feed */}
+
+            {/* ── Camera preview row ─────────────────────────────────────── */}
             <div style={styles.previewRow}>
-                <div style={styles.eyeWrapper}>
-                    <SubliminalEye
-                        animationState={animationState}
-                        isCameraOn={isCameraOn}
-                        hasFace={metrics?.hasFace ?? false}
-                        videoRef={videoRef}
-                    />
+
+                {/* Self-contained camera mirror */}
+                <div style={styles.cameraBox}>
                     <video
                         ref={videoRef}
                         autoPlay
                         muted
                         playsInline
-                        style={styles.mirrorVideo}
+                        style={styles.cameraFeed}
                     />
+                    {/* Face detection badge */}
+                    <div style={{ ...styles.faceBadge, borderColor: hasFace ? '#4dd9ac' : '#f87171' }}>
+                        <span style={{ ...styles.faceDot, background: hasFace ? '#4dd9ac' : '#f87171' }} />
+                        {hasFace ? 'Face detected' : 'No face'}
+                    </div>
+                    {/* Recording indicator overlay */}
+                    {isRecording && (
+                        <div style={styles.recOverlay}>
+                            <span style={styles.recDot} />
+                            REC {elapsed}s
+                        </div>
+                    )}
                 </div>
 
+                {/* ── Controls ─────────────────────────────────────────────── */}
                 <div style={styles.controls}>
-                    <h3 style={styles.heading}>Session Capture</h3>
                     <p style={styles.sub}>
                         Record a continuous 10–30 second session. Perform a mix of gestures or
                         hold still. You will label specific segments afterwards.
                     </p>
 
-                    {/* Hint selector */}
+                    {/* Cue selector */}
                     <label style={styles.label}>Cue yourself (optional)</label>
                     <select
                         value={hint}
@@ -104,18 +122,23 @@ export function SessionRecorder({ onSessionComplete }) {
                         <div style={styles.instruction}>{GESTURE_INSTRUCTIONS[hint]}</div>
                     )}
 
-                    {/* Record button */}
+                    {/* Record / Stop button */}
                     <button
                         onClick={handleRecord}
-                        style={{ ...styles.btn, ...(isRecording ? styles.btnStop : styles.btnRecord) }}
+                        disabled={!hasFace && !isRecording}
+                        title={!hasFace && !isRecording ? 'Position your face in the camera first' : undefined}
+                        style={{
+                            ...styles.btn,
+                            ...(isRecording ? styles.btnStop : styles.btnRecord),
+                            opacity: (!hasFace && !isRecording) ? 0.45 : 1,
+                        }}
                     >
-                        {isRecording ? `⏹ Stop  ${elapsed}s` : '⏺ Start Recording'}
+                        {isRecording ? `⏹  Stop recording` : '⏺  Start Recording'}
                     </button>
 
-                    {isRecording && (
-                        <div style={styles.recordingBadge}>
-                            <span style={styles.dot} />
-                            RECORDING
+                    {!hasFace && !isRecording && (
+                        <div style={styles.noFaceHint}>
+                            Position your face in frame to enable recording.
                         </div>
                     )}
                 </div>
@@ -125,39 +148,131 @@ export function SessionRecorder({ onSessionComplete }) {
 }
 
 const styles = {
-    root: { display: 'flex', flexDirection: 'column', gap: 16 },
-    previewRow: { display: 'flex', gap: 24, alignItems: 'flex-start', flexWrap: 'wrap' },
-    eyeWrapper: { position: 'relative', width: 200, height: 200, flexShrink: 0 },
-    mirrorVideo: {
-        position: 'absolute', top: 0, left: 0, width: '100%', height: '100%',
-        objectFit: 'cover', borderRadius: 12, opacity: 0.4, transform: 'scaleX(-1)',
+    root: {
+        display: 'flex',
+        flexDirection: 'column',
+        gap: 16,
     },
-    controls: { flex: 1, minWidth: 240, display: 'flex', flexDirection: 'column', gap: 12 },
-    heading: { margin: 0, fontSize: 16, color: '#e0e0ff', fontWeight: 600 },
-    sub: { margin: 0, fontSize: 13, color: '#888', lineHeight: 1.5 },
-    label: { fontSize: 12, color: '#666', textTransform: 'uppercase', letterSpacing: 1 },
+    previewRow: {
+        display: 'flex',
+        gap: 20,
+        alignItems: 'flex-start',
+        flexWrap: 'wrap',
+    },
+
+    /* Camera box — fully self-contained, never bleeds */
+    cameraBox: {
+        position: 'relative',
+        width: 220,
+        height: 165,
+        flexShrink: 0,
+        borderRadius: 10,
+        overflow: 'hidden',
+        background: '#0a0a18',
+        border: '1px solid #2a2a3e',
+    },
+    cameraFeed: {
+        width: '100%',
+        height: '100%',
+        objectFit: 'cover',
+        transform: 'scaleX(-1)', // mirror
+        display: 'block',
+    },
+    faceBadge: {
+        position: 'absolute',
+        bottom: 8,
+        left: 8,
+        display: 'flex',
+        alignItems: 'center',
+        gap: 5,
+        background: 'rgba(0,0,0,0.6)',
+        border: '1px solid',
+        borderRadius: 20,
+        padding: '3px 10px',
+        fontSize: 11,
+        color: '#ddd',
+        backdropFilter: 'blur(4px)',
+    },
+    faceDot: {
+        width: 6,
+        height: 6,
+        borderRadius: '50%',
+        display: 'inline-block',
+    },
+    recOverlay: {
+        position: 'absolute',
+        top: 8,
+        right: 8,
+        display: 'flex',
+        alignItems: 'center',
+        gap: 5,
+        background: 'rgba(0,0,0,0.65)',
+        borderRadius: 20,
+        padding: '3px 10px',
+        fontSize: 11,
+        color: '#e63946',
+        fontWeight: 700,
+        letterSpacing: 1,
+    },
+    recDot: {
+        width: 6,
+        height: 6,
+        borderRadius: '50%',
+        background: '#e63946',
+        display: 'inline-block',
+    },
+
+    /* Right-side controls */
+    controls: {
+        flex: 1,
+        minWidth: 220,
+        display: 'flex',
+        flexDirection: 'column',
+        gap: 10,
+    },
+    sub: {
+        margin: 0,
+        fontSize: 13,
+        color: '#888',
+        lineHeight: 1.5,
+    },
+    label: {
+        fontSize: 11,
+        color: '#555',
+        textTransform: 'uppercase',
+        letterSpacing: 1,
+    },
     select: {
-        background: '#1a1a2e', color: '#e0e0ff', border: '1px solid #333',
-        borderRadius: 6, padding: '6px 10px', fontSize: 13,
+        background: '#1a1a2e',
+        color: '#e0e0ff',
+        border: '1px solid #333',
+        borderRadius: 6,
+        padding: '6px 10px',
+        fontSize: 13,
     },
     instruction: {
-        fontSize: 13, color: '#a0cfff', background: '#0f1e3a',
-        border: '1px solid #1e4080', borderRadius: 8, padding: '10px 14px',
+        fontSize: 13,
+        color: '#a0cfff',
+        background: '#0f1e3a',
+        border: '1px solid #1e4080',
+        borderRadius: 8,
+        padding: '8px 12px',
         fontStyle: 'italic',
     },
     btn: {
-        padding: '10px 20px', borderRadius: 8, border: 'none',
-        fontSize: 14, fontWeight: 600, cursor: 'pointer', transition: 'background 0.2s',
+        padding: '10px 20px',
+        borderRadius: 8,
+        border: 'none',
+        fontSize: 14,
+        fontWeight: 600,
+        cursor: 'pointer',
+        transition: 'background 0.2s',
     },
     btnRecord: { background: '#e63946', color: '#fff' },
-    btnStop: { background: '#444', color: '#fff' },
-    recordingBadge: {
-        display: 'flex', alignItems: 'center', gap: 8,
-        fontSize: 12, color: '#e63946', fontWeight: 700, letterSpacing: 2,
-    },
-    dot: {
-        width: 8, height: 8, borderRadius: '50%',
-        background: '#e63946', display: 'inline-block',
-        animation: 'pulse 1s ease-in-out infinite',
+    btnStop:   { background: '#444', color: '#fff' },
+    noFaceHint: {
+        fontSize: 12,
+        color: '#f87171',
+        fontStyle: 'italic',
     },
 };

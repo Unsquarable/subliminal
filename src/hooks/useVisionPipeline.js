@@ -30,7 +30,7 @@ const DEFAULT_ANIMATION_STATE = {
  * @param {string} options.eyePreference - 'left', 'right', or 'both'
  * @returns {Object}
  */
-export const useVisionPipeline = ({ analysisFrequency = 30, eyePreference = 'both' } = {}) => {
+export const useVisionPipeline = ({ analysisFrequency = 30, eyePreference = 'both', onAnalysisFrame } = {}) => {
     const [animationState, setAnimationState] = useState(DEFAULT_ANIMATION_STATE);
     const [hasFace, setHasFace] = useState(false);
     const [isTracked, setIsTracked] = useState(false);
@@ -149,6 +149,12 @@ export const useVisionPipeline = ({ analysisFrequency = 30, eyePreference = 'bot
                     faceBlendshapes: result.faceBlendshapes,
                     facialTransformationMatrix: result.facialTransformationMatrix
                 }, now, video);
+
+                if (onAnalysisFrame) {
+                    const gestureAnalyzer = analyzerManagerRef.current.getAnalyzer('meaning');
+                    const headPose = gestureAnalyzer?.currentPose;
+                    onAnalysisFrame(result, headPose);
+                }
             }
         } else {
             setHasFace(false);

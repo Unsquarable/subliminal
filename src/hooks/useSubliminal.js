@@ -18,14 +18,15 @@ export const useSubliminal = ({
     initialIsCameraOn = false,
     analysisFrequency = 30,
     initialEyePreference = 'both',
-    onCameraChange
+    onCameraChange,
+    onAnalysisFrame
 } = {}) => {
     // Eye tracking preference (left/right/both)
     // We lift this state up here so that we can easily re-initialize the pipeline if it changes
     const [eyePreference, setEyePreference] = useState(initialEyePreference);
 
     // Vision pipeline (analyzers, orchestrator, animation)
-    const vision = useVisionPipeline({ analysisFrequency, eyePreference });
+    const vision = useVisionPipeline({ analysisFrequency, eyePreference, onAnalysisFrame });
 
     // Camera stream
     const camera = useCameraStream({
