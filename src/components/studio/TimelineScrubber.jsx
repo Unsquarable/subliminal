@@ -1,5 +1,6 @@
 import React, { useRef, useState, useEffect, useCallback } from 'react';
 import { PoseGraph } from './PoseGraph';
+import { LandmarksPreview } from './LandmarksPreview';
 
 const LABELS = [
     { value: 'nod', label: '↕ Nod', color: '#4dd9ac' },
@@ -71,15 +72,23 @@ export function TimelineScrubber({ session, onSaveSegment, onDiscard }) {
                 <button onClick={onDiscard} style={styles.discardBtn}>✕ Discard Session</button>
             </div>
 
-            {/* Local video for human review */}
+            {/* Local video and Landmarks Preview side by side */}
             {session?.videoBlobUrl ? (
-                <video
-                    ref={videoRef}
-                    src={session.videoBlobUrl}
-                    controls
-                    style={styles.video}
-                    onTimeUpdate={handleVideoTime}
-                />
+                <div style={styles.previewContainer}>
+                    <video
+                        ref={videoRef}
+                        src={session.videoBlobUrl}
+                        controls
+                        style={styles.video}
+                        onTimeUpdate={handleVideoTime}
+                    />
+                    <LandmarksPreview 
+                        session={session} 
+                        videoRef={videoRef} 
+                        width={240} 
+                        height={240} 
+                    />
+                </div>
             ) : (
                 <div style={styles.noVideo}>No video available (camera may have been off)</div>
             )}
@@ -154,7 +163,8 @@ const styles = {
     heading: { margin: 0, fontSize: 16, color: '#e0e0ff', fontWeight: 600, display: 'flex', alignItems: 'center', gap: 10 },
     badge: { background: '#4dd9ac', color: '#000', borderRadius: 12, padding: '2px 8px', fontSize: 12, fontWeight: 700 },
     discardBtn: { background: 'transparent', border: '1px solid #555', color: '#888', borderRadius: 6, padding: '5px 12px', cursor: 'pointer', fontSize: 13 },
-    video: { width: '100%', maxHeight: 240, borderRadius: 8, background: '#000', objectFit: 'contain' },
+    previewContainer: { display: 'flex', gap: 16, alignItems: 'stretch' },
+    video: { flex: 1, maxHeight: 240, borderRadius: 8, background: '#000', objectFit: 'contain' },
     noVideo: { color: '#555', fontStyle: 'italic', fontSize: 13, padding: '12px 0', textAlign: 'center' },
     sliderRow: { display: 'flex', gap: 16, flexWrap: 'wrap' },
     sliderGroup: { flex: 1, minWidth: 120, display: 'flex', flexDirection: 'column', gap: 4 },
