@@ -25,7 +25,7 @@ export function SessionRecorder({ onSessionComplete }) {
     const isRecordingRef = useRef(false);
     const captureFrameRef = useRef(null);
 
-    const { videoRef, metrics } = useSubliminal({
+    const { videoRef, metrics, hasFace } = useSubliminal({
         initialIsCameraOn: true,
         analysisFrequency: 30,
         onAnalysisFrame: (faceResult, headPose) => {
@@ -39,8 +39,6 @@ export function SessionRecorder({ onSessionComplete }) {
     const [hint, setHint] = useState('idle');
     const [elapsed, setElapsed] = useState(0);
     const intervalRef = useRef(null);
-
-    const hasFace = metrics?.hasFace ?? false;
 
     // Sync refs for the callback
     useEffect(() => {
