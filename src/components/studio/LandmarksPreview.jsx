@@ -5,11 +5,15 @@ export function LandmarksPreview({ session, videoRef, width = 240, height = 240 
     const animRef = useRef(null);
 
     useEffect(() => {
-        if (!session?.frames || !canvasRef.current || !videoRef.current) return;
+        if (!session?.frames || !canvasRef.current) return;
         const ctx = canvasRef.current.getContext('2d');
         const frames = session.frames;
 
         const draw = () => {
+            if (!videoRef.current) {
+                animRef.current = requestAnimationFrame(draw);
+                return;
+            }
             const tMs = videoRef.current.currentTime * 1000;
             
             let closest = frames[0];

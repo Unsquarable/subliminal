@@ -69,7 +69,9 @@ export function TimelineScrubber({ session, onSaveSegment, onDiscard }) {
                     Review &amp; Annotate
                     {savedCount > 0 && <span style={styles.badge}>{savedCount} saved</span>}
                 </h3>
-                <button onClick={onDiscard} style={styles.discardBtn}>✕ Discard Session</button>
+                <button onClick={onDiscard} style={styles.recordNextBtn}>
+                    {savedCount > 0 ? '✓ Done — Record Next Session' : '✕ Discard Session'}
+                </button>
             </div>
 
             {/* Local video and Landmarks Preview side by side */}
@@ -162,7 +164,11 @@ const styles = {
     header: { display: 'flex', justifyContent: 'space-between', alignItems: 'center' },
     heading: { margin: 0, fontSize: 16, color: '#e0e0ff', fontWeight: 600, display: 'flex', alignItems: 'center', gap: 10 },
     badge: { background: '#4dd9ac', color: '#000', borderRadius: 12, padding: '2px 8px', fontSize: 12, fontWeight: 700 },
-    discardBtn: { background: 'transparent', border: '1px solid #555', color: '#888', borderRadius: 6, padding: '5px 12px', cursor: 'pointer', fontSize: 13 },
+    recordNextBtn: {
+        background: '#1a1a2e', border: '1px solid #444', color: '#e0e0ff',
+        borderRadius: 6, padding: '6px 14px', cursor: 'pointer', fontSize: 13,
+        fontWeight: 600, transition: 'all 0.2s',
+    },
     previewContainer: { display: 'flex', gap: 16, alignItems: 'stretch' },
     video: { flex: 1, maxHeight: 240, borderRadius: 8, background: '#000', objectFit: 'contain' },
     noVideo: { color: '#555', fontStyle: 'italic', fontSize: 13, padding: '12px 0', textAlign: 'center' },
