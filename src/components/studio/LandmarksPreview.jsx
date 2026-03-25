@@ -57,15 +57,16 @@ export function LandmarksPreview({ session, videoRef, width = 240, height = 240 
                 const faceCx = (minX + maxX) / 2;
                 const faceCy = (minY + maxY) / 2;
 
-                // Draw pose telemetry text
+                // Draw pose telemetry and ML View label
                 ctx.fillStyle = '#666';
                 ctx.font = '11px monospace';
+                ctx.fillText('ML View (Normalized)', 10, 20);
                 const [p, y, r] = closest.pose || [0,0,0];
-                ctx.fillText(`P:${Math.round(p)}° Y:${Math.round(y)}° R:${Math.round(r)}°`, 10, 20);
+                ctx.fillText(`P:${Math.round(p)}° Y:${Math.round(y)}° R:${Math.round(r)}°`, 10, 36);
                 
                 // Show actual offset from video time
                 ctx.fillStyle = minDist > 100 ? '#f87171' : '#4ade80';
-                ctx.fillText(`Δ: ${Math.round(minDist)}ms`, 10, 36);
+                ctx.fillText(`Δ: ${Math.round(minDist)}ms`, 10, 52);
 
                 // Draw all 478 points
                 ctx.fillStyle = '#4dd9ac';

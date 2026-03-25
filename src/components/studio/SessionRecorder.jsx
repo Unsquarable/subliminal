@@ -24,13 +24,37 @@ const GESTURE_INSTRUCTIONS = {
 export function SessionRecorder({ onSessionComplete }) {
     const isRecordingRef = useRef(false);
     const captureFrameRef = useRef(null);
+    const canvasRef = useRef(null);
 
     const { videoRef, metrics, hasFace } = useSubliminal({
         initialIsCameraOn: true,
         analysisFrequency: 30,
         onAnalysisFrame: (faceResult, headPose) => {
+            // Forward to recording engine
             if (isRecordingRef.current && captureFrameRef.current) {
                 captureFrameRef.current(faceResult, headPose);
+            }
+
+            // Draw live overlay
+            if (canvasRef.current && faceResult?.faceLandmarks?.length > 0) {
+                const ctx = canvasRef.current.getContext('2d');
+                const w = canvasRef.current.width;
+                const h = canvasRef.current.height;
+                ctx.clearRect(0, 0, w, h);
+
+                const landmarks = faceResult.faceLandmarks[0];
+                ctx.fillStyle = '#4dd9ac';
+                for (let i = 0; i < landmarks.length; i++) {
+                    const lm = landmarks[i];
+                    // Mirror X because the video underlying it is mirrored
+                    const px = (1 - lm.x) * w;
+                    const py = lm.y * h;
+                    ctx.fillRect(px, py, 1.5, 1.5);
+                }
+            } else if (canvasRef.current) {
+                // Clear when no face
+                const ctx = canvasRef.current.getContext('2d');
+                ctx.clearRect(0, 0, canvasRef.current.width, canvasRef.current.height);
             }
         }
     });
@@ -83,6 +107,12 @@ export function SessionRecorder({ onSessionComplete }) {
                         muted
                         playsInline
                         style={styles.cameraFeed}
+                    />
+                    <canvas
+                        ref={canvasRef}
+                        width={220}
+                        height={165}
+                        style={styles.canvasOverlay}
                     />
                     {/* Face detection badge */}
                     <div style={{ ...styles.faceBadge, borderColor: hasFace ? '#4dd9ac' : '#f87171' }}>
@@ -175,6 +205,11 @@ const styles = {
         objectFit: 'cover',
         transform: 'scaleX(-1)', // mirror
         display: 'block',
+    },
+    canvasOverlay: {
+        position: 'absolute',
+        top: 0, left: 0, width: '100%', height: '100%',
+        pointerEvents: 'none',
     },
     faceBadge: {
         position: 'absolute',
