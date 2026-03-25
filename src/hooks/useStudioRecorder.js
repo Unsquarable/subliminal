@@ -71,7 +71,18 @@ export function useStudioRecorder({ videoRef }) {
         const stream = videoRef?.current?.srcObject;
         if (stream) {
             try {
-                const mr = new MediaRecorder(stream, { mimeType: 'video/webm; codecs=vp8' });
+                let options = { mimeType: 'video/webm; codecs=vp8' };
+                if (!MediaRecorder.isTypeSupported(options.mimeType)) {
+                    options = { mimeType: 'video/webm' };
+                    if (!MediaRecorder.isTypeSupported(options.mimeType)) {
+                        options = { mimeType: 'video/mp4' };
+                        if (!MediaRecorder.isTypeSupported(options.mimeType)) {
+                            options = {}; // Let browser pick the default
+                        }
+                    }
+                }
+                
+                const mr = new MediaRecorder(stream, options);
                 mr.ondataavailable = (e) => {
                     if (e.data.size > 0) videoChunksRef.current.push(e.data);
                 };
@@ -108,7 +119,7 @@ export function useStudioRecorder({ videoRef }) {
         const mr = mediaRecorderRef.current;
         if (mr && mr.state !== 'inactive') {
             mr.onstop = () => {
-                const blob = new Blob(videoChunksRef.current, { type: 'video/webm' });
+                const blob = new Blob(videoChunksRef.current, { type: mr.mimeType || 'video/webm' });
                 finalize(URL.createObjectURL(blob));
             };
             mr.stop();
