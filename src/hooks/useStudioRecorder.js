@@ -11,7 +11,7 @@ import { useState, useRef, useCallback, useEffect } from 'react';
  *   const { start, stop, isRecording, session } = useStudioRecorder({ videoRef });
  *   - session = { frames: [...], videoBlobUrl: '...', durationMs }
  */
-export function useStudioRecorder({ videoRef }) {
+export function useStudioRecorder({ videoElement }) {
     const [isRecording, setIsRecording] = useState(false);
     const [session, setSession] = useState(null); // Completed session data
 
@@ -68,7 +68,7 @@ export function useStudioRecorder({ videoRef }) {
         setSession(null);
 
         // Set up local-only MediaRecorder from the live camera feed
-        const stream = videoRef?.current?.srcObject;
+        const stream = videoElement?.srcObject;
         if (stream) {
             try {
                 let options = { mimeType: 'video/webm; codecs=vp8' };
@@ -94,7 +94,7 @@ export function useStudioRecorder({ videoRef }) {
         }
 
         setIsRecording(true);
-    }, [videoRef]);
+    }, [videoElement]);
 
     const stop = useCallback(() => {
         if (!isRecording) return;

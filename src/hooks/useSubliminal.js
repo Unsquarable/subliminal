@@ -75,6 +75,7 @@ export const useSubliminal = ({
         isCameraOn: camera.isCameraOn,
         toggleCamera: camera.toggleCamera,
         videoRef: camera.videoRef,
+        videoElement: camera.videoElement,
 
         // Calibration
         isCalibrating: calibration.isCalibrating,
