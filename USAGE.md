@@ -241,6 +241,38 @@ export function MultiPersonApp() {
 - **Zero-Overlap Staging**: Discrete stage slots maintain generous horizontal separation (e.g., 24% and 76% for pairs).
 - **2.5s Calm Ease**: Repositioning and depth swaps interpolate over an ultra-slow, peaceful 2.5-second cubic-bezier curve.
 
+### Disabling Spawning (Classic Single-Eye Modality):
+
+When embedding `subliminal-eye` into applications where only one central eye is desired (e.g. single-user reading or embedded avatars):
+
+#### A. In `<Subliminal />` Component:
+```jsx
+// Disable spawning and force classic single central eye
+<Subliminal isCameraOn={true} enableMultiTrack={false} />
+// or using the mode prop:
+<Subliminal isCameraOn={true} mode="classic" />
+```
+
+#### B. In `useSubliminal` Hook:
+```jsx
+const subliminal = useSubliminal({
+  initialIsCameraOn: true,
+  enableMultiTrack: false, // or mode: 'classic'
+});
+
+// Dynamic toggle available anytime:
+subliminal.setEnableMultiTrack(false); // switches to classic
+subliminal.setMode('classic');         // alias
+```
+
+#### C. In `<SubliminalEye />` Component:
+```jsx
+<SubliminalEye
+  {...subliminal}
+  enableMultiTrack={false} // guarantees classic single eye
+/>
+```
+
 ---
 
 ## 6. Real-Time Perception Text Feedback

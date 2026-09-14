@@ -11,22 +11,43 @@ import { useCalibration } from './useCalibration.js';
  * @param {boolean} options.initialIsCameraOn - Whether camera starts on
  * @param {number} options.analysisFrequency - Target FPS for face analysis
  * @param {Function} options.onCameraChange - Callback when camera state changes
- * @param {string} options.initialEyePreference - The initial eye tracking preference
+ * @param {string} options.initialEyePreference - The initial eye tracking preference ('left'|'right'|'both')
+ * @param {boolean} options.enableMultiTrack - Whether to enable multi-person spatial eye tracking and spawning
+ * @param {'classic'|'multi'} options.mode - Convenience mode alias ('classic' for single eye, 'multi' for spatial spawning)
  * @returns {Object}
  */
 export const useSubliminal = ({
     initialIsCameraOn = false,
     analysisFrequency = 30,
     initialEyePreference = 'both',
+    enableMultiTrack = true,
+    mode = 'multi',
     onCameraChange,
     onAnalysisFrame
 } = {}) => {
     // Eye tracking preference (left/right/both)
-    // We lift this state up here so that we can easily re-initialize the pipeline if it changes
     const [eyePreference, setEyePreference] = useState(initialEyePreference);
 
+    // Multi-person spatial spawning modality (Classic Single Eye vs Multi-Person Spawning)
+    const initialMultiState = mode === 'classic' ? false : (enableMultiTrack !== false);
+    const [isMultiTrackEnabled, setIsMultiTrackEnabled] = useState(initialMultiState);
+
+    // Sync state if controlled props change
+    useEffect(() => {
+        if (mode === 'classic') {
+            setIsMultiTrackEnabled(false);
+        } else if (enableMultiTrack !== undefined) {
+            setIsMultiTrackEnabled(Boolean(enableMultiTrack));
+        }
+    }, [enableMultiTrack, mode]);
+
     // Vision pipeline (analyzers, orchestrator, animation)
-    const vision = useVisionPipeline({ analysisFrequency, eyePreference, onAnalysisFrame });
+    const vision = useVisionPipeline({
+        analysisFrequency,
+        eyePreference,
+        enableMultiTrack: isMultiTrackEnabled,
+        onAnalysisFrame
+    });
 
     // Camera stream
     const camera = useCameraStream({
@@ -92,6 +113,12 @@ export const useSubliminal = ({
         showGazePointer: calibration.showGazePointer,
         setShowGazePointer: calibration.setShowGazePointer,
         CALIBRATION_DOTS: calibration.CALIBRATION_DOTS,
+
+        // Multi-Person Spatial Modality vs Classic Single Eye
+        enableMultiTrack: isMultiTrackEnabled,
+        setEnableMultiTrack: setIsMultiTrackEnabled,
+        mode: isMultiTrackEnabled ? 'multi' : 'classic',
+        setMode: (m) => setIsMultiTrackEnabled(m !== 'classic'),
 
         // Advanced
         setManualEmotion: vision.setManualEmotion,

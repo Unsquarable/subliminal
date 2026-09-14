@@ -7,6 +7,8 @@ export const ControlMenu = ({
     setShowGazePointer,
     showPerceptionText,
     setShowPerceptionText,
+    enableMultiTrack = true,
+    setEnableMultiTrack,
     setIsCalibrating,
     resetCalibration,
     eyePreference = 'both',
@@ -18,6 +20,33 @@ export const ControlMenu = ({
             id="control-menu-box"
             className="fixed bottom-6 right-6 flex flex-row items-center gap-3 z-50 bg-[var(--bg-secondary)] p-3 rounded-2xl shadow-xl border border-[var(--border)] backdrop-blur-sm bg-opacity-90"
         >
+            {/* Multi-Person Spatial Spawning vs Classic Single Eye Toggle */}
+            {setEnableMultiTrack && (
+                <button
+                    onClick={() => setEnableMultiTrack(!enableMultiTrack)}
+                    className={`p-3 rounded-xl transition-all active:scale-95 flex items-center justify-center ${
+                        enableMultiTrack
+                            ? 'bg-purple-600/30 text-purple-300 border border-purple-500/40'
+                            : 'hover:bg-[var(--bg-tertiary)] text-[var(--text-secondary)]'
+                    }`}
+                    title={enableMultiTrack ? "Multi-Person Modality active (Click for Classic Single-Eye)" : "Classic Modality active (Click for Multi-Person Spawning)"}
+                >
+                    {enableMultiTrack ? (
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                            <circle cx="9" cy="7" r="4" />
+                            <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+                            <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+                        </svg>
+                    ) : (
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                            <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
+                            <circle cx="12" cy="7" r="4" />
+                        </svg>
+                    )}
+                </button>
+            )}
+
             {/* Eye Perception Subtitles Toggle */}
             {setShowPerceptionText && (
                 <button

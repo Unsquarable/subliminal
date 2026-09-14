@@ -29,9 +29,15 @@ const DEFAULT_ANIMATION_STATE = {
  * @param {Object} options
  * @param {number} options.analysisFrequency - Target FPS for analysis
  * @param {string} options.eyePreference - 'left', 'right', or 'both'
+ * @param {boolean} options.enableMultiTrack - Whether to enable multi-person spatial eye tracking
  * @returns {Object}
  */
-export const useVisionPipeline = ({ analysisFrequency = 30, eyePreference = 'both', onAnalysisFrame } = {}) => {
+export const useVisionPipeline = ({
+    analysisFrequency = 30,
+    eyePreference = 'both',
+    enableMultiTrack = true,
+    onAnalysisFrame
+} = {}) => {
     const [animationState, setAnimationState] = useState(DEFAULT_ANIMATION_STATE);
     const [hasFace, setHasFace] = useState(false);
     const [isTracked, setIsTracked] = useState(false);
@@ -45,7 +51,23 @@ export const useVisionPipeline = ({ analysisFrequency = 30, eyePreference = 'bot
     const orchestratorRef = useRef(null);
     const eventSynthesizerRef = useRef(null);
     const animationSynthesizerRef = useRef(null);
-    const multiFaceTrackerRef = useRef(new MultiFaceTracker({ maxFaces: 4, spawnDelayMs: 2500, despawnDelayMs: 2000 }));
+    const multiFaceTrackerRef = useRef(new MultiFaceTracker({
+        enabled: enableMultiTrack,
+        maxFaces: 4,
+        spawnDelayMs: 2500,
+        despawnDelayMs: 2000
+    }));
+
+    // Sync enabled state with tracker
+    useEffect(() => {
+        if (multiFaceTrackerRef.current) {
+            multiFaceTrackerRef.current.setEnabled(enableMultiTrack);
+            if (!enableMultiTrack) {
+                setTrackedPeople([]);
+            }
+        }
+    }, [enableMultiTrack]);
+
     const requestRef = useRef(null);
     const lastFrameTimeRef = useRef(0);
     const lastFaceDetectedTimeRef = useRef(performance.now());

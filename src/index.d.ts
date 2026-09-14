@@ -38,9 +38,50 @@ export interface SubliminalProps {
      * @default 30
      */
     analysisFrequency?: number;
+
+    /**
+     * Whether to enable multi-person spatial eye tracking and spawning.
+     * When false, runs in classic single-eye modality.
+     * @default true
+     */
+    enableMultiTrack?: boolean;
+
+    /**
+     * Interaction mode: 'classic' (single central eye) or 'multi' (spatial multi-eye spawning).
+     * @default 'multi'
+     */
+    mode?: 'classic' | 'multi';
 }
 
 export const Subliminal: React.FC<SubliminalProps>;
+
+export interface SubliminalEyeProps {
+    metrics?: any;
+    animationState?: any;
+    isCameraOn?: boolean;
+    cameraStatus?: string;
+    cameraError?: string | null;
+    isModelLoading?: boolean;
+    hasFace?: boolean;
+    isTracked?: boolean;
+    trackedPeople?: TrackedPerson[];
+    enableMultiTrack?: boolean;
+    mode?: 'classic' | 'multi';
+    isPerformanceThrottled?: boolean;
+    videoRef?(element: HTMLVideoElement | null): void;
+    isCalibrating?: boolean;
+    calibrationStep?: number;
+    handleCalibrationClick?(x: number, y: number): void;
+    CALIBRATION_DOTS?: Array<{ x: number; y: number }>;
+    showGazePointer?: boolean;
+    setIsCalibrating?(value: boolean): void;
+    toggleCamera?(): void;
+    perception?: any;
+    showPerceptionText?: boolean;
+    scale?: number;
+}
+
+export const SubliminalEye: React.FC<SubliminalEyeProps>;
 
 export interface DynamicEyeLogoProps {
     isFocused?: boolean;
@@ -75,9 +116,33 @@ export interface UseSubliminalOptions {
     analysisFrequency?: number;
 
     /**
+     * Initial eye tracking preference ('left' | 'right' | 'both').
+     * @default 'both'
+     */
+    initialEyePreference?: 'left' | 'right' | 'both';
+
+    /**
+     * Whether to enable multi-person spatial eye tracking and spawning.
+     * Set to false to disable spawning and use classic single-eye modality.
+     * @default true
+     */
+    enableMultiTrack?: boolean;
+
+    /**
+     * Convenience mode alias: 'classic' for single eye, 'multi' for spatial multi-eye spawning.
+     * @default 'multi'
+     */
+    mode?: 'classic' | 'multi';
+
+    /**
      * Callback invoked whenever the camera on/off state changes.
      */
     onCameraChange?(isOn: boolean): void;
+
+    /**
+     * Callback invoked on every analyzed frame.
+     */
+    onAnalysisFrame?(result: any, headPose: any): void;
 }
 
 export interface UseSubliminalResult {
@@ -141,6 +206,18 @@ export interface UseSubliminalResult {
 
     /** Dynamic performance throttle state */
     isPerformanceThrottled: boolean;
+
+    /** Whether multi-person spatial spawning is currently active */
+    enableMultiTrack: boolean;
+
+    /** Set multi-person spatial spawning active state */
+    setEnableMultiTrack(enabled: boolean): void;
+
+    /** Current modality ('classic' | 'multi') */
+    mode: 'classic' | 'multi';
+
+    /** Set modality */
+    setMode(mode: 'classic' | 'multi'): void;
 
     /** Callback-style ref for the hidden <video> element used by MediaPipe. */
     videoRef(element: HTMLVideoElement | null): void;

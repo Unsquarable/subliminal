@@ -156,4 +156,28 @@ describe('MultiFaceTracker', () => {
         expect(backgroundPerson.depthRank).toBe(1);
         expect(foregroundPerson.scale).toBeGreaterThan(backgroundPerson.scale);
     });
+
+    it('should disable multi-person spawning when enabled is false or setEnabled(false)', () => {
+        const face1 = createMockLandmarks(0.3, 0.5, 0.2);
+        const face2 = createMockLandmarks(0.7, 0.5, 0.2);
+
+        // Disabled via constructor option
+        const disabledTracker = new MultiFaceTracker({ enabled: false, spawnDelayMs: 0 });
+        const result = { faceLandmarks: [face1, face2] };
+        expect(disabledTracker.update(result, 100)).toEqual([]);
+
+        // Dynamically disabling standard tracker
+        tracker.update(result, 0);
+        tracker.update(result, 2600);
+        expect(tracker.tracks.size).toBe(2);
+
+        tracker.setEnabled(false);
+        expect(tracker.tracks.size).toBe(0);
+        expect(tracker.update(result, 2700)).toEqual([]);
+
+        // Re-enabling
+        tracker.setEnabled(true);
+        tracker.update(result, 3000);
+        expect(tracker.update(result, 5600).length).toBe(2);
+    });
 });

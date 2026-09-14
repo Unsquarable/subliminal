@@ -9,7 +9,13 @@ import { OnboardingWizard } from './OnboardingWizard';
 /**
  * Main Subliminal component using the modular analyzer system
  */
-const Subliminal = ({ isCameraOn: initialIsCameraOn = false, onCameraToggle, analysisFrequency = 30 }) => {
+const Subliminal = ({
+    isCameraOn: initialIsCameraOn = false,
+    onCameraToggle,
+    analysisFrequency = 30,
+    enableMultiTrack = true,
+    mode = 'multi'
+}) => {
     const [layersEnabled, setLayersEnabled] = useState({
         layer0: true,
         layer1: true,
@@ -51,10 +57,14 @@ const Subliminal = ({ isCameraOn: initialIsCameraOn = false, onCameraToggle, ana
         orchestrator,
         eyePreference,
         setEyePreference,
+        enableMultiTrack: isMultiTrackActive,
+        setEnableMultiTrack,
         CALIBRATION_DOTS
     } = useSubliminal({
         initialIsCameraOn,
         analysisFrequency,
+        enableMultiTrack,
+        mode,
         onCameraChange: (isOn) => {
             if (onCameraToggle) onCameraToggle(isOn);
         }
@@ -120,6 +130,8 @@ const Subliminal = ({ isCameraOn: initialIsCameraOn = false, onCameraToggle, ana
                 toggleCamera={toggleCamera}
                 perception={perception}
                 showPerceptionText={showPerceptionText}
+                enableMultiTrack={isMultiTrackActive}
+                mode={isMultiTrackActive ? 'multi' : 'classic'}
             />
 
             {/* Layer-based Debug Menu */}
@@ -143,6 +155,8 @@ const Subliminal = ({ isCameraOn: initialIsCameraOn = false, onCameraToggle, ana
                     setShowGazePointer={setShowGazePointer}
                     showPerceptionText={showPerceptionText}
                     setShowPerceptionText={setShowPerceptionText}
+                    enableMultiTrack={isMultiTrackActive}
+                    setEnableMultiTrack={setEnableMultiTrack}
                     setIsCalibrating={setIsCalibrating}
                     resetCalibration={resetCalibration}
                     eyePreference={eyePreference}

@@ -91,7 +91,35 @@ export default function SpatialExperience() {
 }
 ```
 
-### 3. Standalone Declarative Eye (No Camera)
+### 3. Classic Modality (Single Eye / No Spawning)
+
+To disable multi-eye spawning and enforce the iconic single central eye:
+
+```jsx
+import React from 'react';
+import { Subliminal } from 'subliminal-eye';
+
+// Option A: Via component props
+export default function ClassicApp() {
+  return <Subliminal isCameraOn={true} enableMultiTrack={false} mode="classic" />;
+}
+```
+
+```jsx
+// Option B: Via useSubliminal hook
+import { useSubliminal, SubliminalEye } from 'subliminal-eye';
+
+export default function CustomClassicApp() {
+  const subliminal = useSubliminal({
+    initialIsCameraOn: true,
+    enableMultiTrack: false // Classic modality
+  });
+
+  return <SubliminalEye {...subliminal} enableMultiTrack={false} scale={2.5} />;
+}
+```
+
+### 4. Standalone Declarative Eye (No Camera)
 
 ```jsx
 import React from 'react';

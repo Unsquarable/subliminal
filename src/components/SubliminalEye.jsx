@@ -28,6 +28,8 @@ export const SubliminalEye = ({
     hasFace,
     isTracked = false,
     trackedPeople = [],
+    enableMultiTrack = true,
+    mode = 'multi',
     isPerformanceThrottled = false,
     videoRef,
     isCalibrating,
@@ -63,7 +65,10 @@ export const SubliminalEye = ({
     }, []);
 
     const isLoading = isCameraOn && (!isTracked || isModelLoading || cameraStatus === 'requesting');
-    const isSpatialMultiActive = isCameraOn && isTracked && trackedPeople.length > 0;
+    
+    // Check if multi-person spawning is active or classic single-eye mode is enforced
+    const isClassicMode = mode === 'classic' || enableMultiTrack === false;
+    const isSpatialMultiActive = !isClassicMode && isCameraOn && isTracked && trackedPeople.length > 0;
 
     let loadingMessage = null;
     if (cameraStatus === 'requesting') {
@@ -75,10 +80,14 @@ export const SubliminalEye = ({
     }
 
     const mainPerson = isSpatialMultiActive ? (trackedPeople.find(p => p.isMainUser) || trackedPeople[0]) : null;
-    const captionAnchorLeft = mainPerson?.slotX !== undefined ? `${mainPerson.slotX * 100}%` : '50%';
-    const captionScale = mainPerson?.scale || 1.0;
+    const captionAnchorLeft = isSpatialMultiActive && mainPerson?.slotX !== undefined
+        ? `${mainPerson.slotX * 100}%`
+        : '50%';
+    const captionScale = isSpatialMultiActive && mainPerson?.scale ? mainPerson.scale : 1.0;
     const captionTopOffset = Math.round(85 * captionScale + 25);
-    const captionAnchorTop = mainPerson?.slotY !== undefined ? `calc(${mainPerson.slotY * 100}% + ${captionTopOffset}px)` : 'calc(50% + 130px)';
+    const captionAnchorTop = isSpatialMultiActive && mainPerson?.slotY !== undefined
+        ? `calc(${mainPerson.slotY * 100}% + ${captionTopOffset}px)`
+        : 'calc(50% + 130px)';
 
     return (
         <div className="relative flex flex-col items-center justify-center w-full h-full gap-8">

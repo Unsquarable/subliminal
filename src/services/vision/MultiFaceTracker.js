@@ -38,6 +38,7 @@ export const PERSON_PALETTES = [
 
 export class MultiFaceTracker {
     constructor(options = {}) {
+        this.enabled = options.enabled !== undefined ? options.enabled : true;
         this.spawnDelayMs = options.spawnDelayMs || 2500; // 2.5s visibility required to spawn
         this.despawnDelayMs = options.despawnDelayMs || 2000; // 2s before track removal
         this.minFaceArea = options.minFaceArea || 0.025; // Filter faces < 2.5% of frame
@@ -52,6 +53,17 @@ export class MultiFaceTracker {
         this.maxLatencyHistory = 30;
         this.effectiveMaxFaces = this.maxFaces;
         this.isThrottled = false;
+    }
+
+    /**
+     * Enable or disable multi-person tracking and spawning dynamically
+     * @param {boolean} enabled 
+     */
+    setEnabled(enabled) {
+        this.enabled = Boolean(enabled);
+        if (!this.enabled && this.tracks.size > 0) {
+            this.tracks.clear();
+        }
     }
 
     /**
@@ -113,6 +125,11 @@ export class MultiFaceTracker {
      * @returns {Array} List of active, rendered tracked people
      */
     update(detectionResult, timestamp = Date.now()) {
+        if (!this.enabled) {
+            if (this.tracks.size > 0) this.tracks.clear();
+            return [];
+        }
+
         const rawLandmarks = detectionResult?.faceLandmarks || [];
         const rawBlendshapes = detectionResult?.faceBlendshapes || [];
         const rawMatrices = detectionResult?.facialTransformationMatrix || [];
