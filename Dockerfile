@@ -1,30 +1,30 @@
 # Build stage
-FROM node:18-alpine as build
+FROM node:20-alpine AS build
 
 WORKDIR /app
 
-# Copy package files
+# Copy package manifests
 COPY package*.json ./
 
-# Install dependencies
+# Install all dependencies (including devDependencies needed for Vite build)
 RUN npm ci
 
-# Copy source code
+# Copy source code and assets
 COPY . .
 
-# Build the application
-RUN npm run build
+# Build the web application output (dist-app/)
+RUN npm run build:app
 
 # Production stage
 FROM nginx:alpine
 
-# Copy built assets from build stage
-COPY --from=build /app/dist /usr/share/nginx/html
+# Copy built app assets to Nginx web root
+COPY --from=build /app/dist-app /usr/share/nginx/html
 
-# Copy custom nginx config if needed (optional, using default for now)
-# COPY nginx.conf /etc/nginx/conf.d/default.conf
+# Copy custom Nginx configuration with WASM & SPA routing
+COPY nginx.conf /etc/nginx/conf.d/default.conf
 
-# Expose port 80
+# Expose HTTP port
 EXPOSE 80
 
 # Start Nginx

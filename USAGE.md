@@ -201,3 +201,77 @@ Key reliability points for embedding:
 - **Always-mounted video**: `SubliminalEye` internally renders the hidden `<video ref={videoRef} />`, so you don't need a separate video element in your layout. Just keep the component mounted.
 - **User gesture for camera**: The external button calls `toggleCamera()` to satisfy browser requirements for `getUserMedia`.
 - **Engine owns the camera lifecycle**: Your app only flips `isCameraOn` via `toggleCamera`; the hook starts/stops the stream and runs MediaPipe/analytics.
+
+---
+
+## 5. Multi-Person Spatial Tracking & Staging (v1.1.0)
+
+When multiple people appear in front of the camera, `subliminal-eye` automatically detects up to 4 individuals, assigning each person a distinct color palette, discrete stage slot, and depth hierarchy:
+
+```jsx
+import React from 'react';
+import { useSubliminal, MultiSubliminalCanvas } from 'subliminal-eye';
+
+export function MultiPersonApp() {
+  const {
+    isCameraOn,
+    isTracked,
+    trackedPeople,
+    animationState,
+    videoRef
+  } = useSubliminal({ initialIsCameraOn: true });
+
+  return (
+    <div style={{ position: 'relative', width: '100vw', height: '100vh', background: '#08080c' }}>
+      <video ref={videoRef} style={{ display: 'none' }} playsInline muted autoPlay />
+      
+      <MultiSubliminalCanvas
+        trackedPeople={trackedPeople}
+        isCameraOn={isCameraOn}
+        isTracked={isTracked}
+        animationState={animationState}
+      />
+    </div>
+  );
+}
+```
+
+### Depth & Staging Characteristics:
+- **Foreground / Background**: The closest person sets the baseline scale ($1.0\times$) and highest Z-index (`50`). Background people scale proportionally ($0.75\times - 0.90\times$) with subtle depth shadows.
+- **Zero-Overlap Staging**: Discrete stage slots maintain generous horizontal separation (e.g., 24% and 76% for pairs).
+- **2.5s Calm Ease**: Repositioning and depth swaps interpolate over an ultra-slow, peaceful 2.5-second cubic-bezier curve.
+
+---
+
+## 6. Real-Time Perception Text Feedback
+
+Generate natural non-verbal captions from biometric reactions:
+
+```jsx
+import React from 'react';
+import { useSubliminal, usePerceptionText, PerceptionCaption } from 'subliminal-eye';
+
+export function PerceptionApp() {
+  const subliminal = useSubliminal({ initialIsCameraOn: true });
+  const perception = usePerceptionText({
+    orchestrator: subliminal.orchestrator,
+    animationState: subliminal.animationState,
+    isCameraOn: subliminal.isCameraOn,
+    isTracked: subliminal.isTracked,
+    hasFace: subliminal.hasFace,
+    enabled: true
+  });
+
+  return (
+    <div>
+      {perception?.text && (
+        <PerceptionCaption
+          text={perception.text}
+          category={perception.category}
+          isThinking={perception.isThinking}
+        />
+      )}
+    </div>
+  );
+}
+```

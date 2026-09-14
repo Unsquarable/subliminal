@@ -23,19 +23,20 @@ const LABELS = [
  * @param {Function} props.onDiscard - Called to discard this session
  */
 export function TimelineScrubber({ session, onSaveSegment, onDiscard }) {
-    const videoRef = useRef(null);
     const [inPoint, setInPoint] = useState(0);
     const [outPoint, setOutPoint] = useState(session?.durationMs || 0);
-    const [selectedLabel, setSelectedLabel] = useState('nod');
+    const [selectedLabel, setSelectedLabel] = useState(session?.suggestedLabel || 'nod');
     const [savedCount, setSavedCount] = useState(0);
+    
+    // Playback state
+    const [playHeadMs, setPlayHeadMs] = useState(0);
+    const [isPlaying, setIsPlaying] = useState(false);
+    const animRef = useRef(null);
+    const lastTimeRef = useRef(0);
 
-    // Sync video scrubbing: when the video's timeupdate fires, we don't need
-    // to do anything — video is only for human review; the feature frames drive export.
-    const handleVideoTime = useCallback(() => {}, []);
-
-    // Clamp in/out to session duration
     const totalMs = session?.durationMs || 1;
 
+    // Advanced manual sync
     const handleSave = () => {
         if (!session) return;
         const trimmed = session.frames.filter(f => f.t >= inPoint && f.t <= outPoint);
@@ -47,18 +48,48 @@ export function TimelineScrubber({ session, onSaveSegment, onDiscard }) {
         const fps = Math.round((trimmed.length / segmentDurationMs) * 1000);
         onSaveSegment?.({ label: selectedLabel, frames: trimmed, durationMs: segmentDurationMs, fps });
         setSavedCount(n => n + 1);
-        // Slide window: advance IN to current OUT for rapid annotation
         setInPoint(outPoint);
         setOutPoint(Math.min(totalMs, outPoint + (outPoint - inPoint)));
     };
 
-    const handleInChange = (ms) => setInPoint(Math.min(ms, outPoint - 100));
-    const handleOutChange = (ms) => setOutPoint(Math.max(ms, inPoint + 100));
+    const handleInChange = (ms) => {
+        setInPoint(Math.min(ms, outPoint - 100));
+        setPlayHeadMs(Math.min(ms, outPoint - 100));
+    };
+    const handleOutChange = (ms) => {
+        setOutPoint(Math.max(ms, inPoint + 100));
+        setPlayHeadMs(Math.max(ms, inPoint + 100));
+    };
 
-    // Sync video to in-point on slider change
+    // Playback loop
     useEffect(() => {
-        if (videoRef.current) videoRef.current.currentTime = inPoint / 1000;
-    }, [inPoint]);
+        if (!isPlaying) {
+            cancelAnimationFrame(animRef.current);
+            return;
+        }
+
+        lastTimeRef.current = Date.now();
+        const loop = () => {
+            const now = Date.now();
+            const delta = now - lastTimeRef.current;
+            lastTimeRef.current = now;
+
+            setPlayHeadMs(current => {
+                const next = current + delta;
+                if (next >= outPoint) { // auto constraint to loop points? Or just totalMs?
+                    if (next >= totalMs) {
+                        setIsPlaying(false);
+                        return 0; // stop & reset
+                    }
+                }
+                return next;
+            });
+
+            animRef.current = requestAnimationFrame(loop);
+        };
+        animRef.current = requestAnimationFrame(loop);
+        return () => cancelAnimationFrame(animRef.current);
+    }, [isPlaying, outPoint, totalMs]);
 
     const formatMs = (ms) => `${(ms / 1000).toFixed(1)}s`;
 
@@ -74,26 +105,37 @@ export function TimelineScrubber({ session, onSaveSegment, onDiscard }) {
                 </button>
             </div>
 
-            {/* Local video and Landmarks Preview side by side */}
-            {session?.videoBlobUrl ? (
-                <div style={styles.previewContainer}>
-                    <video
-                        ref={videoRef}
-                        src={session.videoBlobUrl}
-                        controls
-                        style={styles.video}
-                        onTimeUpdate={handleVideoTime}
-                    />
+            {/* Central ML features preview */}
+            <div style={styles.previewContainer}>
+                <div style={styles.centralPreviewBox}>
                     <LandmarksPreview 
                         session={session} 
-                        videoRef={videoRef} 
-                        width={240} 
-                        height={240} 
+                        timeMs={playHeadMs}
                     />
                 </div>
-            ) : (
-                <div style={styles.noVideo}>No video available (camera may have been off)</div>
-            )}
+            </div>
+            
+            {/* Playback Controls */}
+            <div style={styles.playbackControls}>
+                <button 
+                    onClick={() => setIsPlaying(!isPlaying)} 
+                    style={styles.playBtn}
+                >
+                    {isPlaying ? '⏸ Pause' : '▶ Play'}
+                </button>
+                <input 
+                    type="range" 
+                    min={0} 
+                    max={totalMs} 
+                    value={playHeadMs} 
+                    onChange={(e) => {
+                        setIsPlaying(false);
+                        setPlayHeadMs(Number(e.target.value));
+                    }}
+                    style={{ flex: 1 }}
+                />
+                <div style={styles.timeLabel}>{formatMs(playHeadMs)} / {formatMs(totalMs)}</div>
+            </div>
 
             {/* Pose graph with interactive IN/OUT markers */}
             <PoseGraph
@@ -169,9 +211,11 @@ const styles = {
         borderRadius: 6, padding: '6px 14px', cursor: 'pointer', fontSize: 13,
         fontWeight: 600, transition: 'all 0.2s',
     },
-    previewContainer: { position: 'relative', width: '100%', maxHeight: 300, display: 'flex', justifyContent: 'center' },
-    video: { width: '100%', maxHeight: 300, borderRadius: 8, background: '#0a0a18', objectFit: 'contain' },
-    noVideo: { color: '#555', fontStyle: 'italic', fontSize: 13, padding: '12px 0', textAlign: 'center' },
+    previewContainer: { position: 'relative', width: '100%', display: 'flex', justifyContent: 'center' },
+    centralPreviewBox: { position: 'relative', width: 320, height: 320, background: '#0a0a18', borderRadius: 12, overflow: 'hidden' },
+    playbackControls: { display: 'flex', alignItems: 'center', gap: 12, background: '#1a1a2e', padding: '10px 16px', borderRadius: 8 },
+    playBtn: { background: '#2a2a3e', color: '#fff', border: 'none', padding: '6px 12px', borderRadius: 4, cursor: 'pointer', fontWeight: 'bold' },
+    timeLabel: { fontSize: 13, fontFamily: 'monospace', color: '#aaa', minWidth: 80, textAlign: 'right' },
     sliderRow: { display: 'flex', gap: 16, flexWrap: 'wrap' },
     sliderGroup: { flex: 1, minWidth: 120, display: 'flex', flexDirection: 'column', gap: 4 },
     sliderLabel: { fontSize: 12, fontWeight: 600, fontFamily: 'monospace' },

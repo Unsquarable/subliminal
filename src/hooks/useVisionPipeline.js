@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { createFaceLandmarker, detectFace } from '../services/vision/faceLandmarker';
+import { MultiFaceTracker } from '../services/vision/MultiFaceTracker.js';
 import { AnalyzerManager } from '../analyzers/AnalyzerManager.js';
 import { EventOrchestrator } from '../orchestration/EventOrchestrator.js';
 import { LayeredEventSynthesizer } from '../orchestration/LayeredEventSynthesizer.js';
@@ -34,11 +35,17 @@ export const useVisionPipeline = ({ analysisFrequency = 30, eyePreference = 'bot
     const [animationState, setAnimationState] = useState(DEFAULT_ANIMATION_STATE);
     const [hasFace, setHasFace] = useState(false);
     const [isTracked, setIsTracked] = useState(false);
+    const [isModelLoading, setIsModelLoading] = useState(false);
+    const [trackedPeople, setTrackedPeople] = useState([]);
+    const [isPerformanceThrottled, setIsPerformanceThrottled] = useState(false);
+    const [orchestratorInstance, setOrchestratorInstance] = useState(null);
+    const [analyzerManagerInstance, setAnalyzerManagerInstance] = useState(null);
 
     const analyzerManagerRef = useRef(null);
     const orchestratorRef = useRef(null);
     const eventSynthesizerRef = useRef(null);
     const animationSynthesizerRef = useRef(null);
+    const multiFaceTrackerRef = useRef(new MultiFaceTracker({ maxFaces: 4, spawnDelayMs: 2500, despawnDelayMs: 2000 }));
     const requestRef = useRef(null);
     const lastFrameTimeRef = useRef(0);
     const lastFaceDetectedTimeRef = useRef(performance.now());
@@ -54,12 +61,14 @@ export const useVisionPipeline = ({ analysisFrequency = 30, eyePreference = 'bot
                 const analyzerManager = new AnalyzerManager({ eyePreference });
                 await analyzerManager.initialize();
                 analyzerManagerRef.current = analyzerManager;
+                setAnalyzerManagerInstance(analyzerManager);
 
                 const orchestrator = new EventOrchestrator({
                     timeWindow: 50,
                     priorityOrder: ['blink', 'emotion', 'gaze', 'breathing', 'pupil']
                 });
                 orchestratorRef.current = orchestrator;
+                setOrchestratorInstance(orchestrator);
 
                 analyzerManager.getAllAnalyzers().forEach(analyzer => {
                     orchestrator.registerAnalyzer(analyzer);
@@ -136,7 +145,16 @@ export const useVisionPipeline = ({ analysisFrequency = 30, eyePreference = 'bot
         }
         lastFrameTimeRef.current = now;
 
+        const startTime = performance.now();
         const result = detectFace(video, now);
+        const computeDuration = performance.now() - startTime;
+
+        if (multiFaceTrackerRef.current) {
+            multiFaceTrackerRef.current.recordPerformance(computeDuration);
+            setIsPerformanceThrottled(multiFaceTrackerRef.current.isThrottled);
+            const people = multiFaceTrackerRef.current.update(result, now);
+            setTrackedPeople(people);
+        }
 
         if (result?.faceLandmarks?.length > 0) {
             lastFaceDetectedTimeRef.current = now;
@@ -144,6 +162,7 @@ export const useVisionPipeline = ({ analysisFrequency = 30, eyePreference = 'bot
             setIsTracked(true);
 
             if (analyzerManagerRef.current) {
+                // Pass primary face to analyzerManager for central behavior/orchestration
                 await analyzerManagerRef.current.process({
                     faceLandmarks: result.faceLandmarks,
                     faceBlendshapes: result.faceBlendshapes,
@@ -164,13 +183,10 @@ export const useVisionPipeline = ({ analysisFrequency = 30, eyePreference = 'bot
             if (timeSinceLastFace > (layer4Config.states.disengagedTimeoutMs || 1000)) {
                 setIsTracked(false);
             }
-
-            // The EventOrchestrator and LayeredEventSynthesizer will naturally handle the 
-            // disengaged timeout on their standard tick cycle.
         }
 
         requestRef.current = requestAnimationFrame(predictWebcam);
-    }, [analysisFrequency]);
+    }, [analysisFrequency, onAnalysisFrame]);
 
     // Start vision processing
     const start = useCallback(async (videoElement) => {
@@ -179,7 +195,15 @@ export const useVisionPipeline = ({ analysisFrequency = 30, eyePreference = 'bot
         videoElementRef.current = videoElement;
         isRunningRef.current = true;
 
-        await createFaceLandmarker();
+        setIsModelLoading(true);
+        try {
+            await createFaceLandmarker();
+        } catch (err) {
+            console.error('[useVisionPipeline] Failed to load FaceLandmarker:', err);
+        } finally {
+            setIsModelLoading(false);
+        }
+
         orchestratorRef.current?.setContext({ videoElement });
         predictWebcam();
     }, [predictWebcam]);
@@ -187,6 +211,11 @@ export const useVisionPipeline = ({ analysisFrequency = 30, eyePreference = 'bot
     // Stop vision processing
     const stop = useCallback(() => {
         isRunningRef.current = false;
+        setIsModelLoading(false);
+        if (multiFaceTrackerRef.current) {
+            multiFaceTrackerRef.current.reset();
+        }
+        setTrackedPeople([]);
         if (requestRef.current) {
             cancelAnimationFrame(requestRef.current);
             requestRef.current = null;
@@ -219,11 +248,14 @@ export const useVisionPipeline = ({ analysisFrequency = 30, eyePreference = 'bot
         metrics,
         hasFace,
         isTracked,
+        isModelLoading,
+        trackedPeople,
+        isPerformanceThrottled,
         start,
         stop,
         setManualEmotion,
-        analyzerManager: analyzerManagerRef.current,
-        orchestrator: orchestratorRef.current
+        analyzerManager: analyzerManagerInstance || analyzerManagerRef.current,
+        orchestrator: orchestratorInstance || orchestratorRef.current
     };
 };
 

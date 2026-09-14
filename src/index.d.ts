@@ -133,10 +133,16 @@ export interface UseSubliminalResult {
     showGazePointer: boolean;
     setShowGazePointer(value: boolean): void;
 
-    /**
-     * Callback-style ref for the hidden <video> element used by MediaPipe.
-     * Render: <video ref={videoRef} ... />
-     */
+    /** Array of tracked people in multi-person mode */
+    trackedPeople: Array<TrackedPerson>;
+
+    /** Whether tracking is active and initialized */
+    isTracked: boolean;
+
+    /** Dynamic performance throttle state */
+    isPerformanceThrottled: boolean;
+
+    /** Callback-style ref for the hidden <video> element used by MediaPipe. */
     videoRef(element: HTMLVideoElement | null): void;
 
     /** Internal analyzer and orchestration handles (advanced). */
@@ -147,12 +153,81 @@ export interface UseSubliminalResult {
     CALIBRATION_DOTS: Array<{ x: number; y: number }>;
 }
 
+export interface TrackedPerson {
+    id: string;
+    x: number;
+    y: number;
+    slotX: number;
+    slotY: number;
+    slotIndex: number;
+    scale: number;
+    depthRank: number;
+    isForeground: boolean;
+    palette: {
+        id: string;
+        name: string;
+        stops: string[];
+        iris: string;
+        glow: string;
+    };
+    opacity: number;
+    isMainUser: boolean;
+    landmarks?: any[];
+    blendshapes?: any[];
+    matrix?: any[];
+}
+
+export interface MultiSubliminalCanvasProps {
+    trackedPeople: TrackedPerson[];
+    isCameraOn?: boolean;
+    isTracked?: boolean;
+    animationState?: any;
+    scale?: number;
+}
+
+export const MultiSubliminalCanvas: React.FC<MultiSubliminalCanvasProps>;
+
+export interface PerceptionCaptionProps {
+    text: string;
+    type?: string;
+    category?: string;
+    importance?: number;
+    isThinking?: boolean;
+    anchorSlotX?: number;
+    anchorSlotY?: number;
+    scale?: number;
+}
+
+export const PerceptionCaption: React.FC<PerceptionCaptionProps>;
+
 export function useSubliminal(
     options?: UseSubliminalOptions
 ): UseSubliminalResult;
+
+export function usePerceptionText(options: {
+    orchestrator?: any;
+    animationState?: any;
+    isCameraOn?: boolean;
+    isTracked?: boolean;
+    hasFace?: boolean;
+    enabled?: boolean;
+}): any;
 
 export function useSubliminalContext(): SubliminalContext;
 
 export function createFaceLandmarker(): Promise<void>;
 export function detectFace(video: HTMLVideoElement, startTimeMs: number): any;
 export function setMediaPipeBasePath(path: string): void;
+export class MultiFaceTracker {
+    constructor(options?: any);
+    update(detectionResult: any, timestamp?: number): TrackedPerson[];
+    recordPerformance(frameDurationMs: number): void;
+    reset(): void;
+}
+export const PERSON_PALETTES: Array<{
+    id: string;
+    name: string;
+    stops: string[];
+    iris: string;
+    glow: string;
+}>;

@@ -84,9 +84,9 @@ export function SessionRecorder({ onSessionComplete }) {
     // Hand off completed session to parent
     useEffect(() => {
         if (session && onSessionComplete) {
-            onSessionComplete(session);
+            onSessionComplete({ ...session, suggestedLabel: hint });
         }
-    }, [session, onSessionComplete]);
+    }, [session, onSessionComplete, hint]);
 
     const handleRecord = () => {
         if (isRecording) stop();

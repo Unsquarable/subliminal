@@ -1,177 +1,189 @@
 # Subliminal Eye
 
-A React library for non-verbal communication through dynamic eye visualization and biometric metrics using a modular, event-driven architecture.
+A high-performance React library for non-verbal human-computer communication through dynamic biometric eye avatars, multi-person spatial tracking, and event-driven emotion/gesture orchestration.
 
-## Features
+[![npm version](https://img.shields.io/badge/version-1.1.0-purple.svg)](https://www.npmjs.com/package/subliminal-eye)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-- **Dynamic Eye Visualization**: Responsive, animated eye that reacts to user metrics
-- **Modular Analyzer System**: Independent analyzers for emotion, gaze, blink, pupil, breathing, and attention
-- **RxJS Event Orchestration**: Time-window buffering for smooth, responsive animations
-- **Layer-Based Animation**: Hierarchical layers (Mirroring, Emotions, Meaning, States) that automatically merge
-- **Head Gesture Recognition**: Yes (nod) and No (shake) detection with cultural context support
-- **Composable Hooks**: Split into focused hooks (`useCameraStream`, `useVisionPipeline`, `useCalibration`)
+---
 
-## Installation
+## ✨ Key Features
+
+- **👁️ Dynamic Expressive Eye Avatar**: Hyper-responsive vector SVG eye with organic physics, smooth breathing dilation, and emotive eyelid kinematics.
+- **👥 Multi-Person Spatial Tracking (v1.1.0)**:
+  - Tracks up to 4 simultaneous people with distinct chromatic palettes (Violet, Magenta, Mint, Amber).
+  - **Presence Hysteresis (2.5s)**: Eliminates false triggers from passersby.
+  - **Zero-Overlap Discrete Staging**: Dynamic slot arrangement (24%/76% for pairs; 18%/50%/82% for trios).
+  - **Foreground/Background Depth Layering**: Relative scaling ($1.0\times$ baseline for closest person) with Z-index elevation and atmospheric opacity.
+  - **Ultra-Slow (2.5s) Cinematic Transitions**: Serene, non-distracting repositioning and swap crossfades.
+- **📐 Parallax-Invariant Gaze Tracking**: Socket-relative iris normalization cancels vertical parallax from laptop lid tilts.
+- **💬 Real-Time Perception Subtitles**: Non-verbal comprehension feedback anchored dynamically below the focus eye.
+- **🎬 Studio Recorder & Timeline Scrubber**: Record, scrub, and export 478 face landmarks and biometric signals.
+- **🧩 Modular Analyzer Pipeline**: Independent analyzers for emotion, gaze, blink, pupil, breathing, attention, and head gestures (nod/shake).
+- **⚡ RxJS Event Orchestration**: Multi-layer animation synthesis with priority arbitration.
+
+---
+
+## 📦 Installation
 
 ```bash
 npm install subliminal-eye
 ```
 
-Or from GitHub:
+Or install directly from GitHub:
 
-```json
-{
-  "dependencies": {
-    "subliminal-eye": "github:modellingDH/subliminal"
-  }
-}
+```bash
+npm install github:modellingDH/subliminal#v1.1.0
 ```
 
-## Quick Start
+---
 
-### 1. Props-based Eye (no camera)
+## 🚀 Quick Start
 
-```jsx
-import { DynamicEyeLogo } from 'subliminal-eye';
+### 1. All-in-One Application
 
-function App() {
-  return (
-    <DynamicEyeLogo
-      size={72}
-      isOpen={true}
-      isFocused={true}
-      gazeX={0.5}
-      gazeY={0.5}
-      currentEmotion="neutral"
-    />
-  );
-}
-```
-
-### 2. Full App with Camera
+The simplest way to render the full reactive experience with camera controls:
 
 ```jsx
+import React from 'react';
 import { Subliminal } from 'subliminal-eye';
 
-function App() {
-  return <Subliminal isCameraOn={false} />;
-}
-```
-
-### 3. Custom Layout with Hook
-
-```jsx
-import { useSubliminal, SubliminalEye, setMediaPipeBasePath } from 'subliminal-eye';
-
-setMediaPipeBasePath('/mediapipe');
-
-function App() {
-  const subliminal = useSubliminal({ initialIsCameraOn: false });
-
+export default function App() {
   return (
-    <div>
-      <button onClick={subliminal.toggleCamera}>
-        {subliminal.isCameraOn ? 'Stop' : 'Start'}
-      </button>
-      <SubliminalEye {...subliminal} scale={2} />
+    <div style={{ width: '100vw', height: '100vh', background: '#0a0a0f' }}>
+      <Subliminal isCameraOn={false} />
     </div>
   );
 }
 ```
 
-## MediaPipe Setup
+### 2. Multi-Person Spatial Eye Canvas
 
-Face detection requires MediaPipe WASM files. Copy them to your public folder:
+Render multi-user tracking in a custom container:
+
+```jsx
+import React from 'react';
+import { useSubliminal, MultiSubliminalCanvas, PerceptionCaption } from 'subliminal-eye';
+
+export default function SpatialExperience() {
+  const {
+    isCameraOn,
+    isTracked,
+    trackedPeople,
+    animationState,
+    toggleCamera,
+    videoRef
+  } = useSubliminal({ initialIsCameraOn: true });
+
+  return (
+    <div className="relative w-screen h-screen bg-black overflow-hidden">
+      {/* Hidden video element required for MediaPipe */}
+      <video ref={videoRef} className="hidden" playsInline muted autoPlay />
+
+      <MultiSubliminalCanvas
+        trackedPeople={trackedPeople}
+        isCameraOn={isCameraOn}
+        isTracked={isTracked}
+        animationState={animationState}
+      />
+    </div>
+  );
+}
+```
+
+### 3. Standalone Declarative Eye (No Camera)
+
+```jsx
+import React from 'react';
+import { DynamicEyeLogo } from 'subliminal-eye';
+
+export default function StaticEye() {
+  return (
+    <DynamicEyeLogo
+      size={180}
+      isOpen={true}
+      isFocused={true}
+      palette={{
+        stops: ['#a855f7', '#7c3aed', '#6366f1'],
+        iris: '#7c3aed',
+        glow: 'rgba(168, 85, 247, 0.6)'
+      }}
+    />
+  );
+}
+```
+
+---
+
+## 🛠️ MediaPipe Setup
+
+Subliminal Eye uses Google MediaPipe for face and iris landmarking. Copy the required WASM and task models to your public directory:
 
 ```bash
+# In your project root
 cp -r node_modules/subliminal-eye/dist/mediapipe public/mediapipe
 ```
 
-Then configure the base path:
+Then configure the asset base path:
 
 ```js
 import { setMediaPipeBasePath } from 'subliminal-eye';
+
 setMediaPipeBasePath('/mediapipe');
 ```
 
-## Exports
+---
 
-```js
-// Core hook
-export { useSubliminal } from 'subliminal-eye';
+## 📚 API Reference
 
-// Components
-export { Subliminal } from 'subliminal-eye';       // Full app
-export { SubliminalEye } from 'subliminal-eye';    // Eye + video
-export { DynamicEyeLogo } from 'subliminal-eye';   // Eye only
+### Exported Components
 
-// Optional UI
-export { ControlMenu } from 'subliminal-eye';
-export { LayerDebugMenu } from 'subliminal-eye';
+| Component | Description |
+|-----------|-------------|
+| `<Subliminal />` | Full standalone application with eye, controls, debug menus, and perception text. |
+| `<SubliminalEye />` | Scalable eye viewport with camera states, calibration, and subtitles. |
+| `<MultiSubliminalCanvas />` | Multi-person spatial eye rendering canvas with zero-overlap layout and Z-indexing. |
+| `<DynamicEyeLogo />` | Core SVG eye component with GPU-accelerated continuous rAF physics. |
+| `<PerceptionCaption />` | Cinematic floating subtitle pill anchored to the active user. |
+| `<ControlMenu />` | Collapsible floating glassmorphic toolbar for camera & calibration. |
+| `<LayerDebugMenu />` | Diagnostic panel for real-time biometric layer inspection. |
 
-// Context (lightweight wrapper)
-export { SubliminalProvider, useSubliminalContext } from 'subliminal-eye';
+### Exported Hooks
 
-// Vision utilities
-export { setMediaPipeBasePath } from 'subliminal-eye';
-```
+| Hook | Purpose |
+|------|---------|
+| `useSubliminal(options)` | Master hook orchestrating camera, vision pipeline, calibration, and multi-user tracking. |
+| `usePerceptionText(options)` | Transforms continuous biometric stream into natural non-verbal captions. |
+| `useVisionPipeline(options)` | Low-level MediaPipe processing and analyzer manager loop. |
+| `useCameraStream(options)` | Camera lifecycle, permissions, background tab pause/resume. |
+| `useCalibration()` | 9-point gaze calibration matrix. |
 
-## Hook Composition
+---
 
-The main `useSubliminal` hook is composed from focused hooks:
+## 🧭 Routes & Developer Tools
 
-| Hook | Responsibility |
-|------|----------------|
-| `useCameraStream` | Camera toggle, video ref, focus/blur handling |
-| `useVisionPipeline` | MediaPipe, analyzers, orchestration, animation |
-| `useCalibration` | 9-point gaze calibration |
+| Route | Description |
+|-------|-------------|
+| `/` | Main Subliminal Eye interactive experience |
+| `/studio` | Dataset Recorder, timeline scrubber, and landmark visualizer |
+| `/finetuning` | Head gesture calibration workbench |
+| `/simple-eye` | Standalone props-based eye demonstration |
+| `/simple-camera` | Minimal camera integration testbed |
 
-## Routes (Dev Server)
+---
 
-| Path | Description |
-|------|-------------|
-| `/` | Main Subliminal app |
-| `/finetuning` | Head gesture workbench |
-| `/simple-eye` | Props-based eye demo |
-| `/simple-camera` | Minimal camera integration |
-
-## Examples
-
-- **[basic-demo](examples/basic-demo)**: Full app with metrics display
-- **[embedding-demo](examples/embedding-demo)**: GitHub dependency + MediaPipe setup
-- **[camera-test](examples/camera-test)**: Camera debugging tool
-- **[babel-reading](examples/babel-reading)**: Eye + 3D Book integration (based on [babel-catalogue](https://github.com/modellingDH/babel-catalogue))
-
-```bash
-cd examples/basic-demo
-npm install
-npm run dev
-```
-
-## Documentation
+## 📖 Extended Documentation
 
 - [Usage Guide](USAGE.md)
-- [API Types](src/index.d.ts)
-
-### Architecture
-
+- [Multi-Person Spatial Tracking Architecture](docs/architecture/MULTI_PERSON_SPATIAL_TRACKING.md)
+- [Studio Recording & Dataset Scrubber](docs/architecture/STUDIO_RECORDING.md)
 - [Architecture Overview](docs/architecture/ARCHITECTURE.md)
-- [Animation Flow](docs/architecture/ANIMATION_FLOW.md)
-- [Behaviors](docs/architecture/BEHAVIORS.md)
-- [Head Gestures](docs/architecture/HEAD_GESTURES.md)
-- [Implementation Summary](docs/architecture/IMPLEMENTATION_SUMMARY.md)
-- [Layer 3 Meaning](docs/architecture/LAYER3_MEANING.md)
-- [Layer Clarification](docs/architecture/LAYER_CLARIFICATION.md)
-- [Updated Layer Structure](docs/architecture/UPDATED_LAYER_STRUCTURE.md)
+- [Animation Synthesis Flow](docs/architecture/ANIMATION_FLOW.md)
+- [Head Gesture Recognition](docs/architecture/HEAD_GESTURES.md)
+- [Aruba & Apache Deployment Guide](docs/ARUBA_DEPLOYMENT.md)
 
-### Planning
+---
 
-- [Animation Risk Assessment](docs/planning/ANIMATION_RISK_ASSESSMENT.md)
-- [Animation System Plan](docs/planning/ANIMATION_SYSTEM_PLAN.md)
-- [Feature Classification](docs/planning/FEATURE_CLASSIFICATION.md)
-- [Head Gesture Layer 3 Plan](docs/planning/HEAD_GESTURE_LAYER3_PLAN.md)
-- [Layer Merging Approach](docs/planning/LAYER_MERGING_APPROACH.md)
+## 📄 License
 
-## License
-
-MIT
+MIT License © [modellingDH](https://github.com/modellingDH)

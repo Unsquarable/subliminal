@@ -167,47 +167,25 @@ export function OnboardingWizard({ onComplete, forceShow = false }) {
 
     return (
         <>
-            {/* Semi-transparent dim overlay — NO blur so UI remains readable underneath */}
-            <div
-                style={{ position: 'fixed', inset: 0, zIndex: 10000, pointerEvents: 'auto' }}
-                onClick={dismiss}
-                aria-hidden="true"
-            >
-                {spotlightRect ? (
-                    // Overlay with a cutout hole over the target element
-                    <svg
-                        width={vw}
-                        height={vh}
-                        style={{ position: 'absolute', inset: 0, display: 'block' }}
-                        aria-hidden="true"
-                    >
-                        <defs>
-                            <clipPath id="spotlight-clip">
-                                <path d={clipPath} fillRule="evenodd" />
-                            </clipPath>
-                        </defs>
-                        <rect
-                            x="0" y="0" width={vw} height={vh}
-                            fill="rgba(0,0,0,0.6)"
-                            clipPath="url(#spotlight-clip)"
-                        />
-                        {/* Glowing ring around the highlighted element */}
-                        <rect
-                            x={spotlightRect.left - pad}
-                            y={spotlightRect.top - pad}
-                            width={spotlightRect.width + pad * 2}
-                            height={spotlightRect.height + pad * 2}
-                            rx={14}
-                            fill="none"
-                            stroke="#a855f7"
-                            strokeWidth="2"
-                            opacity="0.9"
-                        />
-                    </svg>
-                ) : (
-                    <div style={{ position: 'absolute', inset: 0, background: 'rgba(0,0,0,0.5)' }} />
-                )}
-            </div>
+            {/* Non-intrusive target highlight indicator (no full-screen darkening) */}
+            {spotlightRect && (
+                <div
+                    style={{
+                        position: 'fixed',
+                        top: spotlightRect.top - pad,
+                        left: spotlightRect.left - pad,
+                        width: spotlightRect.width + pad * 2,
+                        height: spotlightRect.height + pad * 2,
+                        borderRadius: '16px',
+                        border: '2px solid #a855f7',
+                        boxShadow: '0 0 20px rgba(168, 85, 247, 0.5), inset 0 0 10px rgba(168, 85, 247, 0.2)',
+                        pointerEvents: 'none',
+                        zIndex: 9999,
+                        animation: 'pulse 2s infinite ease-in-out',
+                        transition: 'all 0.3s ease',
+                    }}
+                />
+            )}
 
             {/* Floating card — click doesn't bubble to backdrop */}
             <div

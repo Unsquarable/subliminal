@@ -67,39 +67,60 @@ export class GazeAnalyzer extends Analyzer {
             }
         }
 
-        // Simple gaze estimation using iris landmarks
-        // Left iris: 468-473, Right iris: 473-478
-        if (landmarks[468] && landmarks[473]) {
-            const leftIris = landmarks[468];
-            const rightIris = landmarks[473];
+        // Relative gaze estimation using eye-socket landmark anchors (Parallax-Invariant)
+        // Left eye landmarks: 33 (outer), 133 (inner), 159 (upper), 145 (lower), 468 (iris)
+        // Right eye landmarks: 263 (outer), 362 (inner), 386 (upper), 374 (lower), 473 (iris)
+        if (landmarks[468] && landmarks[473] && landmarks[33] && landmarks[133] && landmarks[263] && landmarks[362]) {
+            // Left eye socket metrics
+            const leftSocketX = (landmarks[33].x + landmarks[133].x) / 2;
+            const leftSocketY = (landmarks[159].y + landmarks[145].y) / 2;
+            const leftEyeWidth = Math.max(0.01, Math.abs(landmarks[133].x - landmarks[33].x));
+            const relLeftX = (landmarks[468].x - leftSocketX) / leftEyeWidth;
+            const relLeftY = (landmarks[468].y - leftSocketY) / leftEyeWidth;
 
-            // Select iris based on eyePreference
-            let avgX, avgY;
+            // Right eye socket metrics
+            const rightSocketX = (landmarks[263].x + landmarks[362].x) / 2;
+            const rightSocketY = (landmarks[386].y + landmarks[374].y) / 2;
+            const rightEyeWidth = Math.max(0.01, Math.abs(landmarks[263].x - landmarks[362].x));
+            const relRightX = (landmarks[473].x - rightSocketX) / rightEyeWidth;
+            const relRightY = (landmarks[473].y - rightSocketY) / rightEyeWidth;
+
+            // Select relative displacement based on eyePreference
+            let relX, relY;
             if (this.eyePreference === 'left') {
-                avgX = leftIris.x;
-                avgY = leftIris.y;
+                relX = relLeftX;
+                relY = relLeftY;
             } else if (this.eyePreference === 'right') {
-                avgX = rightIris.x;
-                avgY = rightIris.y;
+                relX = relRightX;
+                relY = relRightY;
             } else {
-                // Average the two iris centers
-                avgX = (leftIris.x + rightIris.x) / 2;
-                avgY = (leftIris.y + rightIris.y) / 2;
+                relX = (relLeftX + relRightX) / 2;
+                relY = (relLeftY + relRightY) / 2;
             }
 
-            // Map normalized coordinates (0-1) to screen coordinates
-            // Inverting X because webcam is usually mirrored
-            // Scaling to make the movement more pronounced
-            let gazeX = this.centerX - (avgX - this.centerX) * this.sensitivity;
-            let gazeY = this.centerY + (avgY - this.centerY) * this.sensitivity * 0.8; // Y sensitivity slightly lower
+            // Map relative iris displacement inside eye socket to normalized gaze (0-1)
+            // Neutral look is centered around (0.5, 0.5)
+            // Inverting X because webcam is mirrored
+            const gain = 3.2;
+            let gazeX = 0.5 - (relX * gain);
+            let gazeY = 0.5 + (relY * gain * 1.2); // Vertical gain adjusted for natural eye socket aspect
 
             // Clamp to 0-1
             gazeX = Math.max(0, Math.min(1, gazeX));
             gazeY = Math.max(0, Math.min(1, gazeY));
 
-            // Store raw normalized values (needed for calibration)
-            this.rawGazeX = this.rawGazeX + (gazeX - this.rawGazeX) * this.smoothingAlpha;
-            this.rawGazeY = this.rawGazeY + (gazeY - this.rawGazeY) * this.smoothingAlpha;
+            // Fixation deadband: filter out iris landmark tremor / noise
+            const dx = Math.abs(gazeX - this.rawGazeX);
+            const dy = Math.abs(gazeY - this.rawGazeY);
+            const deadband = 0.012;
+
+            const alpha = this.smoothingAlpha || 0.08;
+            if (dx > deadband) {
+                this.rawGazeX = this.rawGazeX + (gazeX - this.rawGazeX) * alpha;
+            }
+            if (dy > deadband) {
+                this.rawGazeY = this.rawGazeY + (gazeY - this.rawGazeY) * alpha;
+            }
 
             // Apply calibration if available
             let calibratedGazeX = this.rawGazeX;

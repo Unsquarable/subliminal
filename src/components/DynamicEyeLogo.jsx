@@ -7,7 +7,9 @@ export const DynamicEyeLogo = ({
     isOpen = true,
     size = 64,
     isCameraOn = false,      // triggers wake-up animation on camera start
-    animationState = null    // Discrete animation state from synthesizer
+    animationState = null,   // Discrete animation state from synthesizer
+    palette = null,          // Custom palette: { stops: [...], iris: string }
+    id = 'main'              // Unique ID to isolate gradient/clipPath across multiple instances
 }) => {
     // Extract discrete states from animationState
     const params = animationState?.parameters || {};
@@ -64,6 +66,9 @@ export const DynamicEyeLogo = ({
     const physicsStateRef = React.useRef({
         currentHeight: 5, // Starts closed
         animatedPupilScale: 1.0,
+        smoothedPupilX: 0,
+        smoothedPupilY: 0,
+        smoothedOrganicMargin: 8,
         wanderTarget: { x: 0.5, y: 0.5 },
         lastWanderTime: 0
     });
@@ -275,12 +280,12 @@ export const DynamicEyeLogo = ({
                 targetHeight = eyeOpenAmount > 0 ? eyelidHeight : defaultClosedHeight;
             }
 
-            // Physics Height interpolation
+            // Physics Height interpolation (slow, calm eyelid response)
             const isBlinkingMotion = targetHeight < 12 || physics.currentHeight < 12;
             const isMirroring = !state.emotionActive || state.currentEmotion === 'neutral';
             const lerpFactor = wakeUp.active
                 ? 1.0  // during wake-up, directly track the animated target (no physics lag)
-                : (isBlinkingMotion ? 0.3 : (isMirroring ? 0.15 : 0.01));
+                : (isBlinkingMotion ? 0.35 : (isMirroring ? 0.04 : 0.01));
 
             physics.currentHeight += (targetHeight - physics.currentHeight) * lerpFactor;
             const finalEyeHeight = physics.currentHeight;
@@ -310,6 +315,12 @@ export const DynamicEyeLogo = ({
             const constrainedX = Math.max(-maxOffsetX, Math.min(maxOffsetX, pupilOffsetX));
             const constrainedY = Math.max(-maxOffsetY, Math.min(maxOffsetY, pupilOffsetY));
 
+            // Smooth Iris & Pupil physics (eliminates micro-jitter)
+            physics.smoothedPupilX += (constrainedX - physics.smoothedPupilX) * 0.08;
+            physics.smoothedPupilY += (constrainedY - physics.smoothedPupilY) * 0.08;
+            const finalPupilX = physics.smoothedPupilX;
+            const finalPupilY = physics.smoothedPupilY;
+
             // Pupil Scaling
             let targetScale = emotionData.pupilScale !== undefined ? emotionData.pupilScale : 1.0;
             const safePupilDilation = isNaN(signals.pupilDilation) ? 0.5 : signals.pupilDilation;
@@ -317,7 +328,7 @@ export const DynamicEyeLogo = ({
             targetScale *= dilationMultiplier;
 
             if (!state.effectiveIsBlinking) {
-                physics.animatedPupilScale += (targetScale - physics.animatedPupilScale) * 0.05;
+                physics.animatedPupilScale += (targetScale - physics.animatedPupilScale) * 0.03;
             }
             const currentPupilScale = physics.animatedPupilScale;
 
@@ -330,7 +341,8 @@ export const DynamicEyeLogo = ({
             } else {
                 organicMargin = 8 + Math.sin(time / 1000 * pulseFreq) * 0.5;
             }
-            const whiteEyeHeight = Math.max(0, finalEyeHeight - organicMargin);
+            physics.smoothedOrganicMargin += (organicMargin - physics.smoothedOrganicMargin) * 0.04;
+            const whiteEyeHeight = Math.max(0, finalEyeHeight - physics.smoothedOrganicMargin);
 
             // NATIVE DOM MANIPULATIONS! No React overhead here.
             if (outerEyeRef.current) {
@@ -347,19 +359,19 @@ export const DynamicEyeLogo = ({
             }
 
             if (irisRef.current) {
-                irisRef.current.setAttribute('cx', 50 + constrainedX);
-                irisRef.current.setAttribute('cy', 50 + constrainedY);
+                irisRef.current.setAttribute('cx', 50 + finalPupilX);
+                irisRef.current.setAttribute('cy', 50 + finalPupilY);
                 irisRef.current.setAttribute('opacity', eyeOpenAmount);
             }
 
             if (pupilRef.current) {
-                pupilRef.current.setAttribute('cx', 50 + constrainedX);
-                pupilRef.current.setAttribute('cy', 50 + constrainedY);
+                pupilRef.current.setAttribute('cx', 50 + finalPupilX);
+                pupilRef.current.setAttribute('cy', 50 + finalPupilY);
 
                 // Keep the subtle breathing animation natively when not blinking
                 let scaleToUse = currentPupilScale;
                 if (!state.effectiveIsBlinking) {
-                    const subtlePulse = 1.0 + Math.sin(time / 1000 * pulseFreq * 1.5) * 0.03;
+                    const subtlePulse = 1.0 + Math.sin(time / 1000 * pulseFreq * 1.5) * 0.02;
                     scaleToUse *= subtlePulse;
                 }
                 pupilRef.current.setAttribute('r', 8 * scaleToUse);
@@ -367,8 +379,8 @@ export const DynamicEyeLogo = ({
             }
 
             if (lightRef.current) {
-                lightRef.current.setAttribute('cx', 45 + constrainedX * 0.5);
-                lightRef.current.setAttribute('cy', 45 + constrainedY * 0.5);
+                lightRef.current.setAttribute('cx', 45 + finalPupilX * 0.5);
+                lightRef.current.setAttribute('cy', 45 + finalPupilY * 0.5);
                 lightRef.current.setAttribute('opacity', eyeOpenAmount * 0.9);
             }
 
@@ -394,6 +406,11 @@ export const DynamicEyeLogo = ({
 
     // Initial style state
     const defaultWhiteHeight = Math.max(0, 5 - 8);
+    const stops = palette?.stops || ['#a855f7', '#7c3aed', '#6366f1'];
+    const irisColor = palette?.iris || '#7c3aed';
+    const gradientId = `eyeGradient-${id}`;
+    const clipId = `eyeClip-${id}`;
+    const glowId = `glow-${id}`;
 
     return (
         <svg
@@ -403,101 +420,101 @@ export const DynamicEyeLogo = ({
             overflow="visible"
             className="transition-all duration-300"
         >
-            <defs>
-                <radialGradient id="eyeGradient" cx="50%" cy="50%" r="50%">
-                    <stop offset="0%" stopColor="#a855f7" />
-                    <stop offset="50%" stopColor="#7c3aed" />
-                    <stop offset="100%" stopColor="#6366f1" />
-                </radialGradient>
-                <filter id="glow" x="-40%" y="-200%" width="180%" height="500%">
-                    <feGaussianBlur stdDeviation="2" result="coloredBlur" />
-                    <feMerge>
-                        <feMergeNode in="coloredBlur" />
-                        <feMergeNode in="SourceGraphic" />
-                    </feMerge>
-                </filter>
-                <clipPath id="eyeClip">
-                    <ellipse
-                        ref={clipEllipseRef}
-                        cx="50"
-                        cy="50"
-                        rx="35"
-                        ry={defaultWhiteHeight}
-                    />
-                </clipPath>
-            </defs>
+                <defs>
+                    <radialGradient id={gradientId} cx="50%" cy="50%" r="50%">
+                        <stop offset="0%" stopColor={stops[0]} />
+                        <stop offset="50%" stopColor={stops[1]} />
+                        <stop offset="100%" stopColor={stops[2]} />
+                    </radialGradient>
+                    <filter id={glowId} x="-40%" y="-200%" width="180%" height="500%">
+                        <feGaussianBlur stdDeviation="2" result="coloredBlur" />
+                        <feMerge>
+                            <feMergeNode in="coloredBlur" />
+                            <feMergeNode in="SourceGraphic" />
+                        </feMerge>
+                    </filter>
+                    <clipPath id={clipId}>
+                        <ellipse
+                            ref={clipEllipseRef}
+                            cx="50"
+                            cy="50"
+                            rx="35"
+                            ry={defaultWhiteHeight}
+                        />
+                    </clipPath>
+                </defs>
 
-            {/* Outer Eye Shape */}
-            <ellipse
-                ref={outerEyeRef}
-                cx="50"
-                cy="50"
-                rx="45"
-                ry="5"
-                fill="url(#eyeGradient)"
-                filter="url(#glow)"
-            />
+                {/* Outer Eye Shape */}
+                <ellipse
+                    ref={outerEyeRef}
+                    cx="50"
+                    cy="50"
+                    rx="45"
+                    ry="5"
+                    fill={`url(#${gradientId})`}
+                    filter={`url(#${glowId})`}
+                />
 
-            {/* White of Eye */}
-            <ellipse
-                ref={whiteEyeRef}
-                cx="50"
-                cy="50"
-                rx="35"
-                ry={defaultWhiteHeight}
-                fill="white"
-                opacity="0"
-                style={{ transition: 'opacity 0.15s ease-in-out' }}
-            />
+                {/* White of Eye */}
+                <ellipse
+                    ref={whiteEyeRef}
+                    cx="50"
+                    cy="50"
+                    rx="35"
+                    ry={defaultWhiteHeight}
+                    fill="white"
+                    opacity="0"
+                    style={{ transition: 'opacity 0.15s ease-in-out' }}
+                />
 
-            {/* Iris */}
-            <circle
-                ref={irisRef}
-                cx="50"
-                cy="50"
-                r="15"
-                fill="#7c3aed"
-                opacity="0"
-                clipPath="url(#eyeClip)"
-                style={{ transition: 'opacity 0.15s ease-in-out' }}
-            />
+                {/* Iris */}
+                <circle
+                    ref={irisRef}
+                    cx="50"
+                    cy="50"
+                    r="15"
+                    fill={irisColor}
+                    opacity="0"
+                    clipPath={`url(#${clipId})`}
+                    style={{ transition: 'opacity 0.15s ease-in-out' }}
+                />
 
-            {/* Pupil */}
-            <circle
-                ref={pupilRef}
-                cx="50"
-                cy="50"
-                r="8"
-                fill="black"
-                opacity="0"
-                clipPath="url(#eyeClip)"
-                style={{ transition: 'opacity 0.15s ease-in-out' }}
-            />
+                {/* Pupil */}
+                <circle
+                    ref={pupilRef}
+                    cx="50"
+                    cy="50"
+                    r="8"
+                    fill="black"
+                    opacity="0"
+                    clipPath={`url(#${clipId})`}
+                    style={{ transition: 'opacity 0.15s ease-in-out' }}
+                />
 
-            {/* Light Reflection */}
-            <circle
-                ref={lightRef}
-                cx="45"
-                cy="45"
-                r="3"
-                fill="white"
-                opacity="0"
-                clipPath="url(#eyeClip)"
-                style={{ transition: 'opacity 0.15s ease-in-out' }}
-            />
+                {/* Light Reflection */}
+                <circle
+                    ref={lightRef}
+                    cx="45"
+                    cy="45"
+                    r="3"
+                    fill="white"
+                    opacity="0"
+                    clipPath={`url(#${clipId})`}
+                    style={{ transition: 'opacity 0.15s ease-in-out' }}
+                />
 
-            {/* Closed Eye Line */}
-            <line
-                ref={closedLineRef}
-                x1="10"
-                y1="50"
-                x2="90"
-                y2="50"
-                stroke="#7c3aed"
-                strokeWidth="4"
-                strokeLinecap="round"
-                opacity="1"
-            />
-        </svg>
-    );
-};
+                {/* Closed Eye Line */}
+                <line
+                    ref={closedLineRef}
+                    x1="10"
+                    y1="50"
+                    x2="90"
+                    y2="50"
+                    stroke={irisColor}
+                    strokeWidth="4"
+                    strokeLinecap="round"
+                    opacity="1"
+                />
+            </svg>
+        );
+    };

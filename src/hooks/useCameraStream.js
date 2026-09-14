@@ -33,12 +33,19 @@ export const useCameraStream = ({
     useEffect(() => { onStreamReadyRef.current = onStreamReady; }, [onStreamReady]);
     useEffect(() => { isCameraOnRef.current = isCameraOn; }, [isCameraOn]);
 
+    const [cameraStatus, setCameraStatus] = useState('idle'); // 'idle' | 'requesting' | 'streaming' | 'denied' | 'error'
+    const [cameraError, setCameraError] = useState(null);
+
     // Toggle camera
     const toggleCamera = useCallback(() => {
         setIsCameraOn(prev => {
             const next = !prev;
             localStorage.setItem('subliminal_camera_state', String(next));
             intendedCameraStateRef.current = next;
+            if (!next) {
+                setCameraStatus('idle');
+                setCameraError(null);
+            }
             onCameraChange?.(next);
             return next;
         });
@@ -47,19 +54,36 @@ export const useCameraStream = ({
     // Start camera stream — stable function (no isCameraOn in deps, read via ref)
     const startStream = useCallback(async () => {
         if (!isCameraOnRef.current || !isFocusedRef.current || !videoRef.current) return;
-        if (streamRef.current?.active) return; // Already streaming
+        if (streamRef.current?.active) {
+            setCameraStatus('streaming');
+            return;
+        }
 
         try {
+            setCameraStatus('requesting');
+            setCameraError(null);
             const stream = await navigator.mediaDevices.getUserMedia({ video: true });
             streamRef.current = stream;
 
             if (videoRef.current) {
                 videoRef.current.srcObject = stream;
-                await videoRef.current.play().catch(() => { });
+                try {
+                    await videoRef.current.play();
+                } catch {
+                    // Ignore autoplay / play abort errors
+                }
+                setCameraStatus('streaming');
                 onStreamReadyRef.current?.(videoRef.current);
             }
         } catch (err) {
-            console.error('[useCameraStream] Failed:', err.name);
+            console.error('[useCameraStream] Failed:', err.name, err.message);
+            if (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError') {
+                setCameraStatus('denied');
+                setCameraError('Camera permission was denied. Please allow camera access in browser settings.');
+            } else {
+                setCameraStatus('error');
+                setCameraError(err.message || 'Could not access camera.');
+            }
         }
     }, []); // stable — no deps that change
 
@@ -142,6 +166,8 @@ export const useCameraStream = ({
     return {
         isCameraOn,
         toggleCamera,
+        cameraStatus,
+        cameraError,
         videoRef: setVideoRef,
         videoElement: videoRef.current,
         isFocused: isFocusedRef.current

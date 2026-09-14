@@ -1,8 +1,7 @@
 import React, { useRef, useEffect } from 'react';
 
-export function LandmarksPreview({ session, videoRef }) {
+export function LandmarksPreview({ session, timeMs }) {
     const canvasRef = useRef(null);
-    const animRef = useRef(null);
 
     useEffect(() => {
         if (!session?.frames || !canvasRef.current) return;
@@ -11,12 +10,7 @@ export function LandmarksPreview({ session, videoRef }) {
         if (frames.length === 0) return;
 
         const draw = () => {
-            if (!videoRef?.current) {
-                animRef.current = requestAnimationFrame(draw);
-                return;
-            }
-            
-            const tMs = videoRef.current.currentTime * 1000;
+            const tMs = timeMs || 0;
             const width = canvasRef.current.width;
             const height = canvasRef.current.height;
             
@@ -81,27 +75,21 @@ export function LandmarksPreview({ session, videoRef }) {
                     ctx.fillRect(width - px, py, 1.5, 1.5);
                 }
             }
-
-            animRef.current = requestAnimationFrame(draw);
         };
 
-        animRef.current = requestAnimationFrame(draw);
-        return () => cancelAnimationFrame(animRef.current);
-    }, [session, videoRef]);
+        draw();
+    }, [session, timeMs]);
 
     return (
         <canvas 
             ref={canvasRef} 
-            width={160} 
-            height={160} 
+            width={320} 
+            height={320} 
             style={{ 
-                position: 'absolute',
-                top: 12,
-                right: 12,
-                borderRadius: 8, 
-                border: '1px solid rgba(255,255,255,0.2)', 
-                pointerEvents: 'none',
-                boxShadow: '0 4px 12px rgba(0,0,0,0.5)'
+                width: '100%',
+                height: '100%',
+                background: '#0a0a18',
+                display: 'block'
             }}
         />
     );

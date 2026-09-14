@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useSubliminal } from '../hooks/useSubliminal';
+import { usePerceptionText } from '../hooks/usePerceptionText';
 import { SubliminalEye } from './SubliminalEye';
 import { ControlMenu } from './ControlMenu';
 import { LayerDebugMenu } from './LayerDebugMenu';
@@ -16,13 +17,26 @@ const Subliminal = ({ isCameraOn: initialIsCameraOn = false, onCameraToggle, ana
         layer4: true
     });
     const [showWizard, setShowWizard] = useState(false);
+    const [showPerceptionText, setShowPerceptionText] = useState(() => {
+        const saved = localStorage.getItem('subliminal_show_perception');
+        return saved !== null ? saved === 'true' : true;
+    });
+
+    useEffect(() => {
+        localStorage.setItem('subliminal_show_perception', String(showPerceptionText));
+    }, [showPerceptionText]);
 
     const {
         metrics,
         animationState,
         isCameraOn,
+        cameraStatus,
+        cameraError,
+        isModelLoading,
         hasFace,
         isTracked,
+        trackedPeople,
+        isPerformanceThrottled,
         toggleCamera,
         isCalibrating,
         setIsCalibrating,
@@ -44,6 +58,16 @@ const Subliminal = ({ isCameraOn: initialIsCameraOn = false, onCameraToggle, ana
         onCameraChange: (isOn) => {
             if (onCameraToggle) onCameraToggle(isOn);
         }
+    });
+
+    // Real-time textual perception feedback
+    const perception = usePerceptionText({
+        orchestrator,
+        animationState,
+        isCameraOn,
+        isTracked,
+        hasFace,
+        enabled: showPerceptionText
     });
 
     // Sync layer state with orchestrator on mount and when layersEnabled changes
@@ -68,8 +92,6 @@ const Subliminal = ({ isCameraOn: initialIsCameraOn = false, onCameraToggle, ana
         });
 
         // Filter events from RxJS streams via orchestrator
-        // This is the main filtering mechanism - events are filtered before processing
-        // Analyzers still run, but their events are filtered out
         if (orchestrator) {
             orchestrator.setLayerEnabled(layerId, enabled);
         }
@@ -81,8 +103,13 @@ const Subliminal = ({ isCameraOn: initialIsCameraOn = false, onCameraToggle, ana
                 metrics={metrics}
                 animationState={animationState}
                 isCameraOn={isCameraOn}
+                cameraStatus={cameraStatus}
+                cameraError={cameraError}
+                isModelLoading={isModelLoading}
                 hasFace={hasFace}
                 isTracked={isTracked}
+                trackedPeople={trackedPeople}
+                isPerformanceThrottled={isPerformanceThrottled}
                 videoRef={videoRef}
                 isCalibrating={isCalibrating}
                 calibrationStep={calibrationStep}
@@ -91,6 +118,8 @@ const Subliminal = ({ isCameraOn: initialIsCameraOn = false, onCameraToggle, ana
                 showGazePointer={showGazePointer}
                 setIsCalibrating={setIsCalibrating}
                 toggleCamera={toggleCamera}
+                perception={perception}
+                showPerceptionText={showPerceptionText}
             />
 
             {/* Layer-based Debug Menu */}
@@ -112,6 +141,8 @@ const Subliminal = ({ isCameraOn: initialIsCameraOn = false, onCameraToggle, ana
                     toggleCamera={toggleCamera}
                     showGazePointer={showGazePointer}
                     setShowGazePointer={setShowGazePointer}
+                    showPerceptionText={showPerceptionText}
+                    setShowPerceptionText={setShowPerceptionText}
                     setIsCalibrating={setIsCalibrating}
                     resetCalibration={resetCalibration}
                     eyePreference={eyePreference}

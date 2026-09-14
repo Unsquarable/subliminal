@@ -7,29 +7,34 @@ import { ErrorBoundary } from './components/ErrorBoundary';
 import { AnnotationStudio } from './components/studio/AnnotationStudio';
 
 function AppContent() {
-    // Lightweight routing without react-router:
+    // Lightweight routing (supports both pathname and hash for hosts like Aruba):
     // - '/'                 → main Subliminal view
-    // - '/finetuning'       → Finetuning Workbench
-    // - '/simple-eye'       → Minimal DynamicEye + external button (no camera)
-    // - '/simple-camera'    → Minimal SubliminalEye + external button (with camera)
+    // - '/finetuning' or '#/finetuning' → Finetuning Workbench
+    // - '/studio' or '#/studio'         → Annotation Studio
+    // - '/simple-eye' or '#/simple-eye' → Minimal DynamicEye
+    // - '/simple-camera' or '#/simple-camera' → Minimal SubliminalEye
     let pathname = '/';
+    let hash = '';
     if (typeof window !== 'undefined') {
         pathname = window.location.pathname || '/';
+        hash = window.location.hash || '';
     }
 
-    if (pathname.startsWith('/finetuning')) {
+    const matchRoute = (route) => pathname.startsWith(route) || hash.startsWith(`#${route}`);
+
+    if (matchRoute('/finetuning')) {
         return <HeadGestureWorkbench />;
     }
 
-    if (pathname.startsWith('/studio')) {
+    if (matchRoute('/studio')) {
         return <AnnotationStudio />;
     }
 
-    if (pathname.startsWith('/simple-eye')) {
+    if (matchRoute('/simple-eye')) {
         return <SimpleEyeToggle />;
     }
 
-    if (pathname.startsWith('/simple-camera')) {
+    if (matchRoute('/simple-camera')) {
         return <SimpleCameraEyeToggle />;
     }
 

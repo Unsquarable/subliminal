@@ -75,8 +75,12 @@ export class BlinkAnalyzer extends Analyzer {
             avgEyeSquint = (eyeSquintLeft + eyeSquintRight) / 2;
         }
 
-        const eyelidOpenness = 0.8 - (avgEyeSquint * 0.6) + (avgEyeWide * 0.3);
-        this.eyelidOpenness = Math.max(0.2, Math.min(1, eyelidOpenness));
+        const targetOpenness = Math.max(0.2, Math.min(1, 0.8 - (avgEyeSquint * 0.6) + (avgEyeWide * 0.3)));
+        // Apply deadband and low-pass filter to eliminate sensor noise micro-jitter
+        const delta = Math.abs(targetOpenness - this.eyelidOpenness);
+        if (delta > 0.02) {
+            this.eyelidOpenness += (targetOpenness - this.eyelidOpenness) * 0.08;
+        }
 
         // Update continuous signal store directly (bypasses React loop)
         signalStore.update({ eyelidOpenness: this.eyelidOpenness });

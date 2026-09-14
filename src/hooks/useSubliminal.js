@@ -70,9 +70,14 @@ export const useSubliminal = ({
         animationState: vision.animationState,
         hasFace: vision.hasFace,
         isTracked: vision.isTracked,
+        isModelLoading: vision.isModelLoading,
+        trackedPeople: vision.trackedPeople,
+        isPerformanceThrottled: vision.isPerformanceThrottled,
 
         // Camera
         isCameraOn: camera.isCameraOn,
+        cameraStatus: camera.cameraStatus,
+        cameraError: camera.cameraError,
         toggleCamera: camera.toggleCamera,
         videoRef: camera.videoRef,
         videoElement: camera.videoElement,

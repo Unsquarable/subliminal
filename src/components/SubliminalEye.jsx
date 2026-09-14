@@ -1,5 +1,7 @@
 import React from 'react';
 import { DynamicEyeLogo } from './DynamicEyeLogo';
+import { MultiSubliminalCanvas } from './MultiSubliminalCanvas';
+import { PerceptionCaption } from './PerceptionCaption';
 import { signalStore } from '../orchestration/SignalStore.js';
 
 // Default metrics to prevent errors when metrics are still initializing
@@ -18,10 +20,15 @@ const defaultMetrics = {
 
 export const SubliminalEye = ({
     metrics,
-    animationState = null, // New: Optional animation state from refactored system
+    animationState = null,
     isCameraOn,
+    cameraStatus = 'idle',
+    cameraError = null,
+    isModelLoading = false,
     hasFace,
     isTracked = false,
+    trackedPeople = [],
+    isPerformanceThrottled = false,
     videoRef,
     isCalibrating,
     calibrationStep,
@@ -29,14 +36,15 @@ export const SubliminalEye = ({
     CALIBRATION_DOTS,
     showGazePointer,
     setIsCalibrating,
-    toggleCamera, // Add toggleCamera prop
-    scale = 3 // Default scale
+    toggleCamera,
+    perception = null,
+    showPerceptionText = true,
+    scale = 3
 }) => {
-    // Use default metrics if metrics is undefined or null
-    // This allows the video element to be rendered immediately while metrics initialize
+    // Safe metrics for rendering
     const safeMetrics = metrics || defaultMetrics;
 
-    // Gaze pointer: read continuously from SignalStore via rAF (gaze is no longer in React state)
+    // Gaze pointer: read continuously from SignalStore via rAF
     const gazePointerRef = React.useRef(null);
     React.useEffect(() => {
         let animFrameId;
@@ -54,10 +62,27 @@ export const SubliminalEye = ({
         return () => cancelAnimationFrame(animFrameId);
     }, []);
 
+    const isLoading = isCameraOn && (!isTracked || isModelLoading || cameraStatus === 'requesting');
+    const isSpatialMultiActive = isCameraOn && isTracked && trackedPeople.length > 0;
+
+    let loadingMessage = null;
+    if (cameraStatus === 'requesting') {
+        loadingMessage = 'Requesting camera access...';
+    } else if (isModelLoading) {
+        loadingMessage = 'Loading vision models...';
+    } else if (isCameraOn && !hasFace) {
+        loadingMessage = 'Looking for face in frame...';
+    }
+
+    const mainPerson = isSpatialMultiActive ? (trackedPeople.find(p => p.isMainUser) || trackedPeople[0]) : null;
+    const captionAnchorLeft = mainPerson?.slotX !== undefined ? `${mainPerson.slotX * 100}%` : '50%';
+    const captionScale = mainPerson?.scale || 1.0;
+    const captionTopOffset = Math.round(85 * captionScale + 25);
+    const captionAnchorTop = mainPerson?.slotY !== undefined ? `calc(${mainPerson.slotY * 100}% + ${captionTopOffset}px)` : 'calc(50% + 130px)';
+
     return (
-        <div className="relative flex items-center justify-center w-full h-full">
-            {/* Video for Processing - Must be visible for browser to render frames
-                This is rendered immediately, even before metrics are ready */}
+        <div className="relative flex flex-col items-center justify-center w-full h-full gap-8">
+            {/* Video for Processing */}
             <video
                 ref={videoRef}
                 className="fixed top-0 left-0 w-px h-px opacity-0 pointer-events-none"
@@ -66,15 +91,82 @@ export const SubliminalEye = ({
                 muted
             />
 
-            {/* Central Dynamic Eye */}
-            <div className={`relative z-10 transform scale-150 md:scale-200 lg:scale-[${scale}]`}>
-                <DynamicEyeLogo
-                    isFocused={isCameraOn}
-                    size={200}
-                    isOpen={isCameraOn && isTracked}
+            {/* Multi-Person Spatial Eyes Overlay */}
+            {isSpatialMultiActive ? (
+                <MultiSubliminalCanvas
+                    trackedPeople={trackedPeople}
                     isCameraOn={isCameraOn}
+                    isTracked={isTracked}
                     animationState={animationState}
+                    scale={scale}
                 />
+            ) : (
+                /* Central Dynamic Eye with Click-to-Wake when single/idle */
+                <div
+                    onClick={toggleCamera}
+                    className={`relative z-10 transform scale-150 md:scale-200 lg:scale-[${scale}] transition-transform duration-300 ${
+                        !isCameraOn ? 'cursor-pointer hover:scale-[1.6] md:hover:scale-[2.1]' : ''
+                    }`}
+                    title={!isCameraOn ? 'Click to wake up eye' : 'Camera active'}
+                    role={!isCameraOn ? 'button' : undefined}
+                    tabIndex={!isCameraOn ? 0 : undefined}
+                    onKeyDown={e => {
+                        if (!isCameraOn && (e.key === 'Enter' || e.key === ' ')) {
+                            e.preventDefault();
+                            toggleCamera?.();
+                        }
+                    }}
+                >
+                    <DynamicEyeLogo
+                        id="central"
+                        isFocused={isCameraOn}
+                        size={200}
+                        isOpen={isCameraOn && isTracked}
+                        isCameraOn={isCameraOn}
+                        animationState={animationState}
+                    />
+                </div>
+            )}
+
+            {/* Interactive Status & Perception Subtitles Anchored Below Center/Focus Eye */}
+            <div
+                className="fixed z-40 flex flex-col items-center gap-3 w-full max-w-lg px-4 pointer-events-none transform -translate-x-1/2"
+                style={{
+                    left: captionAnchorLeft,
+                    top: captionAnchorTop,
+                    transition: 'left 2.5s cubic-bezier(0.25, 1, 0.35, 1), top 2.5s cubic-bezier(0.25, 1, 0.35, 1), transform 2.5s cubic-bezier(0.25, 1, 0.35, 1)'
+                }}
+            >
+                {cameraError ? (
+                    <div className="pointer-events-auto px-4 py-2 rounded-xl bg-red-950/90 border border-red-500/60 text-red-200 text-xs md:text-sm flex items-center gap-2 shadow-2xl backdrop-blur-md max-w-md text-center">
+                        <span>⚠️</span>
+                        <span>{cameraError}</span>
+                        <button
+                            onClick={toggleCamera}
+                            className="ml-2 px-2.5 py-1 rounded bg-red-600 hover:bg-red-500 text-white font-bold text-xs cursor-pointer shadow"
+                        >
+                            Retry
+                        </button>
+                    </div>
+                ) : isLoading && loadingMessage ? (
+                    <div className="pointer-events-auto px-4 py-1.5 rounded-full bg-purple-950/80 border border-purple-500/50 text-purple-200 text-xs md:text-sm flex items-center gap-2 animate-pulse backdrop-blur-md shadow-lg">
+                        <div className="w-2 h-2 rounded-full bg-purple-400 animate-ping" />
+                        <span>{loadingMessage}</span>
+                    </div>
+                ) : !isCameraOn ? (
+                    <button
+                        onClick={toggleCamera}
+                        className="pointer-events-auto px-5 py-2.5 rounded-full bg-purple-900/60 hover:bg-purple-800/80 border border-purple-400/40 text-purple-100 text-xs md:text-sm font-medium transition-all hover:scale-105 active:scale-95 shadow-xl backdrop-blur-md flex items-center gap-2 cursor-pointer"
+                    >
+                        <span>👁️</span>
+                        <span>Click to start camera & eye tracking</span>
+                    </button>
+                ) : null}
+
+                {/* Textual Perception Caption Scaled by Distance */}
+                {showPerceptionText && perception && (
+                    <PerceptionCaption perception={perception} scale={captionScale} />
+                )}
             </div>
 
             {/* Debug Gaze Pointer – position updated via rAF from SignalStore (no React re-render needed) */}

@@ -17,7 +17,7 @@ export const setMediaPipeBasePath = (basePath) => {
     mediaPipeBasePath = basePath;
 };
 
-export const createFaceLandmarker = async () => {
+export const createFaceLandmarker = async ({ maxNumFaces = 4 } = {}) => {
     if (faceLandmarker) return faceLandmarker;
 
     const wasmPath = `${mediaPipeBasePath}/wasm`;
@@ -38,13 +38,13 @@ export const createFaceLandmarker = async () => {
             outputFaceBlendshapes: true,
             outputFacialTransformationMatrix: true,
             runningMode: 'VIDEO',
-            numFaces: 1,
+            numFaces: maxNumFaces,
             refineLandmarks: true,
             minFaceDetectionConfidence: 0.3,
             minFacePresenceConfidence: 0.3,
             minTrackingConfidence: 0.3
         });
-        debugLog('GazeDebug', ' FaceLandmarker created with refineLandmarks: true (using local models)');
+        debugLog('GazeDebug', ` FaceLandmarker created with refineLandmarks: true (maxFaces: ${maxNumFaces})`);
 
         return faceLandmarker;
     } catch (error) {
