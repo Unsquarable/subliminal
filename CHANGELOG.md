@@ -5,6 +5,26 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.2.0] - 2026-09-14
+
+### Added
+
+- **3D Geometric Person Re-Identification**:
+  - Scale- and pose-invariant 3D facial feature extraction (`computeFaceSignature`) based on 5 landmark proportion ratios.
+  - Cosine similarity comparison (`computeSignatureSimilarity`) for zero-overhead client-side face recognition.
+- **Ghost Track Memory (60s Retention)**:
+  - Preserves identity, palette, facial signature, and spatial position for 60 seconds after departure.
+  - Automatically re-identifies returning users and restores their previous eye color palette without spawn latency.
+- **Palette Lease Pool**:
+  - Replaced naive modulo color assignment with an active palette lease pool, preventing color collision when users arrive and depart in random order.
+- **Audience Change & Lifecycle Events**:
+  - Unified `onPersonChange` callback for `spawned`, `despawned`, `reidentified`, and `main_changed` events.
+  - Dedicated event hooks: `onPersonEnter`, `onPersonLeave`, `onPersonReidentified`, and `onMainPersonChange`.
+- **Memory Query & Pruning APIs**:
+  - Added `getGhostPeople()`, `getKnownPeople()`, `forgetPerson(id)`, and `clearGhostMemory()`.
+- **Global Distance-Sorted Bipartite Matching**:
+  - Replaced order-dependent greedy loops with global pairwise matching to ensure stable identity assignment when people move close.
+
 ## [1.0.4] - 2026-01-20
 
 ### Added

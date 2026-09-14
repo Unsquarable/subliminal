@@ -14,7 +14,14 @@ const Subliminal = ({
     onCameraToggle,
     analysisFrequency = 30,
     enableMultiTrack = true,
-    mode = 'multi'
+    enableReIdentification = true,
+    ghostTtlMs = 60000,
+    mode = 'multi',
+    onPersonChange,
+    onPersonEnter,
+    onPersonLeave,
+    onPersonReidentified,
+    onMainPersonChange
 }) => {
     const [layersEnabled, setLayersEnabled] = useState({
         layer0: true,
@@ -64,7 +71,14 @@ const Subliminal = ({
         initialIsCameraOn,
         analysisFrequency,
         enableMultiTrack,
+        enableReIdentification,
+        ghostTtlMs,
         mode,
+        onPersonChange,
+        onPersonEnter,
+        onPersonLeave,
+        onPersonReidentified,
+        onMainPersonChange,
         onCameraChange: (isOn) => {
             if (onCameraToggle) onCameraToggle(isOn);
         }

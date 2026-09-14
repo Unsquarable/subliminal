@@ -1,8 +1,8 @@
 # Subliminal Eye
 
-A high-performance React library for non-verbal human-computer communication through dynamic biometric eye avatars, multi-person spatial tracking, and event-driven emotion/gesture orchestration.
+A high-performance React library for non-verbal human-computer communication through dynamic biometric eye avatars, multi-person spatial tracking, 3D geometric person re-identification, and event-driven emotion/gesture orchestration.
 
-[![npm version](https://img.shields.io/badge/version-1.1.0-purple.svg)](https://www.npmjs.com/package/subliminal-eye)
+[![npm version](https://img.shields.io/badge/version-1.2.0-purple.svg)](https://www.npmjs.com/package/subliminal-eye)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
 ---
@@ -10,7 +10,12 @@ A high-performance React library for non-verbal human-computer communication thr
 ## ✨ Key Features
 
 - **👁️ Dynamic Expressive Eye Avatar**: Hyper-responsive vector SVG eye with organic physics, smooth breathing dilation, and emotive eyelid kinematics.
-- **👥 Multi-Person Spatial Tracking (v1.1.0)**:
+- **🆔 Person Re-Identification & Persistent Palettes (v1.2.0)**:
+  - **3D Geometric Face Fingerprinting**: Computes 5 scale- and pose-invariant facial proportion ratios directly from MediaPipe landmarks without external neural network overhead.
+  - **Ghost Track Memory (60s Retention)**: Remembers departed users for 60 seconds. When a person steps away and returns, their identity and exact chromatic palette are restored immediately.
+  - **Palette Lease Pool**: Guarantees distinct color assignment across all active and returning users without color collisions.
+  - **Person Change Callbacks**: Granular events (`onPersonChange`, `onMainPersonChange`, `onPersonEnter`, `onPersonLeave`, `onPersonReidentified`) for UI reactive changes.
+- **👥 Multi-Person Spatial Tracking**:
   - Tracks up to 4 simultaneous people with distinct chromatic palettes (Violet, Magenta, Mint, Amber).
   - **Presence Hysteresis (2.5s)**: Eliminates false triggers from passersby.
   - **Zero-Overlap Discrete Staging**: Dynamic slot arrangement (24%/76% for pairs; 18%/50%/82% for trios).
@@ -33,7 +38,7 @@ npm install subliminal-eye
 Or install directly from GitHub:
 
 ```bash
-npm install github:modellingDH/subliminal#v1.1.0
+npm install github:modellingDH/subliminal#v1.2.0
 ```
 
 ---
@@ -91,7 +96,49 @@ export default function SpatialExperience() {
 }
 ```
 
-### 3. Classic Modality (Single Eye / No Spawning)
+### 3. Person Change Events & Re-Identification (v1.2.0)
+
+React to audience changes, re-identified returning people, or focus switches:
+
+```jsx
+import React from 'react';
+import { Subliminal, useSubliminal } from 'subliminal-eye';
+
+// Declarative approach with callbacks:
+export default function InteractiveApp() {
+  return (
+    <Subliminal
+      isCameraOn={true}
+      enableMultiTrack={true}
+      enableReIdentification={true}
+      ghostTtlMs={60000} // 60s memory retention for returning visitors
+      onPersonChange={(event) => {
+        console.log(`Person event [${event.type}]:`, event.person);
+      }}
+      onMainPersonChange={(mainPerson, prevPerson) => {
+        console.log(`Focus eye changed from ${prevPerson?.id} to ${mainPerson?.id}`);
+      }}
+      onPersonReidentified={(person) => {
+        console.log(`Welcome back ${person.id} with ${person.palette.name} eye!`);
+      }}
+    />
+  );
+}
+```
+
+Or query re-identification memory programmatically:
+
+```jsx
+const {
+  trackedPeople,
+  mainPerson,
+  getGhostPeople,
+  getKnownPeople,
+  forgetPerson
+} = useSubliminal();
+```
+
+### 4. Classic Modality (Single Eye / No Spawning)
 
 To disable multi-eye spawning and enforce the iconic single central eye:
 
@@ -119,7 +166,7 @@ export default function CustomClassicApp() {
 }
 ```
 
-### 4. Standalone Declarative Eye (No Camera)
+### 5. Standalone Declarative Eye (No Camera)
 
 ```jsx
 import React from 'react';
@@ -176,15 +223,19 @@ setMediaPipeBasePath('/mediapipe');
 | `<ControlMenu />` | Collapsible floating glassmorphic toolbar for camera & calibration. |
 | `<LayerDebugMenu />` | Diagnostic panel for real-time biometric layer inspection. |
 
-### Exported Hooks
+### Exported Hooks & Utilities
 
-| Hook | Purpose |
-|------|---------|
+| Export | Purpose |
+|--------|---------|
 | `useSubliminal(options)` | Master hook orchestrating camera, vision pipeline, calibration, and multi-user tracking. |
 | `usePerceptionText(options)` | Transforms continuous biometric stream into natural non-verbal captions. |
-| `useVisionPipeline(options)` | Low-level MediaPipe processing and analyzer manager loop. |
+| `useVisionPipeline(options)` | Low-level MediaPipe processing, analyzers, and tracker loop. |
 | `useCameraStream(options)` | Camera lifecycle, permissions, background tab pause/resume. |
 | `useCalibration()` | 9-point gaze calibration matrix. |
+| `MultiFaceTracker` | Core tracking class managing spatial slots, ghost memory, and palette leasing. |
+| `computeFaceSignature(landmarks, metrics)` | 5D scale- and pose-invariant 3D geometric facial ratio extractor. |
+| `computeSignatureSimilarity(sigA, sigB)` | Cosine similarity comparator for facial proportion vectors. |
+| `PERSON_PALETTES` | Predefined chromatic eye palette definitions (Violet, Magenta, Mint, Amber). |
 
 ---
 

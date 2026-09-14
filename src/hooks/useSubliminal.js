@@ -21,8 +21,15 @@ export const useSubliminal = ({
     analysisFrequency = 30,
     initialEyePreference = 'both',
     enableMultiTrack = true,
+    enableReIdentification = true,
+    ghostTtlMs = 60000,
     mode = 'multi',
     onCameraChange,
+    onPersonChange,
+    onPersonEnter,
+    onPersonLeave,
+    onPersonReidentified,
+    onMainPersonChange,
     onAnalysisFrame
 } = {}) => {
     // Eye tracking preference (left/right/both)
@@ -41,11 +48,18 @@ export const useSubliminal = ({
         }
     }, [enableMultiTrack, mode]);
 
-    // Vision pipeline (analyzers, orchestrator, animation)
+    // Vision pipeline (analyzers, orchestrator, animation, multi-tracking)
     const vision = useVisionPipeline({
         analysisFrequency,
         eyePreference,
         enableMultiTrack: isMultiTrackEnabled,
+        enableReIdentification,
+        ghostTtlMs,
+        onPersonChange,
+        onPersonEnter,
+        onPersonLeave,
+        onPersonReidentified,
+        onMainPersonChange,
         onAnalysisFrame
     });
 
@@ -93,6 +107,12 @@ export const useSubliminal = ({
         isTracked: vision.isTracked,
         isModelLoading: vision.isModelLoading,
         trackedPeople: vision.trackedPeople,
+        mainPerson: vision.mainPerson,
+        getGhostPeople: vision.getGhostPeople,
+        getKnownPeople: vision.getKnownPeople,
+        forgetPerson: vision.forgetPerson,
+        clearGhostMemory: vision.clearGhostMemory,
+        multiFaceTracker: vision.multiFaceTracker,
         isPerformanceThrottled: vision.isPerformanceThrottled,
 
         // Camera

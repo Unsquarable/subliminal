@@ -307,3 +307,92 @@ export function PerceptionApp() {
   );
 }
 ```
+
+---
+
+## 7. Person Re-Identification & Audience Change Callbacks (v1.2.0)
+
+Subliminal Eye v1.2.0 introduces **3D Geometric Face Fingerprinting**, a **60-second Ghost Memory cache**, and **Audience Lifecycle Events**.
+
+### A. Lifecycle Callbacks on `<Subliminal />`
+
+```jsx
+import React from 'react';
+import { Subliminal } from 'subliminal-eye';
+
+export function InteractiveAudience() {
+  return (
+    <Subliminal
+      isCameraOn={true}
+      enableMultiTrack={true}
+      enableReIdentification={true}
+      ghostTtlMs={60000} // 60s memory retention for returning visitors
+      
+      // Unified event stream for any audience transition:
+      onPersonChange={(event) => {
+        const { type, person, previousPerson, trackedPeople, timestamp } = event;
+        console.log(`Audience Event [${type}]:`, person?.id);
+      }}
+
+      // Specific event hooks:
+      onPersonEnter={(person, allPeople) => {
+        console.log(`New arrival: ${person.id} assigned palette ${person.palette.name}`);
+      }}
+      onPersonLeave={(person, allPeople) => {
+        console.log(`Departed: ${person.id} moved to ghost memory`);
+      }}
+      onPersonReidentified={(person, allPeople) => {
+        console.log(`Re-identified returning user: ${person.id} recovered palette ${person.palette.name}`);
+      }}
+      onMainPersonChange={(mainPerson, prevPerson) => {
+        console.log(`Focus eye shifted from ${prevPerson?.id} to ${mainPerson?.id}`);
+      }}
+    />
+  );
+}
+```
+
+### B. Accessing Re-Identification Memory with `useSubliminal`
+
+```jsx
+import { useSubliminal } from 'subliminal-eye';
+
+function CustomComponent() {
+  const {
+    trackedPeople,      // Currently active on-screen people
+    mainPerson,         // Primary focus person (closest / center)
+    getGhostPeople,     // Currently cached ghost profiles within 60s window
+    getKnownPeople,     // Combined active + ghost identities
+    forgetPerson,       // Remove a person from memory: forgetPerson('person_0')
+    clearGhostMemory    // Wipe ghost cache
+  } = useSubliminal({
+    enableReIdentification: true,
+    ghostTtlMs: 60000
+  });
+
+  return (
+    <div>
+      <p>Active Audience Count: {trackedPeople.length}</p>
+      <p>Focused User ID: {mainPerson?.id ?? 'None'}</p>
+      <p>Ghost Profiles in Cache: {getGhostPeople().length}</p>
+      <button onClick={clearGhostMemory}>Reset Re-ID Memory</button>
+    </div>
+  );
+}
+```
+
+### C. Low-Level 3D Face Signature Utilities
+
+You can extract and compare facial proportion vectors directly:
+
+```js
+import { computeFaceSignature, computeSignatureSimilarity } from 'subliminal-eye';
+
+// landmarks: 478 MediaPipe points, metrics: { cx, cy, width, height, area }
+const sigA = computeFaceSignature(personA.landmarks, personA.metrics);
+const sigB = computeFaceSignature(personB.landmarks, personB.metrics);
+
+const similarity = computeSignatureSimilarity(sigA, sigB); // 0.0 to 1.0
+console.log('Facial similarity:', similarity > 0.85 ? 'Same Person' : 'Different Person');
+```
+

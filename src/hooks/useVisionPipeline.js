@@ -27,15 +27,31 @@ const DEFAULT_ANIMATION_STATE = {
  * Manages vision pipeline: MediaPipe, analyzers, orchestration, animation synthesis.
  * 
  * @param {Object} options
+ * @param {Object} options
  * @param {number} options.analysisFrequency - Target FPS for analysis
  * @param {string} options.eyePreference - 'left', 'right', or 'both'
  * @param {boolean} options.enableMultiTrack - Whether to enable multi-person spatial eye tracking
+ * @param {boolean} options.enableReIdentification - Whether to enable 3D geometric face re-identification
+ * @param {number} options.ghostTtlMs - Ghost memory retention time in ms (default: 60000)
+ * @param {Function} options.onPersonChange - Unified callback for all person lifecycle & switch events
+ * @param {Function} options.onPersonEnter - Callback when a new person spawns
+ * @param {Function} options.onPersonLeave - Callback when a person despawns
+ * @param {Function} options.onPersonReidentified - Callback when a known person is re-identified
+ * @param {Function} options.onMainPersonChange - Callback when the primary focused person changes
+ * @param {Function} options.onAnalysisFrame - Callback on each analysis frame
  * @returns {Object}
  */
 export const useVisionPipeline = ({
     analysisFrequency = 30,
     eyePreference = 'both',
     enableMultiTrack = true,
+    enableReIdentification = true,
+    ghostTtlMs = 60000,
+    onPersonChange,
+    onPersonEnter,
+    onPersonLeave,
+    onPersonReidentified,
+    onMainPersonChange,
     onAnalysisFrame
 } = {}) => {
     const [animationState, setAnimationState] = useState(DEFAULT_ANIMATION_STATE);
@@ -47,26 +63,55 @@ export const useVisionPipeline = ({
     const [orchestratorInstance, setOrchestratorInstance] = useState(null);
     const [analyzerManagerInstance, setAnalyzerManagerInstance] = useState(null);
 
+    const onPersonChangeRef = useRef(onPersonChange);
+    const onPersonEnterRef = useRef(onPersonEnter);
+    const onPersonLeaveRef = useRef(onPersonLeave);
+    const onPersonReidentifiedRef = useRef(onPersonReidentified);
+    const onMainPersonChangeRef = useRef(onMainPersonChange);
+
+    useEffect(() => {
+        onPersonChangeRef.current = onPersonChange;
+        onPersonEnterRef.current = onPersonEnter;
+        onPersonLeaveRef.current = onPersonLeave;
+        onPersonReidentifiedRef.current = onPersonReidentified;
+        onMainPersonChangeRef.current = onMainPersonChange;
+    });
+
     const analyzerManagerRef = useRef(null);
     const orchestratorRef = useRef(null);
     const eventSynthesizerRef = useRef(null);
     const animationSynthesizerRef = useRef(null);
     const multiFaceTrackerRef = useRef(new MultiFaceTracker({
         enabled: enableMultiTrack,
+        enableReIdentification,
         maxFaces: 4,
         spawnDelayMs: 2500,
-        despawnDelayMs: 2000
+        despawnDelayMs: 2000,
+        ghostTtlMs,
+        onPersonChange: (event) => {
+            onPersonChangeRef.current?.(event);
+            if (event.type === 'spawned') {
+                onPersonEnterRef.current?.(event.person, event.trackedPeople);
+            } else if (event.type === 'despawned') {
+                onPersonLeaveRef.current?.(event.person, event.trackedPeople);
+            } else if (event.type === 'reidentified') {
+                onPersonReidentifiedRef.current?.(event.person, event.trackedPeople);
+            } else if (event.type === 'main_changed') {
+                onMainPersonChangeRef.current?.(event.person, event.previousPerson);
+            }
+        }
     }));
 
     // Sync enabled state with tracker
     useEffect(() => {
         if (multiFaceTrackerRef.current) {
             multiFaceTrackerRef.current.setEnabled(enableMultiTrack);
+            multiFaceTrackerRef.current.enableReIdentification = Boolean(enableReIdentification);
             if (!enableMultiTrack) {
                 setTrackedPeople([]);
             }
         }
-    }, [enableMultiTrack]);
+    }, [enableMultiTrack, enableReIdentification]);
 
     const requestRef = useRef(null);
     const lastFrameTimeRef = useRef(0);
@@ -265,6 +310,24 @@ export const useVisionPipeline = ({
         ...(animationState?.parameters || {})
     };
 
+    const mainPerson = trackedPeople.find(p => p.isMainUser) || trackedPeople[0] || null;
+
+    const getGhostPeople = useCallback(() => {
+        return multiFaceTrackerRef.current?.getGhostTracks() || [];
+    }, []);
+
+    const getKnownPeople = useCallback(() => {
+        return multiFaceTrackerRef.current?.getKnownPeople() || [];
+    }, []);
+
+    const forgetPerson = useCallback((trackId) => {
+        return multiFaceTrackerRef.current?.forgetPerson(trackId) || false;
+    }, []);
+
+    const clearGhostMemory = useCallback(() => {
+        multiFaceTrackerRef.current?.clearGhostMemory();
+    }, []);
+
     return {
         animationState,
         metrics,
@@ -272,6 +335,12 @@ export const useVisionPipeline = ({
         isTracked,
         isModelLoading,
         trackedPeople,
+        mainPerson,
+        getGhostPeople,
+        getKnownPeople,
+        forgetPerson,
+        clearGhostMemory,
+        multiFaceTracker: multiFaceTrackerRef.current,
         isPerformanceThrottled,
         start,
         stop,

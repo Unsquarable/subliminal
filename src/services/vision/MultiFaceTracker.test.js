@@ -180,4 +180,109 @@ describe('MultiFaceTracker', () => {
         tracker.update(result, 3000);
         expect(tracker.update(result, 5600).length).toBe(2);
     });
+
+    it('should never assign duplicate palettes when a person leaves and another joins (palette lease pool)', () => {
+        const face1 = createMockLandmarks(0.2, 0.5, 0.2);
+        const face2 = createMockLandmarks(0.8, 0.5, 0.2);
+
+        // Spawn Person 1 (Violet) and Person 2 (Magenta)
+        tracker.update({ faceLandmarks: [face1, face2] }, 0);
+        const active = tracker.update({ faceLandmarks: [face1, face2] }, 2600);
+        expect(active.length).toBe(2);
+        expect(active[0].palette.name).toBe('Violet');
+        expect(active[1].palette.name).toBe('Magenta');
+
+        // Person 1 leaves, past despawnDelayMs (2000ms)
+        tracker.update({ faceLandmarks: [face2] }, 5000);
+        expect(tracker.tracks.size).toBe(1); // Only Person 2 remains (Magenta)
+
+        // A new Person 3 appears on the left (different face/location)
+        const face3 = createMockLandmarks(0.1, 0.5, 0.2);
+        tracker.update({ faceLandmarks: [face2, face3] }, 5000);
+        const activeAfter3 = tracker.update({ faceLandmarks: [face2, face3] }, 7600);
+
+        expect(activeAfter3.length).toBe(2);
+        const palettes = activeAfter3.map(p => p.palette.name);
+        // Palette for person 2 is Magenta, Person 3 MUST NOT be Magenta!
+        expect(palettes).toContain('Magenta');
+        expect(new Set(palettes).size).toBe(2); // Palettes must be distinct
+        expect(palettes).not.toEqual(['Magenta', 'Magenta']);
+    });
+
+    it('should re-identify a returning person from Ghost Memory and restore their exact palette and ID', () => {
+        const face1 = createMockLandmarks(0.3, 0.5, 0.2);
+
+        // Person 1 arrives at t = 0
+        tracker.update({ faceLandmarks: [face1] }, 0);
+        const active1 = tracker.update({ faceLandmarks: [face1] }, 2600);
+        expect(active1.length).toBe(1);
+        const originalId = active1[0].id;
+        const originalPalette = active1[0].palette.id;
+
+        // Person 1 leaves frame at t = 3000ms, stays gone until t = 8000ms (> despawnDelayMs of 2000ms)
+        tracker.update({ faceLandmarks: [] }, 6000);
+        expect(tracker.tracks.size).toBe(0);
+        expect(tracker.ghostTracks.size).toBe(1); // Stored in ghost memory
+
+        // Person 1 returns at t = 8000ms at approximately the same location
+        const returningResult = tracker.update({ faceLandmarks: [face1] }, 8000);
+        expect(returningResult.length).toBe(1);
+        expect(returningResult[0].id).toBe(originalId);
+        expect(returningResult[0].palette.id).toBe(originalPalette);
+        expect(returningResult[0].isReidentified).toBe(true);
+        expect(tracker.ghostTracks.size).toBe(0); // Restored from ghost memory
+    });
+
+    it('should emit onPersonChange events for spawned, reidentified, despawned, and main_changed', () => {
+        const events = [];
+        const customTracker = new MultiFaceTracker({
+            spawnDelayMs: 2500,
+            despawnDelayMs: 2000,
+            minFaceArea: 0.02,
+            onPersonChange: (e) => events.push(e)
+        });
+
+        const face1 = createMockLandmarks(0.3, 0.5, 0.2);
+
+        // Frame 0 - Detection begins
+        customTracker.update({ faceLandmarks: [face1] }, 0);
+        expect(events.length).toBe(0);
+
+        // Frame 2600 - Person 1 spawns
+        customTracker.update({ faceLandmarks: [face1] }, 2600);
+        expect(events.some(e => e.type === 'spawned')).toBe(true);
+        expect(events.some(e => e.type === 'main_changed')).toBe(true);
+
+        // Person 1 leaves
+        customTracker.update({ faceLandmarks: [] }, 6000);
+        expect(events.some(e => e.type === 'despawned')).toBe(true);
+
+        // Person 1 returns - reidentified
+        customTracker.update({ faceLandmarks: [face1] }, 8000);
+        expect(events.some(e => e.type === 'reidentified')).toBe(true);
+    });
+
+    it('should support getKnownPeople, getGhostTracks, and forgetPerson', () => {
+        const face1 = createMockLandmarks(0.3, 0.5, 0.2);
+        tracker.update({ faceLandmarks: [face1] }, 0);
+        tracker.update({ faceLandmarks: [face1] }, 2600);
+
+        // Person 1 is active
+        let known = tracker.getKnownPeople();
+        expect(known.length).toBe(1);
+        expect(known[0].status).toBe('active');
+
+        // Person 1 departs -> becomes ghost
+        tracker.update({ faceLandmarks: [] }, 6000);
+        expect(tracker.getGhostTracks().length).toBe(1);
+        known = tracker.getKnownPeople();
+        expect(known[0].status).toBe('ghost');
+
+        // Forget person
+        const personId = known[0].id;
+        const forgotten = tracker.forgetPerson(personId);
+        expect(forgotten).toBe(true);
+        expect(tracker.getGhostTracks().length).toBe(0);
+        expect(tracker.getKnownPeople().length).toBe(0);
+    });
 });

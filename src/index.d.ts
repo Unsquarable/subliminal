@@ -47,10 +47,47 @@ export interface SubliminalProps {
     enableMultiTrack?: boolean;
 
     /**
+     * Whether to enable 3D geometric face re-identification and ghost memory.
+     * @default true
+     */
+    enableReIdentification?: boolean;
+
+    /**
+     * Ghost memory time-to-live in milliseconds (default: 60000ms / 60s).
+     * @default 60000
+     */
+    ghostTtlMs?: number;
+
+    /**
      * Interaction mode: 'classic' (single central eye) or 'multi' (spatial multi-eye spawning).
      * @default 'multi'
      */
     mode?: 'classic' | 'multi';
+
+    /**
+     * Callback invoked whenever any person lifecycle or active person change occurs.
+     */
+    onPersonChange?: (event: PersonChangeEvent) => void;
+
+    /**
+     * Callback invoked when a new person spawns.
+     */
+    onPersonEnter?: (person: TrackedPerson, allPeople: TrackedPerson[]) => void;
+
+    /**
+     * Callback invoked when a person despawns.
+     */
+    onPersonLeave?: (person: TrackedPerson, allPeople: TrackedPerson[]) => void;
+
+    /**
+     * Callback invoked when a known person is re-identified from ghost memory.
+     */
+    onPersonReidentified?: (person: TrackedPerson, allPeople: TrackedPerson[]) => void;
+
+    /**
+     * Callback invoked when the primary focused/main person changes.
+     */
+    onMainPersonChange?: (mainPerson: TrackedPerson | null, previousPerson: TrackedPerson | null) => void;
 }
 
 export const Subliminal: React.FC<SubliminalProps>;
@@ -101,6 +138,46 @@ export interface DynamicEyeLogoProps {
 
 export const DynamicEyeLogo: React.FC<DynamicEyeLogoProps>;
 
+export type PersonChangeType = 'spawned' | 'despawned' | 'reidentified' | 'main_changed';
+
+export interface PersonChangeEvent {
+    type: PersonChangeType;
+    person: TrackedPerson | null;
+    previousPerson?: TrackedPerson | null;
+    trackedPeople?: TrackedPerson[];
+    timestamp: number;
+}
+
+export interface GhostTrack {
+    id: string;
+    palette: {
+        id: string;
+        name: string;
+        stops: string[];
+        iris: string;
+        glow: string;
+    };
+    signature: number[];
+    lastSmoothedX: number;
+    lastSmoothedY: number;
+    despawnTimestamp: number;
+}
+
+export interface KnownPerson {
+    id: string;
+    status: 'active' | 'ghost';
+    palette: {
+        id: string;
+        name: string;
+        stops: string[];
+        iris: string;
+        glow: string;
+    };
+    signature?: number[];
+    lastSeen?: number;
+    despawnTimestamp?: number;
+}
+
 export interface UseSubliminalOptions {
     /**
      * Whether the camera should start on by default.
@@ -129,6 +206,18 @@ export interface UseSubliminalOptions {
     enableMultiTrack?: boolean;
 
     /**
+     * Whether to enable 3D geometric face re-identification and ghost memory.
+     * @default true
+     */
+    enableReIdentification?: boolean;
+
+    /**
+     * Ghost memory time-to-live in milliseconds (default: 60000ms / 60s).
+     * @default 60000
+     */
+    ghostTtlMs?: number;
+
+    /**
      * Convenience mode alias: 'classic' for single eye, 'multi' for spatial multi-eye spawning.
      * @default 'multi'
      */
@@ -143,6 +232,31 @@ export interface UseSubliminalOptions {
      * Callback invoked on every analyzed frame.
      */
     onAnalysisFrame?(result: any, headPose: any): void;
+
+    /**
+     * Callback invoked whenever any person lifecycle or active person change occurs.
+     */
+    onPersonChange?(event: PersonChangeEvent): void;
+
+    /**
+     * Callback invoked when a new person spawns.
+     */
+    onPersonEnter?(person: TrackedPerson, allPeople: TrackedPerson[]): void;
+
+    /**
+     * Callback invoked when a person despawns.
+     */
+    onPersonLeave?(person: TrackedPerson, allPeople: TrackedPerson[]): void;
+
+    /**
+     * Callback invoked when a known person is re-identified from ghost memory.
+     */
+    onPersonReidentified?(person: TrackedPerson, allPeople: TrackedPerson[]): void;
+
+    /**
+     * Callback invoked when the primary focused/main person changes.
+     */
+    onMainPersonChange?(mainPerson: TrackedPerson | null, previousPerson: TrackedPerson | null): void;
 }
 
 export interface UseSubliminalResult {
@@ -201,6 +315,24 @@ export interface UseSubliminalResult {
     /** Array of tracked people in multi-person mode */
     trackedPeople: Array<TrackedPerson>;
 
+    /** Primary focused / foremost person */
+    mainPerson: TrackedPerson | null;
+
+    /** Retrieve all currently cached ghost tracks within retention window */
+    getGhostPeople(): Array<GhostTrack>;
+
+    /** Retrieve all active and ghost person identities */
+    getKnownPeople(): Array<KnownPerson>;
+
+    /** Explicitly forget a person by ID from active tracks and ghost memory */
+    forgetPerson(trackId: string): boolean;
+
+    /** Clear ghost re-identification memory */
+    clearGhostMemory(): void;
+
+    /** Reference to the MultiFaceTracker instance */
+    multiFaceTracker: MultiFaceTracker | null;
+
     /** Whether tracking is active and initialized */
     isTracked: boolean;
 
@@ -249,6 +381,8 @@ export interface TrackedPerson {
     };
     opacity: number;
     isMainUser: boolean;
+    isReidentified?: boolean;
+    signature?: number[];
     landmarks?: any[];
     blendshapes?: any[];
     matrix?: any[];
@@ -295,10 +429,28 @@ export function useSubliminalContext(): SubliminalContext;
 export function createFaceLandmarker(): Promise<void>;
 export function detectFace(video: HTMLVideoElement, startTimeMs: number): any;
 export function setMediaPipeBasePath(path: string): void;
+
+export function computeFaceSignature(landmarks: any[], metrics: any): number[];
+export function computeSignatureSimilarity(sigA: number[], sigB: number[]): number;
+
 export class MultiFaceTracker {
-    constructor(options?: any);
+    constructor(options?: {
+        enabled?: boolean;
+        enableReIdentification?: boolean;
+        spawnDelayMs?: number;
+        despawnDelayMs?: number;
+        ghostTtlMs?: number;
+        minFaceArea?: number;
+        maxMatchDistance?: number;
+        maxFaces?: number;
+        onPersonChange?: (event: PersonChangeEvent) => void;
+    });
     update(detectionResult: any, timestamp?: number): TrackedPerson[];
     recordPerformance(frameDurationMs: number): void;
+    getKnownPeople(): KnownPerson[];
+    getGhostTracks(): GhostTrack[];
+    forgetPerson(trackId: string): boolean;
+    clearGhostMemory(): void;
     reset(): void;
 }
 export const PERSON_PALETTES: Array<{

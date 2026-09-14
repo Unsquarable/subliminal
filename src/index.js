@@ -18,5 +18,6 @@ export { SubliminalProvider, useSubliminalContext } from './context/SubliminalPr
 
 // Vision utilities & Multi-tracking
 export { createFaceLandmarker, detectFace, setMediaPipeBasePath } from './services/vision/faceLandmarker';
-export { MultiFaceTracker, PERSON_PALETTES } from './services/vision/MultiFaceTracker';
+export { MultiFaceTracker, PERSON_PALETTES, computeFaceSignature, computeSignatureSimilarity } from './services/vision/MultiFaceTracker';
+
 
