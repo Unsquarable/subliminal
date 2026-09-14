@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100%" height="100%">
+  <defs>
+    <radialGradient id="eyeGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#a855f7" />
+      <stop offset="70%" stop-color="#7c3aed" />
+      <stop offset="100%" stop-color="#6366f1" />
+    </radialGradient>
+    <radialGradient id="irisGrad" cx="45%" cy="45%" r="55%">
+      <stop offset="0%" stop-color="#c084fc" />
+      <stop offset="40%" stop-color="#7c3aed" />
+      <stop offset="100%" stop-color="#4c1d95" />
+    </radialGradient>
+    <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="3" result="blur" />
+      <feComposite in="SourceGraphic" in2="blur" operator="over" />
+    </filter>
+    <clipPath id="scleraClip">
+      <ellipse cx="50" cy="50" rx="35" ry="24" />
+    </clipPath>
+  </defs>
+
+  <!-- Outer Glow Ellipse -->
+  <ellipse cx="50" cy="50" rx="46" ry="28" fill="url(#eyeGlow)" filter="url(#glow)" opacity="0.9" />
+
+  <!-- White Sclera -->
+  <ellipse cx="50" cy="50" rx="35" ry="24" fill="#ffffff" />
+
+  <!-- Iris & Pupil (Clipped to Sclera) -->
+  <g clip-path="url(#scleraClip)">
+    <circle cx="50" cy="50" r="16" fill="url(#irisGrad)" />
+    <circle cx="50" cy="50" r="8.5" fill="#09090b" />
+    <!-- Specular Light Glint -->
+    <circle cx="45" cy="44" r="3.2" fill="#ffffff" opacity="0.95" />
+    <circle cx="54" cy="54" r="1.4" fill="#ffffff" opacity="0.6" />
+  </g>
+</svg>
