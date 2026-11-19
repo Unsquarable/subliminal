@@ -35,10 +35,6 @@ export class PupilAnalyzer extends Analyzer {
         this.pupilFrameCounter = 0;
         this.leftPupilDilation = 0;
         this.rightPupilDilation = 0;
-        this.baselinePupilSize = 0.5; // Calibrated baseline
-        this.pupilFrameCounter = 0;
-        this.leftPupilDilation = 0;
-        this.rightPupilDilation = 0;
         this.avgPupilDilation = 0;
 
         // Eye tracking preference: 'both'(avg), 'left', 'right'

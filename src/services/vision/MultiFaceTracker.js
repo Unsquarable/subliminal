@@ -1,3 +1,9 @@
+import {
+    computeExtendedFaceSignature,
+    compareExtendedSignatures,
+    updateAverageSignature
+} from './faceSignature.js';
+
 /**
  * MultiFaceTracker
  * 
@@ -220,6 +226,8 @@ export class MultiFaceTracker {
         if (!this.enabled) {
             this.tracks.clear();
             this.ghostTracks.clear();
+            this.spawnedTrackIds.clear();
+            this.previousMainPersonId = null;
         }
     }
 
@@ -324,19 +332,21 @@ export class MultiFaceTracker {
         const rawBlendshapes = detectionResult?.faceBlendshapes || [];
         const rawMatrices = detectionResult?.facialTransformationMatrix || [];
 
-        // 1. Extract valid faces meeting area threshold & compute signatures
+        // 1. Extract valid faces meeting area threshold & compute signatures (18D when full mesh available)
         const detections = [];
         for (let i = 0; i < rawLandmarks.length && i < this.effectiveMaxFaces; i++) {
             const landmarks = rawLandmarks[i];
             const metrics = this.computeFaceMetrics(landmarks);
             if (metrics.area >= this.minFaceArea) {
                 const signature = computeFaceSignature(landmarks, metrics);
+                const extendedSignature = computeExtendedFaceSignature(landmarks);
                 detections.push({
                     landmarks,
                     blendshapes: rawBlendshapes[i],
                     matrix: rawMatrices[i],
                     metrics,
-                    signature
+                    signature,
+                    extendedSignature
                 });
             }
         }
@@ -384,11 +394,19 @@ export class MultiFaceTracker {
                 track.smoothedX += (det.metrics.cx - track.smoothedX) * posAlpha;
                 track.smoothedY += (det.metrics.cy - track.smoothedY) * posAlpha;
 
-                // Smooth facial signature with Exponential Moving Average (EMA)
+                // Smooth facial signatures with EMA
                 if (track.signature && det.signature) {
                     track.signature = track.signature.map((val, idx) => val * 0.90 + (det.signature[idx] || val) * 0.10);
                 } else {
                     track.signature = det.signature;
+                }
+                if (det.extendedSignature) {
+                    track.extSampleCount = (track.extSampleCount || 0) + 1;
+                    track.extendedSignature = updateAverageSignature(
+                        track.extendedSignature,
+                        det.extendedSignature,
+                        track.extSampleCount
+                    );
                 }
 
                 unmatchedTracks.delete(match.trackId);
@@ -404,14 +422,24 @@ export class MultiFaceTracker {
                 let bestScore = -Infinity;
 
                 for (const [ghostId, ghost] of this.ghostTracks.entries()) {
-                    const similarity = computeSignatureSimilarity(ghost.signature, det.signature);
                     const dx = det.metrics.cx - ghost.lastSmoothedX;
                     const dy = det.metrics.cy - ghost.lastSmoothedY;
                     const spatialDist = Math.sqrt(dx * dx + dy * dy);
 
-                    // High geometric similarity or close reappearance in same area
-                    const isMatch = similarity >= 0.85 || (spatialDist <= this.maxMatchDistance && similarity >= 0.70);
-                    const score = similarity - spatialDist * 0.5;
+                    let isMatch = false;
+                    let score = -Infinity;
+
+                    if (det.extendedSignature && ghost.extendedSignature) {
+                        // High-precision 18D RMS distance matching (prevents false-positive stranger swaps)
+                        const cmp = compareExtendedSignatures(ghost.extendedSignature, det.extendedSignature, 0.115);
+                        isMatch = cmp.isMatch;
+                        score = cmp.similarity - spatialDist * 0.25;
+                    } else {
+                        // Fallback for minimal landmark sets (e.g. unit test mocks): require spatial proximity + similarity
+                        const similarity = computeSignatureSimilarity(ghost.signature, det.signature);
+                        isMatch = spatialDist <= this.maxMatchDistance && similarity >= 0.92;
+                        score = similarity - spatialDist * 0.6;
+                    }
 
                     if (isMatch && score > bestScore) {
                         bestScore = score;
@@ -420,13 +448,12 @@ export class MultiFaceTracker {
                 }
 
                 if (bestGhost) {
-                    // Re-identify person and restore their persistent identity & palette
                     const restoredTrackId = bestGhost.id;
                     const ghost = bestGhost.ghost;
 
                     const restoredTrack = {
                         id: restoredTrackId,
-                        firstSeen: timestamp - this.spawnDelayMs, // Fast-track spawn since person was previously confirmed
+                        firstSeen: timestamp - this.spawnDelayMs,
                         lastSeen: timestamp,
                         cx: det.metrics.cx,
                         cy: det.metrics.cy,
@@ -442,6 +469,8 @@ export class MultiFaceTracker {
                         blendshapes: det.blendshapes,
                         matrix: det.matrix,
                         signature: det.signature,
+                        extendedSignature: ghost.extendedSignature || det.extendedSignature || null,
+                        extSampleCount: ghost.extSampleCount || 1,
                         palette: ghost.palette,
                         opacity: 0.2,
                         isReidentified: true,
@@ -482,6 +511,8 @@ export class MultiFaceTracker {
                 blendshapes: det.blendshapes,
                 matrix: det.matrix,
                 signature: det.signature,
+                extendedSignature: det.extendedSignature || null,
+                extSampleCount: det.extendedSignature ? 1 : 0,
                 palette: leasedPalette,
                 opacity: 0,
                 isReidentified: false
@@ -508,19 +539,26 @@ export class MultiFaceTracker {
             const timeSinceSeen = timestamp - track.lastSeen;
 
             if (timeSinceSeen > this.despawnDelayMs) {
-                // Archive departed person into Ghost Memory for future Re-ID before deleting from active tracks
-                this.ghostTracks.set(trackId, {
-                    id: trackId,
-                    palette: track.palette,
-                    signature: track.signature,
-                    lastSmoothedX: track.smoothedX,
-                    lastSmoothedY: track.smoothedY,
-                    despawnTimestamp: timestamp
-                });
+                const wasSpawned = this.spawnedTrackIds.has(trackId);
+
+                // Only archive genuinely confirmed (spawned) people into Ghost Memory;
+                // fleeting passersby that never spawned are pruned silently.
+                if (wasSpawned) {
+                    this.ghostTracks.set(trackId, {
+                        id: trackId,
+                        palette: track.palette,
+                        signature: track.signature,
+                        extendedSignature: track.extendedSignature || null,
+                        extSampleCount: track.extSampleCount || 0,
+                        lastSmoothedX: track.smoothedX,
+                        lastSmoothedY: track.smoothedY,
+                        despawnTimestamp: timestamp
+                    });
+                    this.emitEvent('despawned', track);
+                }
 
                 this.tracks.delete(trackId);
                 this.spawnedTrackIds.delete(trackId);
-                this.emitEvent('despawned', track);
                 continue;
             }
 
@@ -577,8 +615,8 @@ export class MultiFaceTracker {
                 baseSlotY = slot.y;
             }
 
-            // Apply soft repulsion clearance to the slot coordinate
-            const clearanceX = (track.repulseX || 0) * 0.4;
+            // Apply soft mirrored repulsion clearance to the slot coordinate (repulseX is camera-space)
+            const clearanceX = -(track.repulseX || 0) * 0.35;
             track.slotX = Math.max(0.08, Math.min(0.92, baseSlotX + clearanceX));
             track.slotY = baseSlotY;
             track.slotIndex = slotIndex;
@@ -612,7 +650,8 @@ export class MultiFaceTracker {
                 matrix: track.matrix,
                 signature: track.signature,
                 isReidentified: Boolean(track.isReidentified),
-                isMainUser: track.id === 'person_0' || isForemost
+                // Strictly one main user (the foremost/closest person)
+                isMainUser: isForemost
             };
         });
 
@@ -695,6 +734,8 @@ export class MultiFaceTracker {
     reset() {
         this.tracks.clear();
         this.ghostTracks.clear();
+        this.spawnedTrackIds.clear();
+        this.previousMainPersonId = null;
         this.nextTrackIndex = 0;
     }
 }

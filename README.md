@@ -2,7 +2,7 @@
 
 A high-performance React library for non-verbal human-computer communication through dynamic biometric eye avatars, multi-person spatial tracking, 3D geometric person re-identification, and event-driven emotion/gesture orchestration.
 
-[![npm version](https://img.shields.io/badge/version-1.2.0-purple.svg)](https://www.npmjs.com/package/subliminal-eye)
+[![npm version](https://img.shields.io/badge/version-1.3.0-purple.svg)](https://www.npmjs.com/package/subliminal-eye)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
 ---
@@ -38,7 +38,7 @@ npm install subliminal-eye
 Or install directly from GitHub:
 
 ```bash
-npm install github:modellingDH/subliminal#v1.2.0
+npm install github:modellingDH/subliminal#v1.3.0
 ```
 
 ---
@@ -243,7 +243,8 @@ setMediaPipeBasePath('/mediapipe');
 
 | Route | Description |
 |-------|-------------|
-| `/` | Main Subliminal Eye interactive experience |
+| `/` | **Subliminal Oracle** (Main View): Zero-input adaptive local AI (Gemma/WebLLM) experience with expressive face-following eye, visual Tarot & Storytelling cards, 18D face recognition, live UX/Prompt Finetuning & Belief Recap |
+| `/eye` | Classic & Multi-Person Spatial Subliminal Eye interactive experience |
 | `/studio` | Dataset Recorder, timeline scrubber, and landmark visualizer |
 | `/finetuning` | Head gesture calibration workbench |
 | `/simple-eye` | Standalone props-based eye demonstration |

@@ -71,7 +71,12 @@ export class BreathingAnalyzer extends Analyzer {
      * @returns {Promise<void>}
      */
     async process(faceResult, timestamp) {
-        if (!faceResult.faceLandmarks || faceResult.faceLandmarks.length < 2) {
+        if (
+            !faceResult.faceLandmarks
+            || faceResult.faceLandmarks.length === 0
+            || !faceResult.faceLandmarks[0]
+            || faceResult.faceLandmarks[0].length < 2
+        ) {
             return; // Not enough landmarks
         }
 

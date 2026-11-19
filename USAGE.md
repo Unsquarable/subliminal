@@ -24,11 +24,11 @@ function App() {
 }
 ```
 
-> **Note**: The camera defaults to **ON** and the state is persisted to `localStorage`. You can click on the eye itself to toggle the camera on/off. When you switch windows or tabs, the camera pauses, but automatically resumes when you return (if it was previously on).
+> **Note**: The camera defaults to **OFF** (`initialIsCameraOn: false`) and the user's preference is persisted to `localStorage`. You can click on the eye itself to toggle the camera on/off. When you switch windows or tabs, the camera pauses, and automatically resumes when you return (if it was previously on).
 
 ## 2. Modular Usage (Custom Layout)
 
-For more control over the layout and styling, you can use the `useSubliminal` hook and the individual components (`SubliminalEye`, `ControlMenu`, `EmotionDebugMenu`).
+For more control over the layout and styling, you can use the `useSubliminal` hook and the individual components (`SubliminalEye`, `ControlMenu`, `LayerDebugMenu`).
 
 This allows you to place the eye in one part of your app and the controls in another, or build your own custom controls.
 
@@ -38,7 +38,7 @@ import {
   useSubliminal, 
   SubliminalEye, 
   ControlMenu, 
-  EmotionDebugMenu 
+  LayerDebugMenu 
 } from 'subliminal-eye';
 
 function CustomLayoutApp() {
@@ -94,8 +94,8 @@ function CustomLayoutApp() {
           resetCalibration={resetCalibration}
         />
         
-        <h3>Debug Emotions</h3>
-        <EmotionDebugMenu setManualEmotion={setManualEmotion} />
+        <h3>Debug Layers</h3>
+        <LayerDebugMenu setManualEmotion={setManualEmotion} />
       </div>
 
     </div>

@@ -285,4 +285,38 @@ describe('MultiFaceTracker', () => {
         expect(tracker.getGhostTracks().length).toBe(0);
         expect(tracker.getKnownPeople().length).toBe(0);
     });
+
+    it('should not archive unspawned fleeting passersby into ghost memory', () => {
+        const events = [];
+        const customTracker = new MultiFaceTracker({
+            spawnDelayMs: 2500,
+            despawnDelayMs: 2000,
+            minFaceArea: 0.02,
+            onPersonChange: (e) => events.push(e)
+        });
+
+        const passerby = createMockLandmarks(0.4, 0.5, 0.2);
+        // Appears briefly at t = 0 and t = 400ms (never reaches 2500ms spawn threshold)
+        customTracker.update({ faceLandmarks: [passerby] }, 0);
+        customTracker.update({ faceLandmarks: [passerby] }, 400);
+
+        // Leaves and expires past despawnDelayMs
+        customTracker.update({ faceLandmarks: [] }, 3500);
+        expect(customTracker.tracks.size).toBe(0);
+        expect(customTracker.ghostTracks.size).toBe(0);
+        expect(events.some((e) => e.type === 'despawned')).toBe(false);
+    });
+
+    it('should assign isMainUser strictly to one foremost person even when person_1 is closer than person_0', () => {
+        const person0Far = createMockLandmarks(0.25, 0.5, 0.16);
+        const person1Close = createMockLandmarks(0.75, 0.5, 0.34);
+
+        tracker.update({ faceLandmarks: [person0Far, person1Close] }, 0);
+        const active = tracker.update({ faceLandmarks: [person0Far, person1Close] }, 2600);
+
+        expect(active.length).toBe(2);
+        const mainUsers = active.filter((p) => p.isMainUser);
+        expect(mainUsers.length).toBe(1);
+        expect(mainUsers[0].isForeground).toBe(true);
+    });
 });

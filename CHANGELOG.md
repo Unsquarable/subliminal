@@ -5,6 +5,35 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.3.0] - 2026-11-19
+
+### Added
+
+- **Subliminal Oracle — Adaptive Local-AI Showcase (New Main View `/`)**:
+  - Zero-input conversational & visual-card experience powered by local in-browser WebLLM (`gemma3-1b-it`, `gemma-2-2b-it`, `Qwen2.5-1.5B-Instruct`) running in a Web Worker with persistent browser caching and an Instant Heuristic fallback.
+  - **Adaptive Engagement Orchestrator (`OracleGameManager`)**: Scores facial engagement per turn and autonomously explores & sticks with the most engaging approach across **Learning Humans**, **Symbolic Tarot (3-card spreads)**, **Storytelling Scenes (2-card spreads)**, **Big Five**, **The Proust Mirror**, and **Cold-Read**.
+  - **Visual Card Table & Auto-Calibrated Gaze Selection (`CardTableStage`, `CardArtwork`, `CardGazeSelector`)**: 12 bespoke illustrated cards spread wide across the screen with implicit center auto-calibration, fused iris gaze + head-yaw tracking, 2.0s exploration grace period, and 3.0s dwell selection.
+  - **Gaze-Verified Reading Gate (`ReadingGate`)**: Human-paced typewriter reveal + attention verification ensuring the person has read the text before evaluating reactions.
+  - **Persistent 18D Person Recognition (`faceSignature.js`, `UserIdentityStore.js`)**: 18-dimensional IOD-normalized 3D landmark descriptor stored in IndexedDB with a **Forget About Me** reset control.
+  - **Expressive Eye Controller (`EyeController.js`)**: MCP-compatible in-process `eyeCommand` tool interface + `DynamicEyeLogo` `mirrorSignals={false}`, `gazeTarget`, and `pupilScaleOverride` so the eye follows you, dilates while thinking, wanders when alone, and glances back to attract attention when distracted.
+  - **Live UX & Prompt Finetuning (`OracleFinetunePanel.jsx`, `oracleConfig.js`)**: Live-editable persona prompts, pacing sliders, eye control settings, and JSON export.
+  - **Insights Side Panel (`BeliefRecapPanel.jsx`)**: Hidden by default, shows learned beliefs, confidence bars, mini card thumbnails, and **Test My Understanding** verification turns.
+
+### Fixed
+
+- **Multi-Person Tracker (`MultiFaceTracker.js` & `MultiSubliminalCanvas.jsx`)**:
+  - Prevented unspawned fleeting passersby from polluting ghost Re-ID memory or emitting `despawned`.
+  - Upgraded ghost Re-ID to 18D RMS distance matching to eliminate false-positive stranger matches.
+  - Enforced strictly one `isMainUser` (`isForemost`).
+  - Fixed inverted `repulseX` sign in mirrored slot coordinates.
+  - Gave secondary eyes in `MultiSubliminalCanvas` independent per-person gaze and blink tracking instead of copying person 0.
+  - Cleared `spawnedTrackIds` and `previousMainPersonId` on `reset()` and `setEnabled(false)`.
+- **Analyzers & Packaging**:
+  - Fixed single-person landmark guard bug in `BreathingAnalyzer.js` (`faceLandmarks[0]?.length < 2`).
+  - Cleaned duplicate constructor assignments in `PupilAnalyzer.js`.
+  - Moved `@mlc-ai/web-llm` to `optionalDependencies` so npm library consumers stay lean.
+  - Updated `USAGE.md`, `README.md`, and `src/index.d.ts` (moved classic eye view to `/eye`).
+
 ## [1.2.0] - 2026-09-14
 
 ### Added

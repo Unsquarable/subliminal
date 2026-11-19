@@ -43,37 +43,39 @@ body {
   box-sizing: border-box;
 }
 
-a {
-  color: var(--accent);
-  text-decoration: none;
-  transition: color 0.2s;
-}
+@layer base {
+  a {
+    color: var(--accent);
+    text-decoration: none;
+    transition: color 0.2s;
+  }
 
-a:hover {
-  color: var(--accent-hover);
-}
+  a:hover {
+    color: var(--accent-hover);
+  }
 
-button:not([role="switch"]) {
-  border-radius: 8px;
-  border: 1px solid transparent;
-  padding: 0.6em 1.2em;
-  font-size: 1em;
-  font-weight: 500;
-  font-family: inherit;
-  background-color: var(--bg-secondary);
-  color: var(--text-primary);
-  cursor: pointer;
-  transition: border-color 0.25s, background-color 0.25s;
-}
+  button:not([role="switch"]) {
+    border-radius: 8px;
+    border: 1px solid transparent;
+    padding: 0.6em 1.2em;
+    font-size: 1em;
+    font-weight: 500;
+    font-family: inherit;
+    background-color: var(--bg-secondary);
+    color: var(--text-primary);
+    cursor: pointer;
+    transition: border-color 0.25s, background-color 0.25s;
+  }
 
-button:not([role="switch"]):hover {
-  border-color: var(--accent);
-  background-color: var(--bg-secondary);
-}
+  button:not([role="switch"]):hover {
+    border-color: var(--accent);
+    background-color: var(--bg-secondary);
+  }
 
-button:not([role="switch"]):focus,
-button:not([role="switch"]):focus-visible {
-  outline: 4px auto -webkit-focus-ring-color;
+  button:not([role="switch"]):focus,
+  button:not([role="switch"]):focus-visible {
+    outline: 4px auto -webkit-focus-ring-color;
+  }
 }
 
 /* Scrollbar */

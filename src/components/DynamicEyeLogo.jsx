@@ -9,7 +9,10 @@ export const DynamicEyeLogo = ({
     isCameraOn = false,      // triggers wake-up animation on camera start
     animationState = null,   // Discrete animation state from synthesizer
     palette = null,          // Custom palette: { stops: [...], iris: string }
-    id = 'main'              // Unique ID to isolate gradient/clipPath across multiple instances
+    id = 'main',             // Unique ID to isolate gradient/clipPath across multiple instances
+    mirrorSignals = true,    // When false, eye is driven purely by expressive state & gazeTarget (no user mirroring)
+    gazeTarget = null,       // Optional explicit gaze { x: 0..1, y: 0..1 } when mirrorSignals is false
+    pupilScaleOverride = null // Optional explicit pupil scale (e.g., 1.48 when thinking)
 }) => {
     // Extract discrete states from animationState
     const params = animationState?.parameters || {};
@@ -37,6 +40,9 @@ export const DynamicEyeLogo = ({
         emotionConfidence,
         emotionActive,
         readingGaze,
+        mirrorSignals,
+        gazeTarget,
+        pupilScaleOverride,
         isDisengaged: currentEmotion === 'disengaged' && emotionActive
     });
 
@@ -49,6 +55,9 @@ export const DynamicEyeLogo = ({
             emotionConfidence,
             emotionActive,
             readingGaze,
+            mirrorSignals,
+            gazeTarget,
+            pupilScaleOverride,
             isDisengaged: currentEmotion === 'disengaged' && emotionActive
         };
     });
@@ -213,13 +222,15 @@ export const DynamicEyeLogo = ({
         let animationFrameId;
         const emotionMap = {
             neutral: { upper: 0.65, lower: 0.65, pupilScale: 1.0 },
-            happy: { upper: 0.6, lower: 0.85 },
+            warm: { upper: 0.62, lower: 0.78, pupilScale: 1.08 },
+            curious: { upper: 0.82, lower: 0.55, pupilScale: 1.18 },
+            happy: { upper: 0.6, lower: 0.85, pupilScale: 1.12 },
             sad: { upper: 0.15, lower: 0.45 },
             angry: { upper: 0.25, lower: 0.7 },
-            surprised: { upper: 1.0, lower: 0.15 },
-            thinking: { upper: 0.5, lower: 0.5, pupilScale: 1.4 },
-            focused: { upper: 0.5, lower: 0.5, pupilScale: 0.6 },
-            disengaged: { upper: 0.35, lower: 0.5, pupilScale: 1.0 }
+            surprised: { upper: 1.0, lower: 0.15, pupilScale: 1.25 },
+            thinking: { upper: 0.52, lower: 0.52, pupilScale: 1.48 },
+            focused: { upper: 0.58, lower: 0.58, pupilScale: 0.85 },
+            disengaged: { upper: 0.35, lower: 0.5, pupilScale: 0.95 }
         };
 
         const minHeight = 15;
@@ -255,10 +266,16 @@ export const DynamicEyeLogo = ({
                 upperEyelidPos = neutralData.upper + (emotionData.upper - neutralData.upper) * state.emotionConfidence;
                 lowerEyelidPos = neutralData.lower + (emotionData.lower - neutralData.lower) * state.emotionConfidence;
             } else if (eyeOpenAmount > 0) {
-                // Use natural continuous eyelid openness (from mirroring)
-                const safeOpenness = isNaN(signals.eyelidOpenness) ? 0.8 : signals.eyelidOpenness;
-                upperEyelidPos = (safeOpenness - 0.2) / 0.8;
-                lowerEyelidPos = upperEyelidPos;
+                if (state.mirrorSignals) {
+                    // Use natural continuous eyelid openness (from mirroring)
+                    const safeOpenness = isNaN(signals.eyelidOpenness) ? 0.8 : signals.eyelidOpenness;
+                    upperEyelidPos = (safeOpenness - 0.2) / 0.8;
+                    lowerEyelidPos = upperEyelidPos;
+                } else {
+                    // Expressive mode: calm neutral baseline openness
+                    upperEyelidPos = emotionMap.neutral.upper;
+                    lowerEyelidPos = emotionMap.neutral.lower;
+                }
             }
 
             // Clamp positions
@@ -291,8 +308,21 @@ export const DynamicEyeLogo = ({
             const finalEyeHeight = physics.currentHeight;
 
             // Mathematical calculation of gaze
-            let effectiveGazeX = isNaN(signals.gazeX) ? 0.5 : signals.gazeX;
-            let effectiveGazeY = isNaN(signals.gazeY) ? 0.5 : signals.gazeY;
+            let effectiveGazeX;
+            let effectiveGazeY;
+
+            if (state.mirrorSignals) {
+                effectiveGazeX = isNaN(signals.gazeX) ? 0.5 : signals.gazeX;
+                effectiveGazeY = isNaN(signals.gazeY) ? 0.5 : signals.gazeY;
+            } else {
+                // Expressive mode: driven by explicit gazeTarget with gentle organic micro-saccade drift
+                const baseTargetX = state.gazeTarget?.x ?? 0.5;
+                const baseTargetY = state.gazeTarget?.y ?? 0.5;
+                const microDriftX = Math.sin(time / 1900) * 0.015;
+                const microDriftY = Math.cos(time / 2300) * 0.012;
+                effectiveGazeX = baseTargetX + microDriftX;
+                effectiveGazeY = baseTargetY + microDriftY;
+            }
 
             if (state.isDisengaged) {
                 effectiveGazeX = physics.wanderTarget.x;
@@ -322,20 +352,25 @@ export const DynamicEyeLogo = ({
             const finalPupilY = physics.smoothedPupilY;
 
             // Pupil Scaling
-            let targetScale = emotionData.pupilScale !== undefined ? emotionData.pupilScale : 1.0;
-            const safePupilDilation = isNaN(signals.pupilDilation) ? 0.5 : signals.pupilDilation;
-            const dilationMultiplier = 0.7 + (safePupilDilation * 0.6);
-            targetScale *= dilationMultiplier;
+            let targetScale = state.pupilScaleOverride !== null && state.pupilScaleOverride !== undefined
+                ? state.pupilScaleOverride
+                : (emotionData.pupilScale !== undefined ? emotionData.pupilScale : 1.0);
+            if (state.mirrorSignals) {
+                const safePupilDilation = isNaN(signals.pupilDilation) ? 0.5 : signals.pupilDilation;
+                const dilationMultiplier = 0.7 + (safePupilDilation * 0.6);
+                targetScale *= dilationMultiplier;
+            }
 
             if (!state.effectiveIsBlinking) {
-                physics.animatedPupilScale += (targetScale - physics.animatedPupilScale) * 0.03;
+                physics.animatedPupilScale += (targetScale - physics.animatedPupilScale) * 0.05;
             }
             const currentPupilScale = physics.animatedPupilScale;
 
             // Breathing / Organic Margin
-            const pulseFreq = (signals.breathingRate / 60) * 2 * Math.PI;
+            const breathRate = state.mirrorSignals ? (signals.breathingRate || 15) : 14;
+            const pulseFreq = (breathRate / 60) * 2 * Math.PI;
             let organicMargin;
-            if (signals.breathingPhase !== null && signals.breathingPhase !== undefined) {
+            if (state.mirrorSignals && signals.breathingPhase !== null && signals.breathingPhase !== undefined) {
                 const normalizedSignal = (signals.breathingPhase - 0.5) * 2;
                 organicMargin = 8 + normalizedSignal * 0.5;
             } else {

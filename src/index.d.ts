@@ -121,19 +121,25 @@ export interface SubliminalEyeProps {
 export const SubliminalEye: React.FC<SubliminalEyeProps>;
 
 export interface DynamicEyeLogoProps {
+    id?: string;
     isFocused?: boolean;
-    isBlinking?: boolean;
-    gazeX?: number;
-    gazeY?: number;
-    eyelidOpenness?: number;
-    size?: number;
     isOpen?: boolean;
-    currentEmotion?: string;
-    emotionConfidence?: number;
-    emotionActive?: boolean;
-    breathingRate?: number;
-    breathingPhase?: number;
-    pupilDilation?: number;
+    isCameraOn?: boolean;
+    size?: number;
+    animationState?: any;
+    palette?: {
+        id?: string;
+        name?: string;
+        stops: string[];
+        iris: string;
+        glow?: string;
+    } | null;
+    /** When false, eye is driven purely by expressive state & gazeTarget (no user mirroring). @default true */
+    mirrorSignals?: boolean;
+    /** Explicit gaze target { x: 0..1, y: 0..1 } used when mirrorSignals is false. */
+    gazeTarget?: { x: number; y: number } | null;
+    /** Optional explicit pupil scale override (e.g., 1.48 when thinking). */
+    pupilScaleOverride?: number | null;
 }
 
 export const DynamicEyeLogo: React.FC<DynamicEyeLogoProps>;
