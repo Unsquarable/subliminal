@@ -5,6 +5,11 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.3.1] - 2026-11-19
+
+### Added
+- **Local Server Backend for Subliminal Oracle**: Added an OpenAI-compatible inference server option in the Oracle setup screen (`ModelLoaderOverlay` + `LocalLLMEngine.initLocalServer`), supporting Ollama (`:11434/v1`), LM Studio (`:1234/v1`), llama.cpp/vLLM (`:8080/v1`), or any custom endpoint with one-click `/models` discovery, model selection, optional in-memory API key, and automatic heuristic fallback.
+
 ## [1.3.0] - 2026-11-19
 
 ### Added

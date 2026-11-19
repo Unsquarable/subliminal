@@ -11,7 +11,7 @@ import { ReadingGate } from './ReadingGate.js';
 import { CardGazeSelector } from './CardGazeSelector.js';
 import { computeEyeDirective } from './EyeController.js';
 import { mergeOracleConfig } from './oracleConfig.js';
-import { parseOracleJSON, LocalLLMEngine } from './LocalLLMEngine.js';
+import { parseOracleJSON, normalizeServerBaseUrl, LocalLLMEngine } from './LocalLLMEngine.js';
 import { OracleGameManager } from './OracleGameManager.js';
 
 // Helper: create a 478-point synthetic face with customizable proportions and scale
@@ -354,5 +354,99 @@ describe('ReadingGate', () => {
         }
         expect(state.isAttentiveNow).toBe(true);
         expect(state.confirmed).toBe(true);
+    });
+});
+
+describe('LocalLLMEngine OpenAI-compatible Local Server', () => {
+    it('normalizes user-supplied base URLs cleanly', () => {
+        expect(normalizeServerBaseUrl('http://localhost:11434/v1/')).toBe('http://localhost:11434/v1');
+        expect(normalizeServerBaseUrl('http://localhost:11434/v1/chat/completions')).toBe('http://localhost:11434/v1');
+        expect(normalizeServerBaseUrl('http://localhost:1234/v1/models')).toBe('http://localhost:1234/v1');
+        expect(() => normalizeServerBaseUrl('ftp://localhost:11434')).toThrow(/Only http/);
+        expect(() => normalizeServerBaseUrl('not-a-url')).toThrow(/Invalid URL/);
+    });
+
+    it('discovers models and runs turns against a local OpenAI-compatible endpoint', async () => {
+        const calls = [];
+        const mockFetch = async (url, init) => {
+            calls.push({ url, method: init?.method, headers: init?.headers, body: init?.body });
+            if (url === 'http://localhost:11434/v1/models') {
+                return {
+                    ok: true,
+                    status: 200,
+                    json: async () => ({ data: [{ id: 'gemma3:4b' }, { id: 'llama3.2:latest' }] })
+                };
+            }
+            if (url === 'http://localhost:11434/v1/chat/completions') {
+                return {
+                    ok: true,
+                    status: 200,
+                    json: async () => ({
+                        choices: [{
+                            message: {
+                                content: JSON.stringify({
+                                    reactionRead: 'Your warm smile gave that away.',
+                                    beliefUpdate: { claim: 'Enjoys quiet mornings', status: 'confirmed', confidence: 0.88 },
+                                    nextUtterance: 'It feels like stillness is where your best ideas live.',
+                                    eyeCommand: { emotion: 'warm', gazeMode: 'follow_user', pupilScale: 1.2, blinkAction: 'slowBlink' }
+                                })
+                            }
+                        }]
+                    })
+                };
+            }
+            return { ok: false, status: 404, json: async () => ({}) };
+        };
+
+        const engine = new LocalLLMEngine();
+        // Also verifies auto-adding /v1 when user only provides http://localhost:11434
+        const initRes = await engine.initLocalServer(
+            { baseUrl: 'http://localhost:11434', model: '' },
+            () => {},
+            mockFetch
+        );
+
+        expect(initRes.mode).toBe('server');
+        expect(initRes.baseUrl).toBe('http://localhost:11434/v1');
+        expect(initRes.model).toBe('gemma3:4b');
+        expect(initRes.availableModels).toEqual(['gemma3:4b', 'llama3.2:latest']);
+
+        const turn = await engine.generateTurn({
+            deckName: 'Learning Humans',
+            lastPrompt: 'Do quiet mornings recharge you?',
+            lastSeed: { id: 'm1', category: 'rhythm', claim: 'Enjoys quiet mornings', alternativeClaim: 'Prefers lively starts' },
+            nextSeed: { id: 'm2', category: 'curiosity', probe: 'Do you love wandering new streets?' },
+            reaction: { verdict: 'warm_affirmation', signals: ['Smile +30%'] },
+            beliefs: []
+        });
+
+        expect(turn.reactionRead).toBe('Your warm smile gave that away.');
+        expect(turn.beliefUpdate.status).toBe('confirmed');
+        expect(turn.nextUtterance).toContain('stillness');
+        expect(turn.eyeCommand.emotion).toBe('warm');
+        expect(calls.some((c) => c.url === 'http://localhost:11434/v1/chat/completions' && c.method === 'POST')).toBe(true);
+    });
+
+    it('falls back gracefully to heuristic mode if local server returns an HTTP error during a turn', async () => {
+        const mockFetch = async (url) => {
+            if (url.endsWith('/models')) {
+                return { ok: true, status: 200, json: async () => ({ data: [{ id: 'local-model' }] }) };
+            }
+            return { ok: false, status: 500, json: async () => ({}) };
+        };
+
+        const engine = new LocalLLMEngine();
+        await engine.initLocalServer({ baseUrl: 'http://localhost:1234/v1', model: 'local-model' }, () => {}, mockFetch);
+
+        const turn = await engine.generateTurn({
+            deckName: 'Learning Humans',
+            lastSeed: { id: 's1', category: 'mood', claim: 'Values calm', alternativeClaim: 'Values energy' },
+            nextSeed: { id: 's2', category: 'mood', probe: 'Next question?' },
+            reaction: { verdict: 'warm_affirmation', signals: ['Nod'] },
+            beliefs: []
+        });
+
+        expect(turn.nextUtterance).toContain('Next question?');
+        expect(turn.beliefUpdate.status).toBe('confirmed');
     });
 });

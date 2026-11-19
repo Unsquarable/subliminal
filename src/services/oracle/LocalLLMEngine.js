@@ -31,6 +31,45 @@ export const ORACLE_MODELS = [
 export const DEFAULT_ORACLE_MODEL_ID = ORACLE_MODELS[0].id;
 
 /**
+ * Common local OpenAI-compatible inference server presets.
+ */
+export const LOCAL_SERVER_PRESETS = [
+    { id: 'ollama', label: 'Ollama', baseUrl: 'http://localhost:11434/v1', placeholderModel: 'gemma3:4b' },
+    { id: 'lmstudio', label: 'LM Studio', baseUrl: 'http://localhost:1234/v1', placeholderModel: 'local-model' },
+    { id: 'llamacpp', label: 'llama.cpp / vLLM', baseUrl: 'http://localhost:8080/v1', placeholderModel: 'default' }
+];
+
+/**
+ * Normalize a user-supplied OpenAI-compatible base URL.
+ * Accepts e.g. `http://localhost:11434`, `http://localhost:11434/v1`,
+ * or `http://localhost:11434/v1/chat/completions`.
+ * @param {string} rawUrl
+ * @returns {string}
+ */
+export function normalizeServerBaseUrl(rawUrl) {
+    if (!rawUrl || typeof rawUrl !== 'string') {
+        throw new Error('Please enter a server URL (for example http://localhost:11434/v1).');
+    }
+    const trimmed = rawUrl.trim();
+    let parsed;
+    try {
+        parsed = new URL(trimmed);
+    } catch {
+        throw new Error('Invalid URL. Include http:// or https:// (for example http://localhost:11434/v1).');
+    }
+    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+        throw new Error('Only http:// and https:// server URLs are supported.');
+    }
+
+    let pathname = parsed.pathname.replace(/\/+$/, '');
+    pathname = pathname
+        .replace(/\/chat\/completions$/i, '')
+        .replace(/\/models$/i, '');
+
+    return `${parsed.origin}${pathname}`;
+}
+
+/**
  * Safely extract and repair a JSON object from a small LLM's response text.
  * @param {string} rawText
  * @returns {Object | null}
@@ -230,12 +269,75 @@ export class LocalLLMEngine {
         this.engine = null;
         this.worker = null;
         this.modelId = DEFAULT_ORACLE_MODEL_ID;
-        this.mode = 'idle'; // 'idle' | 'webllm' | 'heuristic'
+        this.serverConfig = null; // { baseUrl, model, apiKey }
+        this.mode = 'idle'; // 'idle' | 'webllm' | 'server' | 'heuristic'
         this.isReady = false;
     }
 
     static isWebGPUSupported() {
         return typeof navigator !== 'undefined' && Boolean(navigator.gpu);
+    }
+
+    /**
+     * Discover available models from an OpenAI-compatible local/remote server
+     * (Ollama, LM Studio, llama.cpp, vLLM, etc.).
+     * @param {string} rawBaseUrl
+     * @param {string} [apiKey]
+     * @param {typeof fetch} [fetchImpl]
+     * @returns {Promise<{ baseUrl: string, models: string[] }>}
+     */
+    static async fetchServerModels(rawBaseUrl, apiKey = '', fetchImpl = fetch) {
+        const normalized = normalizeServerBaseUrl(rawBaseUrl);
+        const candidates = /\/v\d+$/i.test(normalized)
+            ? [normalized]
+            : [`${normalized}/v1`, normalized];
+
+        const headers = { Accept: 'application/json' };
+        if (apiKey && apiKey.trim()) {
+            headers.Authorization = `Bearer ${apiKey.trim()}`;
+        }
+
+        let lastError = null;
+        for (const base of candidates) {
+            const controller = new AbortController();
+            const timer = setTimeout(() => controller.abort(), 5000);
+            try {
+                const res = await fetchImpl(`${base}/models`, {
+                    method: 'GET',
+                    headers,
+                    signal: controller.signal
+                });
+                clearTimeout(timer);
+
+                if (!res.ok) {
+                    lastError = new Error(`Server responded with HTTP ${res.status} at ${base}/models.`);
+                    continue;
+                }
+
+                const data = await res.json();
+                const list = Array.isArray(data?.data)
+                    ? data.data.map((m) => m?.id).filter(Boolean)
+                    : Array.isArray(data?.models)
+                        ? data.models.map((m) => m?.id || m?.name).filter(Boolean)
+                        : [];
+
+                return { baseUrl: base, models: list };
+            } catch (err) {
+                clearTimeout(timer);
+                lastError = err;
+            }
+        }
+
+        if (lastError?.name === 'AbortError') {
+            throw new Error(`Timed out connecting to ${normalized}. Make sure your local server is running.`);
+        }
+        const msg = lastError?.message || 'Unable to reach server.';
+        if (/failed to fetch|networkerror|load failed/i.test(msg)) {
+            throw new Error(
+                `Could not connect to ${normalized}. Ensure the server is running and CORS is enabled (for Ollama: OLLAMA_ORIGINS="*" ollama serve).`
+            );
+        }
+        throw lastError || new Error(`Could not connect to ${normalized}.`);
     }
 
     async isModelCached(modelId = this.modelId) {
@@ -253,6 +355,7 @@ export class LocalLLMEngine {
      */
     async init(modelId = DEFAULT_ORACLE_MODEL_ID, onProgress = () => {}) {
         this.modelId = modelId;
+        this.serverConfig = null;
 
         if (!LocalLLMEngine.isWebGPUSupported()) {
             this.mode = 'heuristic';
@@ -289,9 +392,113 @@ export class LocalLLMEngine {
         return { mode: 'webllm', fromCache: cached };
     }
 
+    /**
+     * Connect to an OpenAI-compatible local/custom inference server (e.g. Ollama, LM Studio, llama.cpp).
+     * Verifies reachability and resolves the model name before entering the session.
+     * @param {{ baseUrl: string, model?: string, apiKey?: string }} config
+     * @param {(progress: { progress: number, text: string }) => void} [onProgress]
+     * @param {typeof fetch} [fetchImpl]
+     */
+    async initLocalServer({ baseUrl, model = '', apiKey = '' }, onProgress = () => {}, fetchImpl = fetch) {
+        onProgress({ progress: 0.25, text: 'Connecting to local inference server...' });
+
+        // Unload any in-browser WebLLM worker to free VRAM
+        if (this.engine) {
+            try {
+                await this.engine.unload();
+            } catch {
+                // ignore
+            }
+            this.engine = null;
+        }
+        if (this.worker) {
+            this.worker.terminate();
+            this.worker = null;
+        }
+
+        const { baseUrl: resolvedBaseUrl, models } = await LocalLLMEngine.fetchServerModels(
+            baseUrl,
+            apiKey,
+            fetchImpl
+        );
+
+        const chosenModel = (model && model.trim()) || models[0] || '';
+        if (!chosenModel) {
+            throw new Error(
+                `Connected to ${resolvedBaseUrl}, but no models were listed. Pull/load a model or enter its name manually.`
+            );
+        }
+
+        this.serverConfig = {
+            baseUrl: resolvedBaseUrl,
+            model: chosenModel,
+            apiKey: apiKey ? apiKey.trim() : '',
+            fetchImpl
+        };
+        this.modelId = chosenModel;
+        this.mode = 'server';
+        this.isReady = true;
+
+        onProgress({ progress: 1, text: `Connected to ${chosenModel}` });
+        return { mode: 'server', model: chosenModel, baseUrl: resolvedBaseUrl, availableModels: models };
+    }
+
     useHeuristicMode() {
+        this.serverConfig = null;
         this.mode = 'heuristic';
         this.isReady = true;
+    }
+
+    /**
+     * Execute a single chat completion against whichever backend is active.
+     * @private
+     */
+    async _requestCompletion(promptText, temperature, maxTokens) {
+        if (this.mode === 'webllm' && this.engine) {
+            const response = await this.engine.chat.completions.create({
+                messages: [{ role: 'user', content: promptText }],
+                temperature,
+                max_tokens: maxTokens
+            });
+            return response?.choices?.[0]?.message?.content || '';
+        }
+
+        if (this.mode === 'server' && this.serverConfig) {
+            const { baseUrl, model, apiKey, fetchImpl = fetch } = this.serverConfig;
+            const headers = { 'Content-Type': 'application/json' };
+            if (apiKey) {
+                headers.Authorization = `Bearer ${apiKey}`;
+            }
+
+            const controller = new AbortController();
+            const timer = setTimeout(() => controller.abort(), 20000);
+            try {
+                const res = await fetchImpl(`${baseUrl}/chat/completions`, {
+                    method: 'POST',
+                    headers,
+                    body: JSON.stringify({
+                        model,
+                        messages: [{ role: 'user', content: promptText }],
+                        temperature,
+                        max_tokens: maxTokens,
+                        stream: false
+                    }),
+                    signal: controller.signal
+                });
+                clearTimeout(timer);
+
+                if (!res.ok) {
+                    throw new Error(`Local server HTTP ${res.status}`);
+                }
+                const data = await res.json();
+                return data?.choices?.[0]?.message?.content || '';
+            } catch (err) {
+                clearTimeout(timer);
+                throw err;
+            }
+        }
+
+        return '';
     }
 
     /**
@@ -316,7 +523,10 @@ export class LocalLLMEngine {
         } = context;
 
         // Ice-breaker opening uses the configured friendly greeting directly for instant warmth
-        if (isIceBreaker || this.mode !== 'webllm' || !this.engine) {
+        const hasLiveLLM =
+            (this.mode === 'webllm' && Boolean(this.engine)) ||
+            (this.mode === 'server' && Boolean(this.serverConfig));
+        if (isIceBreaker || !hasLiveLLM) {
             return runHeuristicTurn(context);
         }
 
@@ -370,15 +580,12 @@ export class LocalLLMEngine {
         });
 
         try {
-            const response = await this.engine.chat.completions.create({
-                messages: [
-                    { role: 'user', content: `${instruction}\n\nTURN_DATA:\n${userPayload}\n\nJSON:` }
-                ],
-                temperature: Number(prompts.temperature) || 0.65,
-                max_tokens: Number(prompts.maxTokens) || 240
-            });
-
-            const raw = response?.choices?.[0]?.message?.content || '';
+            const promptText = `${instruction}\n\nTURN_DATA:\n${userPayload}\n\nJSON:`;
+            const raw = await this._requestCompletion(
+                promptText,
+                Number(prompts.temperature) || 0.65,
+                Number(prompts.maxTokens) || 240
+            );
             const parsed = parseOracleJSON(raw);
 
             if (!parsed || typeof parsed.nextUtterance !== 'string' || parsed.nextUtterance.trim().length < 5) {
@@ -431,6 +638,7 @@ export class LocalLLMEngine {
             this.worker.terminate();
             this.worker = null;
         }
+        this.serverConfig = null;
         this.isReady = false;
         this.mode = 'idle';
     }

@@ -17,7 +17,12 @@ import {
     saveOracleConfig,
     resetOracleConfig
 } from '../../services/oracle/oracleConfig.js';
-import { LocalLLMEngine, ORACLE_MODELS, DEFAULT_ORACLE_MODEL_ID } from '../../services/oracle/LocalLLMEngine.js';
+import {
+    LocalLLMEngine,
+    ORACLE_MODELS,
+    DEFAULT_ORACLE_MODEL_ID,
+    LOCAL_SERVER_PRESETS
+} from '../../services/oracle/LocalLLMEngine.js';
 import { OracleGameManager } from '../../services/oracle/OracleGameManager.js';
 import { ModelLoaderOverlay } from './ModelLoaderOverlay.jsx';
 import { BeliefRecapPanel } from './BeliefRecapPanel.jsx';
@@ -26,6 +31,9 @@ import { CardTableStage } from './CardTableStage.jsx';
 
 const ENROLLMENT_SAMPLES_NEEDED = 10;
 const MODEL_STORAGE_KEY = 'subliminal_oracle_model_id';
+const PROVIDER_STORAGE_KEY = 'subliminal_oracle_provider';
+const SERVER_URL_STORAGE_KEY = 'subliminal_oracle_server_url';
+const SERVER_MODEL_STORAGE_KEY = 'subliminal_oracle_server_model';
 
 /**
  * OracleSession
@@ -647,7 +655,7 @@ const OracleSession = ({
                 typing: turnMode === 'recap' ? 'Gathering what I’ve learned...' : 'Typing...',
                 reading: isUserReadingScreen ? 'Take your time reading...' : 'Waiting for you to look back...',
                 observing: 'Noticing your reaction...',
-                thinking: engineMode === 'webllm' ? 'Thinking...' : 'Reflecting...',
+                thinking: (engineMode === 'webllm' || engineMode === 'server') ? 'Thinking...' : 'Reflecting...',
                 paused: 'Paused'
             }[phase] || '';
 
@@ -682,7 +690,11 @@ const OracleSession = ({
                 </div>
 
                 <div className="hidden sm:flex px-3 py-1.5 rounded-full bg-white/[0.04] border border-white/10 text-[11px] text-white/60 backdrop-blur-md">
-                    {engineMode === 'webllm' ? `Local AI: ${selectedModelId.split('-it-')[0]}` : 'Heuristic Mode'}
+                    {engineMode === 'webllm'
+                        ? `Browser AI: ${selectedModelId.split('-it-')[0]}`
+                        : engineMode === 'server'
+                            ? `Local Server: ${selectedModelId}`
+                            : 'Heuristic Mode'}
                 </div>
 
                 <div className="hidden md:flex px-3 py-1.5 rounded-full bg-purple-500/10 border border-purple-400/25 text-[11px] text-purple-200/85 backdrop-blur-md">
@@ -838,6 +850,15 @@ const OracleSession = ({
 };
 
 export const OracleShowcase = () => {
+    const [provider, setProvider] = useState(() => {
+        try {
+            const saved = localStorage.getItem(PROVIDER_STORAGE_KEY);
+            if (saved === 'server' || saved === 'webllm') return saved;
+        } catch {
+            // ignore
+        }
+        return 'webllm';
+    });
     const [selectedModelId, setSelectedModelId] = useState(() => {
         try {
             const saved = localStorage.getItem(MODEL_STORAGE_KEY);
@@ -847,6 +868,22 @@ export const OracleShowcase = () => {
         }
         return DEFAULT_ORACLE_MODEL_ID;
     });
+    const [serverUrl, setServerUrl] = useState(() => {
+        try {
+            return localStorage.getItem(SERVER_URL_STORAGE_KEY) || LOCAL_SERVER_PRESETS[0].baseUrl;
+        } catch {
+            return LOCAL_SERVER_PRESETS[0].baseUrl;
+        }
+    });
+    const [serverModel, setServerModel] = useState(() => {
+        try {
+            return localStorage.getItem(SERVER_MODEL_STORAGE_KEY) || '';
+        } catch {
+            return '';
+        }
+    });
+    const [serverApiKey, setServerApiKey] = useState('');
+    const [activeModelLabel, setActiveModelLabel] = useState(selectedModelId);
     const [oracleConfig, setOracleConfig] = useState(() => loadOracleConfig());
     const [isWebGPUSupported] = useState(() => LocalLLMEngine.isWebGPUSupported());
     const [cachedModels, setCachedModels] = useState({});
@@ -877,10 +914,38 @@ export const OracleShowcase = () => {
         return () => { llmEngineRef.current?.dispose(); };
     }, []);
 
+    const handleSelectProvider = (nextProvider) => {
+        setProvider(nextProvider);
+        setLoadError(null);
+        try {
+            localStorage.setItem(PROVIDER_STORAGE_KEY, nextProvider);
+        } catch {
+            // ignore
+        }
+    };
+
     const handleSelectModel = (modelId) => {
         setSelectedModelId(modelId);
         try {
             localStorage.setItem(MODEL_STORAGE_KEY, modelId);
+        } catch {
+            // ignore
+        }
+    };
+
+    const handleChangeServerUrl = (url) => {
+        setServerUrl(url);
+        try {
+            localStorage.setItem(SERVER_URL_STORAGE_KEY, url);
+        } catch {
+            // ignore
+        }
+    };
+
+    const handleChangeServerModel = (model) => {
+        setServerModel(model);
+        try {
+            localStorage.setItem(SERVER_MODEL_STORAGE_KEY, model);
         } catch {
             // ignore
         }
@@ -906,11 +971,39 @@ export const OracleShowcase = () => {
                 setLoadStatusText(text);
             });
             setEngineMode(res.mode);
+            setActiveModelLabel(selectedModelId);
             setCachedModels((prev) => ({ ...prev, [selectedModelId]: true }));
             setIsStarted(true);
         } catch (err) {
             console.error('[OracleShowcase] Model init failed:', err);
-            setLoadError(err?.message || 'Failed to load local WebGPU model. You can try Instant Mode instead.');
+            setLoadError(err?.message || 'Failed to load local WebGPU model. You can try Local Server or Instant Mode instead.');
+        } finally {
+            setIsModelLoading(false);
+        }
+    };
+
+    const handleStartWithServer = async () => {
+        setLoadError(null);
+        setIsModelLoading(true);
+        setLoadProgress(0.15);
+
+        try {
+            await identityStoreRef.current.init();
+            const res = await llmEngineRef.current.initLocalServer(
+                { baseUrl: serverUrl, model: serverModel, apiKey: serverApiKey },
+                ({ progress, text }) => {
+                    setLoadProgress(progress);
+                    setLoadStatusText(text);
+                }
+            );
+            handleChangeServerUrl(res.baseUrl);
+            handleChangeServerModel(res.model);
+            setEngineMode(res.mode);
+            setActiveModelLabel(res.model);
+            setIsStarted(true);
+        } catch (err) {
+            console.error('[OracleShowcase] Local server init failed:', err);
+            setLoadError(err?.message || 'Failed to connect to local server. Check that it is running and CORS is enabled.');
         } finally {
             setIsModelLoading(false);
         }
@@ -921,14 +1014,23 @@ export const OracleShowcase = () => {
         await identityStoreRef.current.init();
         llmEngineRef.current.useHeuristicMode();
         setEngineMode('heuristic');
+        setActiveModelLabel('Heuristic');
         setIsStarted(true);
     };
 
     if (!isStarted) {
         return (
             <ModelLoaderOverlay
+                provider={provider}
+                onSelectProvider={handleSelectProvider}
                 selectedModelId={selectedModelId}
                 onSelectModel={handleSelectModel}
+                serverUrl={serverUrl}
+                onChangeServerUrl={handleChangeServerUrl}
+                serverModel={serverModel}
+                onChangeServerModel={handleChangeServerModel}
+                serverApiKey={serverApiKey}
+                onChangeServerApiKey={setServerApiKey}
                 isWebGPUSupported={isWebGPUSupported}
                 cachedModels={cachedModels}
                 isLoading={isModelLoading}
@@ -936,6 +1038,7 @@ export const OracleShowcase = () => {
                 loadStatusText={loadStatusText}
                 error={loadError}
                 onStartWithLLM={handleStartWithLLM}
+                onStartWithServer={handleStartWithServer}
                 onStartHeuristic={handleStartHeuristic}
             />
         );
@@ -945,7 +1048,7 @@ export const OracleShowcase = () => {
         <OracleSession
             identityStore={identityStoreRef.current}
             llmEngine={llmEngineRef.current}
-            selectedModelId={selectedModelId}
+            selectedModelId={activeModelLabel}
             engineMode={engineMode}
             oracleConfig={oracleConfig}
             onChangeConfig={handleChangeConfig}
