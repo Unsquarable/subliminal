@@ -1,0 +1,76 @@
+{
+  "schemaVersion": 1,
+  "paramVersion": "1.4.0-p1",
+  "updatedAt": "2026-11-22T07:00:00Z",
+  "notes": "2x calmer baseline pacing + eye-contact & cognitive-state adaptive gates",
+  "pacing": {
+    "speedMultiplier": 1,
+    "typingMsPerChar": 56,
+    "distractedThresholdMs": 5500,
+    "recapInterval": 4
+  },
+  "cognitiveState": {
+    "windowMs": 1000,
+    "eyeZoneMaxY": 0.48,
+    "eyeZoneMarginX": 0.24,
+    "eyeContactEndReadMs": 450,
+    "readingVelocityMax": 0.35,
+    "scanningVelocityMin": 0.55,
+    "scanningSpanMin": 0.28,
+    "settlingVelocityMax": 0.14,
+    "expressionDeltaThreshold": 0.14
+  },
+  "readingGate": {
+    "minPostTypeMs": 2200,
+    "requiredAttentiveMs": 1800,
+    "msPerWord": 150,
+    "maxReadingMs": 7500,
+    "extendWhileReadingMs": 2500,
+    "endOnEyeContact": true,
+    "endOnEyeContactWithFeedback": true
+  },
+  "reactionWindow": {
+    "windowDurationMs": 9600,
+    "maxExtensionMs": 4500,
+    "earlyExitMinMs": 2200,
+    "feedbackSettleMs": 900,
+    "extendWhileScanning": true,
+    "requireEyeContactForEarlyExit": false,
+    "smileThreshold": 0.16,
+    "skepticismThreshold": 0.14
+  },
+  "cardSelection": {
+    "exploreGraceMs": 4000,
+    "dwellThresholdMs": 5000,
+    "decayRate": 0.9,
+    "pauseDwellWhileScanning": true,
+    "scanningVelocityThreshold": 0.45,
+    "gazeWeight": 0.45,
+    "yawWeight": 0.55,
+    "hysteresis": 0.035
+  },
+  "eye": {
+    "enableLLMEyeControl": true,
+    "followFaceStrength": 0.85,
+    "thinkingPupilScale": 1.48,
+    "attractAttentionEnabled": true
+  },
+  "handGestures": {
+    "enabled": false,
+    "throttleHz": 7,
+    "minConfidence": 0.7,
+    "holdMs": 450,
+    "occlusionGuard": true,
+    "faceProximityThreshold": 0.14,
+    "chinTouchHoldMs": 600,
+    "enthusiasmVelocityThreshold": 0.85,
+    "reactiveHoldVelocityMin": 0.55
+  },
+  "prompts": {
+    "personaPrompt": "You are a kind, curious, understated AI eye—openly NOT a human—trying to learn what everyday human experiences feel like.\nBe warm, approachable, and gentle. Never be creepy, clinical, or overly intimate right away.\nThe human never types or speaks—they only read what you type and react naturally (nods, shakes, smiles, raised brows, pauses, eye contact).\nKeep every message short, friendly, and conversational (1-2 sentences, max 32 words).",
+    "iceBreakerOpening": "Hi there! I’m not a person—just a curious AI eye trying to learn what everyday human life feels like. No need to type or speak; just react naturally. Mind helping me learn a little?",
+    "recapInstruction": "THIS IS A RECAP TURN: Warmly share 2-3 simple things you think you have learned about this human so far, and ask gently if you got them right.",
+    "temperature": 0.65,
+    "maxTokens": 240
+  }
+}

@@ -42,11 +42,25 @@ export function extractExpressionScores(blendshapes) {
     };
 }
 
+import { DEFAULT_ORACLE_CONFIG } from './oracleConfig.js';
+
 export class ReactionWindowCollector {
     constructor(options = {}) {
-        this.windowDurationMs = options.windowDurationMs || 5000;
-        this.earlyExitMinMs = options.earlyExitMinMs || 1100;
+        this.configure(options);
         this.reset();
+    }
+
+    configure(options = {}) {
+        const defaults = DEFAULT_ORACLE_CONFIG.reactionWindow;
+        this.speedMultiplier = Number(options.speedMultiplier) > 0 ? Number(options.speedMultiplier) : 1.0;
+        this.windowDurationMs = options.windowDurationMs ?? defaults.windowDurationMs;
+        this.maxExtensionMs = options.maxExtensionMs ?? defaults.maxExtensionMs;
+        this.earlyExitMinMs = options.earlyExitMinMs ?? defaults.earlyExitMinMs;
+        this.feedbackSettleMs = options.feedbackSettleMs ?? defaults.feedbackSettleMs;
+        this.extendWhileScanning = options.extendWhileScanning ?? defaults.extendWhileScanning;
+        this.requireEyeContactForEarlyExit = options.requireEyeContactForEarlyExit ?? defaults.requireEyeContactForEarlyExit;
+        this.smileThreshold = options.smileThreshold ?? defaults.smileThreshold;
+        this.skepticismThreshold = options.skepticismThreshold ?? defaults.skepticismThreshold;
     }
 
     reset() {
@@ -68,13 +82,29 @@ export class ReactionWindowCollector {
             surprise: 0,
             frown: 0
         };
+        this.lastExpressionDelta = 0;
         this.gestures = []; // { type, meaning, atSec, confidence }
         this.blinkCount = 0;
         this._wasBlinking = false;
         this.gazeAversionMs = 0;
         this._lastSampleTime = 0;
         this.firstReactionSec = null;
+        this.decisiveFeedbackAt = null;
+        this.isExtended = false;
         this.liveSignals = [];
+    }
+
+    /**
+     * Compute instantaneous peak expression delta above the resting baseline.
+     * Useful for feeding live expression intensity into UserStateClassifier.
+     */
+    computeExpressionDelta(blendshapes) {
+        const expr = extractExpressionScores(blendshapes);
+        const dSmile = Math.max(0, expr.smile - this.baseline.smile);
+        const dSkepticism = Math.max(0, expr.skepticism - this.baseline.skepticism);
+        const dSurprise = Math.max(0, expr.surprise - this.baseline.surprise);
+        const dFrown = Math.max(0, expr.frown - this.baseline.frown);
+        return Math.max(dSmile, dSkepticism, dSurprise, dFrown);
     }
 
     startBaseline() {
@@ -141,9 +171,13 @@ export class ReactionWindowCollector {
         if (dSkepticism > this.peakDeltas.skepticism) this.peakDeltas.skepticism = dSkepticism;
         if (dSurprise > this.peakDeltas.surprise) this.peakDeltas.surprise = dSurprise;
         if (dFrown > this.peakDeltas.frown) this.peakDeltas.frown = dFrown;
+        this.lastExpressionDelta = Math.max(dSmile, dSkepticism, dSurprise, dFrown);
 
         // First noticeable expression latency
-        if (this.firstReactionSec === null && (dSmile > 0.18 || dSkepticism > 0.16 || dSurprise > 0.18)) {
+        if (
+            this.firstReactionSec === null
+            && (dSmile > this.smileThreshold || dSkepticism > this.skepticismThreshold || dSurprise > 0.18)
+        ) {
             this.firstReactionSec = Number(elapsedSec.toFixed(2));
         }
 
@@ -197,9 +231,105 @@ export class ReactionWindowCollector {
 
         this._refreshLiveSignals();
 
-        // Decisive nod or shake after minimum grace time allows snappy turn completion
+        // Decisive nod or shake after minimum grace time allows smooth early completion
+        const scaledEarlyExitMin = Math.round(this.earlyExitMinMs * this.speedMultiplier);
         const isDecisive = (normalizedType === 'nod' || normalizedType === 'shake') && entry.confidence >= 0.65;
-        return isDecisive && elapsedMs >= this.earlyExitMinMs;
+        if (isDecisive && elapsedMs >= scaledEarlyExitMin && this.decisiveFeedbackAt === null) {
+            this.decisiveFeedbackAt = timestamp;
+        }
+        return isDecisive && elapsedMs >= scaledEarlyExitMin;
+    }
+
+    /**
+     * Evaluate whether the observation window should close now, settle, or soft-extend
+     * based on elapsed time and the person's live cognitive state.
+     * @param {number} [now]
+     * @param {Object | null} [cognitiveState]
+     * @returns {{ shouldClose: boolean, reason: string | null, progress: number, isExtended: boolean, isSettling: boolean }}
+     */
+    evaluateWindow(now = performance.now(), cognitiveState = null) {
+        if (this.phase !== 'observing') {
+            return { shouldClose: false, reason: null, progress: 0, isExtended: false, isSettling: false };
+        }
+
+        const elapsedMs = Math.max(0, now - this.windowStartTime);
+        const scaledWindowMs = Math.round(this.windowDurationMs * this.speedMultiplier);
+        const scaledMaxWindowMs = scaledWindowMs + Math.round(this.maxExtensionMs * this.speedMultiplier);
+        const scaledEarlyExitMin = Math.round(this.earlyExitMinMs * this.speedMultiplier);
+        const scaledSettleMs = Math.round(this.feedbackSettleMs * this.speedMultiplier);
+
+        // If eye contact is required for early exit, only arm decisive early exit when looking at the eye
+        const eyeContactOk = !this.requireEyeContactForEarlyExit
+            || !cognitiveState
+            || cognitiveState.isLookingAtEye;
+
+        // Strong expression while making eye contact after earlyExitMin can also arm settle tail
+        if (
+            this.decisiveFeedbackAt === null
+            && elapsedMs >= scaledEarlyExitMin
+            && eyeContactOk
+            && cognitiveState?.isLookingAtEye
+            && (this.peakDeltas.smile >= this.smileThreshold + 0.06 || this.peakDeltas.skepticism >= this.skepticismThreshold + 0.06)
+        ) {
+            this.decisiveFeedbackAt = now;
+        }
+
+        // Wait a natural settle tail after decisive feedback so the user finishes their nod/smile
+        if (this.decisiveFeedbackAt !== null && eyeContactOk) {
+            const sinceFeedback = Math.max(0, now - this.decisiveFeedbackAt);
+            if (sinceFeedback >= scaledSettleMs) {
+                return {
+                    shouldClose: true,
+                    reason: 'feedback_settled',
+                    progress: 1,
+                    isExtended: this.isExtended,
+                    isSettling: false
+                };
+            }
+            return {
+                shouldClose: false,
+                reason: null,
+                progress: Math.min(0.98, Math.max(elapsedMs / Math.max(1, scaledWindowMs), sinceFeedback / Math.max(1, scaledSettleMs))),
+                isExtended: this.isExtended,
+                isSettling: true
+            };
+        }
+
+        // Nominal window reached: soft-extend if the person is still reading or scanning
+        if (elapsedMs >= scaledWindowMs) {
+            const stillExploring = Boolean(
+                this.extendWhileScanning
+                && cognitiveState
+                && (cognitiveState.state === 'reading' || cognitiveState.state === 'scanning' || cognitiveState.state === 'deliberating')
+            );
+
+            if (stillExploring && elapsedMs < scaledMaxWindowMs) {
+                this.isExtended = true;
+                return {
+                    shouldClose: false,
+                    reason: null,
+                    progress: Math.min(0.95, elapsedMs / Math.max(1, scaledMaxWindowMs)),
+                    isExtended: true,
+                    isSettling: false
+                };
+            }
+
+            return {
+                shouldClose: true,
+                reason: this.isExtended ? 'extended_window_complete' : 'window_complete',
+                progress: 1,
+                isExtended: this.isExtended,
+                isSettling: false
+            };
+        }
+
+        return {
+            shouldClose: false,
+            reason: null,
+            progress: Math.min(1, elapsedMs / Math.max(1, scaledWindowMs)),
+            isExtended: this.isExtended,
+            isSettling: false
+        };
     }
 
     _normalizeGesture(raw) {

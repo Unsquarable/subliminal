@@ -9,8 +9,15 @@ import { UserIdentityStore } from './UserIdentityStore.js';
 import { ReactionWindowCollector } from './ReactionWindowCollector.js';
 import { ReadingGate } from './ReadingGate.js';
 import { CardGazeSelector } from './CardGazeSelector.js';
+import { UserStateClassifier } from './UserStateClassifier.js';
 import { computeEyeDirective } from './EyeController.js';
-import { mergeOracleConfig } from './oracleConfig.js';
+import {
+    mergeOracleConfig,
+    bumpParamVersion,
+    scaleDuration,
+    serializeStaticParams,
+    DEFAULT_ORACLE_CONFIG
+} from './oracleConfig.js';
 import { parseOracleJSON, normalizeServerBaseUrl, LocalLLMEngine } from './LocalLLMEngine.js';
 import { OracleGameManager } from './OracleGameManager.js';
 
@@ -448,5 +455,157 @@ describe('LocalLLMEngine OpenAI-compatible Local Server', () => {
 
         expect(turn.nextUtterance).toContain('Next question?');
         expect(turn.beliefUpdate.status).toBe('confirmed');
+    });
+});
+
+describe('UserStateClassifier & Adaptive Cognitive-State Pacing', () => {
+    it('detects reading, scanning, eye-contact return, and giving_feedback states', () => {
+        const clf = new UserStateClassifier();
+
+        // 1. Reading in lower text zone with gentle horizontal progression
+        let snap;
+        for (let i = 0; i < 6; i++) {
+            snap = clf.recordSample({
+                hasFace: true,
+                gazeX: 0.42 + i * 0.025,
+                gazeY: 0.65,
+                timestamp: 1000 + i * 100
+            });
+        }
+        expect(snap.state).toBe('reading');
+        expect(snap.lookedAtText).toBe(true);
+
+        // 2. Returning gaze up to the Oracle eye (upper-center zone) -> eye_contact + eyeContactReturn
+        for (let i = 0; i < 6; i++) {
+            snap = clf.recordSample({
+                hasFace: true,
+                gazeX: 0.5,
+                gazeY: 0.32,
+                timestamp: 1650 + i * 120
+            });
+        }
+        expect(snap.isLookingAtEye).toBe(true);
+        expect(snap.eyeContactReturn).toBe(true);
+        expect(snap.state).toBe('eye_contact');
+
+        // 3. Nodding while looking at the eye -> giving_feedback
+        clf.recordGesture('nod', 2400);
+        snap = clf.recordSample({
+            hasFace: true,
+            gazeX: 0.5,
+            gazeY: 0.32,
+            timestamp: 2450
+        });
+        expect(snap.state).toBe('giving_feedback');
+        expect(snap.isGivingFeedback).toBe(true);
+
+        // 4. Rapid wide sweep across the screen -> scanning
+        const scanClf = new UserStateClassifier();
+        for (let i = 0; i < 6; i++) {
+            snap = scanClf.recordSample({
+                hasFace: true,
+                gazeX: 0.2 + i * 0.12,
+                gazeY: 0.65,
+                timestamp: 3000 + i * 100
+            });
+        }
+        expect(snap.state).toBe('scanning');
+    });
+
+    it('ReadingGate confirms on eye-contact return and holds open while still reading', () => {
+        const gate = new ReadingGate({
+            minPostTypeMs: 2000,
+            requiredAttentiveMs: 1200,
+            msPerWord: 100,
+            extendWhileReadingMs: 2000,
+            maxReadingMs: 6000,
+            endOnEyeContact: true
+        });
+        gate.start('Short test message here.', 1000);
+
+        // User stays actively reading past minDurationMs -> gate extends patiently
+        let res;
+        for (let t = 1100; t <= 3400; t += 150) {
+            res = gate.recordSample({
+                hasFace: true,
+                gazeX: 0.5,
+                gazeY: 0.65,
+                cognitiveState: { state: 'reading', isLookingAtEye: false, eyeContactReturn: false },
+                timestamp: t
+            });
+        }
+        expect(res.confirmed).toBe(false);
+        expect(res.isExtended).toBe(true);
+
+        // User looks up into the eye -> confirms immediately via eye_contact_return
+        res = gate.recordSample({
+            hasFace: true,
+            gazeX: 0.5,
+            gazeY: 0.3,
+            cognitiveState: { state: 'eye_contact', isLookingAtEye: true, eyeContactReturn: true },
+            timestamp: 3550
+        });
+        expect(res.confirmed).toBe(true);
+        expect(res.confirmReason).toBe('eye_contact_return');
+    });
+
+    it('ReactionWindowCollector soft-extends while scanning and waits settle tail after nod', () => {
+        const collector = new ReactionWindowCollector({
+            windowDurationMs: 4000,
+            maxExtensionMs: 2000,
+            earlyExitMinMs: 1500,
+            feedbackSettleMs: 800,
+            extendWhileScanning: true
+        });
+        collector.startBaseline();
+        collector.startObservation(1000);
+
+        // At 5100ms (past 4000ms nominal), user is still scanning -> soft-extends
+        const ext = collector.evaluateWindow(5100, { state: 'scanning', isLookingAtEye: false });
+        expect(ext.shouldClose).toBe(false);
+        expect(ext.isExtended).toBe(true);
+
+        // Decisive nod at 5200ms -> waits settle tail (800ms) before closing
+        collector.recordGesture({ type: 'nod', confidence: 0.9 }, 5200);
+        const midSettle = collector.evaluateWindow(5600, { state: 'giving_feedback', isLookingAtEye: true });
+        expect(midSettle.shouldClose).toBe(false);
+        expect(midSettle.isSettling).toBe(true);
+
+        const settled = collector.evaluateWindow(6050, { state: 'eye_contact', isLookingAtEye: true });
+        expect(settled.shouldClose).toBe(true);
+        expect(settled.reason).toBe('feedback_settled');
+    });
+
+    it('CardGazeSelector pauses dwell progress while scanning', () => {
+        const selector = new CardGazeSelector({
+            exploreGraceMs: 0,
+            dwellThresholdMs: 2000,
+            pauseDwellWhileScanning: true
+        });
+        const cards = [{ id: 'a', title: 'A' }, { id: 'b', title: 'B' }];
+        selector.start(cards, 1000);
+
+        // Dwell while scanning -> paused, never locks
+        let state;
+        for (let t = 1100; t <= 3500; t += 150) {
+            state = selector.recordSample({
+                gazeX: 0.15,
+                hasFace: true,
+                cognitiveState: { state: 'scanning', gazeVelocity: 0.7 },
+                timestamp: t
+            });
+        }
+        expect(state.isPausedByScan).toBe(true);
+        expect(state.selectedCard).toBeNull();
+        expect(state.progress[0]).toBe(0);
+    });
+
+    it('versioned static config supports paramVersion bumping and speedMultiplier scaling', () => {
+        expect(DEFAULT_ORACLE_CONFIG.pacing.typingMsPerChar).toBeGreaterThanOrEqual(50);
+        expect(bumpParamVersion('1.4.0-p1')).toBe('1.4.0-p2');
+        expect(scaleDuration(2000, { pacing: { speedMultiplier: 1.5 } })).toBe(3000);
+        const serialized = serializeStaticParams(DEFAULT_ORACLE_CONFIG);
+        expect(serialized.paramVersion).toBeTruthy();
+        expect(serialized.ux).toBeUndefined();
     });
 });

@@ -2,6 +2,7 @@ import { resolve, join } from 'path'
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import { copyFileSync, mkdirSync, existsSync } from 'fs'
+import { getBuildVersionDefines, oracleParamsDevPlugin } from './vite.oracleParamsPlugin.js'
 
 // Plugin to copy MediaPipe files from @mediapipe/tasks-vision to dist after build
 const copyMediaPipePlugin = () => {
@@ -66,7 +67,8 @@ const copyMediaPipePlugin = () => {
 
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react(), copyMediaPipePlugin()],
+  plugins: [react(), copyMediaPipePlugin(), oracleParamsDevPlugin(__dirname)],
+  define: getBuildVersionDefines(__dirname),
   build: {
     lib: {
       entry: resolve(__dirname, 'src/index.js'),

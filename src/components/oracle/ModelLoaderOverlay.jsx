@@ -4,6 +4,7 @@ import {
     LOCAL_SERVER_PRESETS,
     LocalLLMEngine
 } from '../../services/oracle/LocalLLMEngine.js';
+import { getBuildVersionInfo, isDevEnvironment } from '../../services/oracle/oracleConfig.js';
 
 /**
  * ModelLoaderOverlay
@@ -41,6 +42,8 @@ export const ModelLoaderOverlay = ({
     const pct = Math.round((loadProgress || 0) * 100);
     const isSelectedCached = Boolean(cachedModels[selectedModelId]);
     const isServerMode = provider === 'server';
+    const buildInfo = getBuildVersionInfo();
+    const isDev = isDevEnvironment();
 
     const handleCheckServer = async () => {
         setIsCheckingServer(true);
@@ -405,14 +408,28 @@ export const ModelLoaderOverlay = ({
                     </button>
                 </div>
 
-                {/* Small links to other module views */}
-                <div className="mt-6 pt-4 border-t border-white/8 flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 text-[11px] text-white/45">
-                    <span className="text-white/30">Other views:</span>
-                    <a href="/eye" className="text-white/55 hover:text-purple-300 transition-colors">Eye Showcase</a>
-                    <a href="/studio" className="text-white/55 hover:text-purple-300 transition-colors">Studio</a>
-                    <a href="/finetuning" className="text-white/55 hover:text-purple-300 transition-colors">Gesture Finetuning</a>
-                    <a href="/simple-eye" className="text-white/55 hover:text-purple-300 transition-colors">Simple Eye</a>
-                    <a href="/simple-camera" className="text-white/55 hover:text-purple-300 transition-colors">Simple Camera</a>
+                {/* Small links to other module views & version flag */}
+                <div className="mt-6 pt-4 border-t border-white/8 flex flex-col items-center gap-2 text-[11px] text-white/45">
+                    <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5">
+                        <span className="text-white/30">Other views:</span>
+                        {isDev && (
+                            <a href="/episodes" className="text-emerald-300/85 hover:text-emerald-200 font-medium transition-colors">
+                                Episodes Studio (Dev)
+                            </a>
+                        )}
+                        <a href="/eye" className="text-white/55 hover:text-purple-300 transition-colors">Eye Showcase</a>
+                        <a href="/studio" className="text-white/55 hover:text-purple-300 transition-colors">Studio</a>
+                        <a href="/finetuning" className="text-white/55 hover:text-purple-300 transition-colors">Gesture Finetuning</a>
+                        <a href="/simple-eye" className="text-white/55 hover:text-purple-300 transition-colors">Simple Eye</a>
+                        <a href="/simple-camera" className="text-white/55 hover:text-purple-300 transition-colors">Simple Camera</a>
+                    </div>
+                    <div
+                        className="text-[10px] font-mono text-white/30 tracking-wide"
+                        title={`App v${buildInfo.appVersion} · Params ${buildInfo.paramVersion} · Commit ${buildInfo.gitHash}`}
+                    >
+                        v{buildInfo.appVersion} · params {buildInfo.paramVersion} · {buildInfo.gitHash}
+                        {buildInfo.isDev ? ' · dev' : ''}
+                    </div>
                 </div>
             </div>
         </div>

@@ -1,9 +1,24 @@
 # Subliminal Eye
 
-A high-performance React library for non-verbal human-computer communication through dynamic biometric eye avatars, multi-person spatial tracking, 3D geometric person re-identification, and event-driven emotion/gesture orchestration.
+A high-performance React library and adaptive local-AI showcase for **non-verbal human-computer communication** — capturing both **aware** (intentional) and **unaware** (autonomic & subconscious) human signals to drive expressive biometric eye avatars, adaptive pacing, and zero-input interaction.
 
-[![npm version](https://img.shields.io/badge/version-1.3.0-purple.svg)](https://www.npmjs.com/package/subliminal-eye)
+[![npm version](https://img.shields.io/badge/version-1.4.0-purple.svg)](https://www.npmjs.com/package/subliminal-eye)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
+---
+
+## 🧠 Core Concept: Non-Verbal Communication (Aware vs. Unaware)
+
+Human communication goes far beyond words. **Subliminal** models non-verbal interaction across two complementary channels:
+
+| Channel | Signal Category | Examples | Role in Interaction |
+|---|---|---|---|
+| **Aware** *(Intentional)* | **Communicative Gaze & Gestures** | Returning eye contact to the Oracle eye after reading, deliberate head nods / shakes, intentional gaze dwell on cards, thumbs-up/down, open-palm pause | Explicit feedback, turn-taking ("I've finished reading, I'm addressing you"), and clear decisions |
+| **Unaware** *(Autonomic & Subconscious)* | **Physiological / Body Reactions** | Pupil dilation, heart rate (rPPG), breathing rhythm, blink rate & bursts | Cognitive load, arousal, calm vs. tension, engagement depth |
+| **Unaware** *(Autonomic & Subconscious)* | **Micro-Expressions** | Fleeting brow furrows, subtle recognition smiles, lip tension, eye widening | Immediate emotional resonance before a conscious response forms |
+| **Unaware** *(Autonomic & Subconscious)* | **Reactive Movements** | Head tilt/aversion, hand-to-chin pensive touch, self-soothing face touch, instinctive open-palm "hold on / slow down", expressive hand motion bursts, interface scanning vs. settling | Reveals whether the person is still reading, scanning, deliberating, hesitant, or enthusiastic — letting the system adapt its pacing naturally instead of relying on rigid timers |
+
+Because human turn-taking relies heavily on **eye contact** (reading text/cards, then looking up into the other's eyes to signal readiness or give feedback), the main Oracle interface is kept deliberately minimal and distraction-free.
 
 ---
 
@@ -243,7 +258,8 @@ setMediaPipeBasePath('/mediapipe');
 
 | Route | Description |
 |-------|-------------|
-| `/` | **Subliminal Oracle** (Main View): Zero-input adaptive local AI (Gemma/WebLLM) experience with expressive face-following eye, visual Tarot & Storytelling cards, 18D face recognition, live UX/Prompt Finetuning & Belief Recap |
+| `/` | **Subliminal Oracle** (Main View): Zero-input adaptive AI (in-browser WebLLM or local Ollama/LM Studio server) with expressive face-following eye, cognitive-state adaptive pacing, visual Tarot & Storytelling cards, 18D recognition, & Belief Recap |
+| `/episodes` | **Episodes Finetuning Studio (Dev)**: Isolated, replayable episodes for tuning reading/eye-contact gates, reaction windows, card scanning, eye choreography, and experimental aware/unaware hand cues, with direct persistence to `src/config/oracleParams.json` |
 | `/eye` | Classic & Multi-Person Spatial Subliminal Eye interactive experience |
 | `/studio` | Dataset Recorder, timeline scrubber, and landmark visualizer |
 | `/finetuning` | Head gesture calibration workbench |
@@ -254,6 +270,7 @@ setMediaPipeBasePath('/mediapipe');
 
 ## 📖 Extended Documentation
 
+- [Finetuning & Tester Guide](docs/FINETUNING_TESTER_GUIDE.md)
 - [Usage Guide](USAGE.md)
 - [Multi-Person Spatial Tracking Architecture](docs/architecture/MULTI_PERSON_SPATIAL_TRACKING.md)
 - [Studio Recording & Dataset Scrubber](docs/architecture/STUDIO_RECORDING.md)

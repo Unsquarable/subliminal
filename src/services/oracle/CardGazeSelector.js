@@ -32,12 +32,25 @@ export function estimateMirroredHeadYaw(landmarks) {
     return Math.max(-1, Math.min(1, rawRatio * 1.4));
 }
 
+import { DEFAULT_ORACLE_CONFIG } from './oracleConfig.js';
+
 export class CardGazeSelector {
     constructor(options = {}) {
-        this.dwellThresholdMs = options.dwellThresholdMs || 3000;
-        this.exploreGraceMs = options.exploreGraceMs ?? 2000;
-        this.decayRate = options.decayRate || 0.9;
+        this.configure(options);
         this.reset();
+    }
+
+    configure(options = {}) {
+        const defaults = DEFAULT_ORACLE_CONFIG.cardSelection;
+        this.speedMultiplier = Number(options.speedMultiplier) > 0 ? Number(options.speedMultiplier) : 1.0;
+        this.dwellThresholdMs = options.dwellThresholdMs ?? defaults.dwellThresholdMs;
+        this.exploreGraceMs = options.exploreGraceMs ?? defaults.exploreGraceMs;
+        this.decayRate = options.decayRate ?? defaults.decayRate;
+        this.pauseDwellWhileScanning = options.pauseDwellWhileScanning ?? defaults.pauseDwellWhileScanning;
+        this.scanningVelocityThreshold = options.scanningVelocityThreshold ?? defaults.scanningVelocityThreshold;
+        this.gazeWeight = options.gazeWeight ?? defaults.gazeWeight;
+        this.yawWeight = options.yawWeight ?? defaults.yawWeight;
+        this.hysteresis = options.hysteresis ?? defaults.hysteresis;
     }
 
     reset() {
@@ -77,13 +90,17 @@ export class CardGazeSelector {
      * @param {{ gazeX?: number, landmarks?: Array, hasFace?: boolean, timestamp?: number }} sample
      * @returns {{ focusedIndex: number, progress: number[], focusX: number, isExploring: boolean, selectedCard: Object | null }}
      */
-    recordSample({ gazeX = 0.5, landmarks = null, hasFace = true, timestamp = performance.now() }) {
+    recordSample({ gazeX = 0.5, landmarks = null, hasFace = true, cognitiveState = null, timestamp = performance.now() }) {
+        const scaledDwellMs = Math.max(400, Math.round(this.dwellThresholdMs * this.speedMultiplier));
+        const scaledExploreMs = Math.max(0, Math.round(this.exploreGraceMs * this.speedMultiplier));
+
         if (!this.active || this.cards.length === 0) {
             return {
                 focusedIndex: this.focusedIndex,
-                progress: this.dwellMs.map((ms) => Math.min(1, ms / this.dwellThresholdMs)),
+                progress: this.dwellMs.map((ms) => Math.min(1, ms / scaledDwellMs)),
                 focusX: Math.max(0, Math.min(1, 0.5 + this.smoothedOffset * 0.5)),
                 isExploring: false,
+                isPausedByScan: false,
                 selectedCard: this.selectedCard
             };
         }
@@ -91,16 +108,17 @@ export class CardGazeSelector {
         const dtMs = Math.max(0, Math.min(200, timestamp - this.lastTimestamp));
         this.lastTimestamp = timestamp;
         const elapsedMs = Math.max(0, timestamp - this.startTime);
-        this.isExploring = elapsedMs < this.exploreGraceMs;
+        this.isExploring = elapsedMs < scaledExploreMs;
 
         if (!hasFace) {
             this.dwellMs = this.dwellMs.map((ms) => Math.max(0, ms - dtMs * this.decayRate));
             this.focusedIndex = -1;
             return {
                 focusedIndex: -1,
-                progress: this.dwellMs.map((ms) => Math.min(1, ms / this.dwellThresholdMs)),
+                progress: this.dwellMs.map((ms) => Math.min(1, ms / scaledDwellMs)),
                 focusX: Math.max(0, Math.min(1, 0.5 + this.smoothedOffset * 0.5)),
                 isExploring: this.isExploring,
+                isPausedByScan: false,
                 selectedCard: null
             };
         }
@@ -112,8 +130,9 @@ export class CardGazeSelector {
         const deltaYaw = landmarks ? (currentYaw - this.centerYaw) * 1.35 : 0;
 
         // Weighted fusion: head yaw is very stable for wide-spread cards, iris adds fine precision
+        const weightSum = Math.max(0.01, this.gazeWeight + this.yawWeight);
         const rawOffset = landmarks
-            ? Math.max(-1, Math.min(1, deltaGaze * 0.45 + deltaYaw * 0.55))
+            ? Math.max(-1, Math.min(1, (deltaGaze * this.gazeWeight + deltaYaw * this.yawWeight) / weightSum))
             : Math.max(-1, Math.min(1, deltaGaze));
 
         // Smooth jitter
@@ -121,7 +140,7 @@ export class CardGazeSelector {
 
         // Map smoothedOffset (-1..+1) to card index with hysteresis deadband
         let idx = this.focusedIndex;
-        const hyst = 0.035;
+        const hyst = this.hysteresis;
 
         if (this.cards.length === 1) {
             idx = 0;
@@ -140,27 +159,42 @@ export class CardGazeSelector {
 
         this.focusedIndex = idx;
 
-        // During exploration grace period, highlight cards freely without locking in yet
-        if (!this.isExploring) {
+        // Pause dwell accumulation while the user is actively scanning/deliberating across cards
+        const isPausedByScan = Boolean(
+            this.pauseDwellWhileScanning
+            && cognitiveState
+            && (
+                cognitiveState.state === 'scanning'
+                || cognitiveState.state === 'deliberating'
+                || (cognitiveState.gazeVelocity ?? 0) >= this.scanningVelocityThreshold
+            )
+        );
+
+        // During exploration grace period or active scanning, highlight cards freely without locking in
+        if (!this.isExploring && !isPausedByScan) {
             for (let i = 0; i < this.cards.length; i++) {
                 if (i === idx) {
-                    this.dwellMs[i] = Math.min(this.dwellThresholdMs, this.dwellMs[i] + dtMs);
+                    this.dwellMs[i] = Math.min(scaledDwellMs, this.dwellMs[i] + dtMs);
                 } else {
                     this.dwellMs[i] = Math.max(0, this.dwellMs[i] - dtMs * this.decayRate);
                 }
             }
 
-            if (idx >= 0 && this.dwellMs[idx] >= this.dwellThresholdMs) {
+            if (idx >= 0 && this.dwellMs[idx] >= scaledDwellMs) {
                 this.selectedCard = this.cards[idx];
                 this.active = false;
             }
+        } else if (isPausedByScan) {
+            // Gently decay dwell while scanning so switching cards feels clean
+            this.dwellMs = this.dwellMs.map((ms) => Math.max(0, ms - dtMs * this.decayRate * 0.4));
         }
 
         return {
             focusedIndex: this.focusedIndex,
-            progress: this.dwellMs.map((ms) => Math.min(1, ms / this.dwellThresholdMs)),
+            progress: this.dwellMs.map((ms) => Math.min(1, ms / scaledDwellMs)),
             focusX: Math.max(0, Math.min(1, 0.5 + this.smoothedOffset * 0.5)),
             isExploring: this.isExploring,
+            isPausedByScan,
             selectedCard: this.selectedCard
         };
     }

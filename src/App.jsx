@@ -10,6 +10,10 @@ const OracleShowcase = React.lazy(() =>
     import('./components/oracle/OracleShowcase').then((m) => ({ default: m.OracleShowcase }))
 );
 
+const EpisodesStudio = React.lazy(() =>
+    import('./components/episodes/EpisodesStudio').then((m) => ({ default: m.EpisodesStudio }))
+);
+
 function AppContent() {
     // Lightweight routing (supports both pathname and hash for hosts like Aruba):
     // - '/' or '/oracle' or '#/oracle'  → Subliminal Oracle (Main Showcase View)
@@ -26,6 +30,20 @@ function AppContent() {
     }
 
     const matchRoute = (route) => pathname.startsWith(route) || hash.startsWith(`#${route}`);
+
+    if (matchRoute('/episodes')) {
+        return (
+            <Suspense
+                fallback={
+                    <div className="w-screen h-screen bg-[#07070c] text-white/70 flex items-center justify-center text-sm">
+                        Loading Episodes Finetuning Studio...
+                    </div>
+                }
+            >
+                <EpisodesStudio />
+            </Suspense>
+        );
+    }
 
     if (matchRoute('/eye')) {
         return <Subliminal />;

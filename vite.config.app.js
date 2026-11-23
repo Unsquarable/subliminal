@@ -2,6 +2,7 @@ import { resolve, join } from 'path'
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import { copyFileSync, mkdirSync, existsSync } from 'fs'
+import { getBuildVersionDefines, oracleParamsDevPlugin } from './vite.oracleParamsPlugin.js'
 
 // Plugin to copy MediaPipe files into the app build output
 const copyMediaPipePlugin = () => {
@@ -45,7 +46,8 @@ const copyMediaPipePlugin = () => {
 
 // https://vite.dev/config/
 export default defineConfig({
-    plugins: [react(), copyMediaPipePlugin()],
+    plugins: [react(), copyMediaPipePlugin(), oracleParamsDevPlugin(__dirname)],
+    define: getBuildVersionDefines(__dirname),
     build: {
         // App build (not library): outputs a full HTML application to dist-app/
         outDir: 'dist-app',

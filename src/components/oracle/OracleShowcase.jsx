@@ -11,11 +11,13 @@ import { UserIdentityStore } from '../../services/oracle/UserIdentityStore.js';
 import { ReactionWindowCollector } from '../../services/oracle/ReactionWindowCollector.js';
 import { ReadingGate } from '../../services/oracle/ReadingGate.js';
 import { CardGazeSelector, estimateMirroredHeadYaw } from '../../services/oracle/CardGazeSelector.js';
+import { UserStateClassifier } from '../../services/oracle/UserStateClassifier.js';
 import { computeEyeDirective } from '../../services/oracle/EyeController.js';
 import {
     loadOracleConfig,
     saveOracleConfig,
-    resetOracleConfig
+    resetOracleConfig,
+    scaleDuration
 } from '../../services/oracle/oracleConfig.js';
 import {
     LocalLLMEngine,
@@ -92,24 +94,29 @@ const OracleSession = ({
     const collectorRef = useRef(null);
     const readingGateRef = useRef(null);
     const cardSelectorRef = useRef(null);
+    const stateClassifierRef = useRef(null);
     const gameManagerRef = useRef(null);
 
     if (!collectorRef.current) {
         collectorRef.current = new ReactionWindowCollector({
-            windowDurationMs: oracleConfig.ux.observationDurationMs
+            ...oracleConfig.reactionWindow,
+            speedMultiplier: oracleConfig.pacing?.speedMultiplier
         });
     }
     if (!readingGateRef.current) {
         readingGateRef.current = new ReadingGate({
-            requiredAttentiveMs: oracleConfig.ux.readingRequiredAttentiveMs,
-            minPostTypeMs: oracleConfig.ux.readingMinMs
+            ...oracleConfig.readingGate,
+            speedMultiplier: oracleConfig.pacing?.speedMultiplier
         });
     }
     if (!cardSelectorRef.current) {
         cardSelectorRef.current = new CardGazeSelector({
-            dwellThresholdMs: 3000,
-            exploreGraceMs: 2000
+            ...oracleConfig.cardSelection,
+            speedMultiplier: oracleConfig.pacing?.speedMultiplier
         });
+    }
+    if (!stateClassifierRef.current) {
+        stateClassifierRef.current = new UserStateClassifier(oracleConfig.cognitiveState);
     }
     if (!gameManagerRef.current) {
         gameManagerRef.current = new OracleGameManager({
@@ -145,13 +152,20 @@ const OracleSession = ({
     useEffect(() => {
         configRef.current = oracleConfig;
         gameManagerRef.current?.setConfig(oracleConfig);
-        if (collectorRef.current) {
-            collectorRef.current.windowDurationMs = oracleConfig.ux.observationDurationMs;
-        }
-        if (readingGateRef.current) {
-            readingGateRef.current.requiredAttentiveMs = oracleConfig.ux.readingRequiredAttentiveMs;
-            readingGateRef.current.minPostTypeMs = oracleConfig.ux.readingMinMs;
-        }
+        const speedMultiplier = oracleConfig.pacing?.speedMultiplier ?? 1;
+        collectorRef.current?.configure({
+            ...oracleConfig.reactionWindow,
+            speedMultiplier
+        });
+        readingGateRef.current?.configure({
+            ...oracleConfig.readingGate,
+            speedMultiplier
+        });
+        cardSelectorRef.current?.configure({
+            ...oracleConfig.cardSelection,
+            speedMultiplier
+        });
+        stateClassifierRef.current?.configure(oracleConfig.cognitiveState);
     }, [oracleConfig]);
 
     useEffect(() => { phaseRef.current = phase; }, [phase]);
@@ -286,15 +300,22 @@ const OracleSession = ({
     const beginObservationWindow = useCallback(() => {
         if (isPausedRef.current) return;
         closingWindowRef.current = false;
-        const duration = configRef.current.ux.observationDurationMs || 4800;
-        collectorRef.current.windowDurationMs = duration;
+        const cfg = configRef.current;
+        const speedMultiplier = cfg.pacing?.speedMultiplier ?? 1;
+        collectorRef.current.configure({ ...cfg.reactionWindow, speedMultiplier });
         collectorRef.current.startObservation(performance.now());
         setPhase('observing');
         setLiveSignals([]);
 
+        // Generous safety cap in case camera/face frames stall; normal completion
+        // is driven adaptively by collectorRef.current.evaluateWindow()
+        const safetyMs = scaleDuration(
+            (cfg.reactionWindow?.windowDurationMs || 9600) + (cfg.reactionWindow?.maxExtensionMs || 4500) + 1000,
+            cfg
+        );
         observationTimerRef.current = setTimeout(() => {
             finishObservationAndAdvance();
-        }, duration);
+        }, safetyMs);
     }, [finishObservationAndAdvance]);
 
     // Vision frame callback: face-following coordinates, 18D recognition, distraction detection,
@@ -310,6 +331,20 @@ const OracleSession = ({
         const wallNow = Date.now();
         const signals = signalStore.getAll();
 
+        const currentYaw = hasFaceNow && landmarks ? estimateMirroredHeadYaw(landmarks) : 0;
+        const exprDelta = hasFaceNow && blendshapes
+            ? collectorRef.current.computeExpressionDelta(blendshapes)
+            : 0;
+        const cognitiveState = stateClassifierRef.current.recordSample({
+            hasFace: hasFaceNow,
+            gazeX: signals.gazeX ?? 0.5,
+            gazeY: signals.gazeY ?? 0.5,
+            yaw: currentYaw,
+            eyelidOpenness: signals.eyelidOpenness ?? 0.8,
+            expressionDelta: exprDelta,
+            timestamp: perfNow
+        });
+
         if (hasFaceNow && landmarks[1]) {
             // Track user's nose-tip / face center so the eye physically follows them
             facePosRef.current = { cx: landmarks[1].x, cy: landmarks[1].y };
@@ -317,21 +352,21 @@ const OracleSession = ({
             // Implicitly learn user's resting center gaze & head yaw whenever they look at center eye/text
             if (currentPhase !== 'choosing_card') {
                 const gx = Number.isFinite(signals.gazeX) ? signals.gazeX : 0.5;
-                const yaw = estimateMirroredHeadYaw(landmarks);
                 centerBaselineRef.current = {
                     gazeX: centerBaselineRef.current.gazeX * 0.92 + gx * 0.08,
-                    yaw: centerBaselineRef.current.yaw * 0.92 + yaw * 0.08
+                    yaw: centerBaselineRef.current.yaw * 0.92 + currentYaw * 0.08
                 };
             }
 
-            const lookingAtScreen = (signals.eyelidOpenness ?? 0.8) > 0.25
-                && (signals.gazeX ?? 0.5) >= 0.08 && (signals.gazeX ?? 0.5) <= 0.92
-                && (signals.gazeY ?? 0.5) >= 0.08 && (signals.gazeY ?? 0.5) <= 0.95;
+            const distractedMs = scaleDuration(
+                configRef.current.pacing?.distractedThresholdMs || 5500,
+                configRef.current
+            );
 
-            if (lookingAtScreen) {
+            if (cognitiveState.lookingAtScreen) {
                 lastAttentiveAtRef.current = wallNow;
                 if (isUserDistractedRef.current) setIsUserDistracted(false);
-            } else if (wallNow - lastAttentiveAtRef.current > (configRef.current.ux.distractedThresholdMs || 3200)) {
+            } else if (wallNow - lastAttentiveAtRef.current > distractedMs) {
                 if (!isUserDistractedRef.current) setIsUserDistracted(true);
             }
         }
@@ -386,13 +421,14 @@ const OracleSession = ({
             });
         }
 
-        // 3. Reading Gate
+        // 3. Reading Gate (eye-contact return & active-reading adaptive hold)
         if (currentPhase === 'reading') {
             const gate = readingGateRef.current.recordSample({
                 hasFace: hasFaceNow,
                 gazeX: signals.gazeX ?? 0.5,
                 gazeY: signals.gazeY ?? 0.5,
                 eyelidOpenness: signals.eyelidOpenness ?? 0.8,
+                cognitiveState,
                 timestamp: perfNow
             });
             setIsUserReadingScreen(gate.isAttentiveNow);
@@ -403,18 +439,19 @@ const OracleSession = ({
             return;
         }
 
-        // 3b. Visual Card Gaze Selection
+        // 3b. Visual Card Gaze Selection (pauses dwell while scanning/deliberating)
         if (currentPhase === 'choosing_card') {
             const sel = cardSelectorRef.current.recordSample({
                 gazeX: signals.gazeX ?? 0.5,
                 landmarks,
                 hasFace: hasFaceNow,
+                cognitiveState,
                 timestamp: perfNow
             });
             setFocusedCardIndex(sel.focusedIndex);
             setCardDwellProgress(sel.progress);
             setCardFocusX(sel.focusX);
-            setIsExploringCards(sel.isExploring);
+            setIsExploringCards(sel.isExploring || sel.isPausedByScan);
 
             if (sel.selectedCard) {
                 handleCardSelected(sel.selectedCard);
@@ -422,17 +459,24 @@ const OracleSession = ({
             return;
         }
 
-        // 4. Observation Window
-        if (currentPhase === 'observing' && hasFaceNow) {
-            collectorRef.current.recordFrame({
-                blendshapes,
-                gazeX: signals.gazeX ?? 0.5,
-                gazeY: signals.gazeY ?? 0.5,
-                timestamp: perfNow
-            });
-            setLiveSignals(collectorRef.current.getLiveSignals());
+        // 4. Observation Window (adaptive soft-extension while scanning & settle tail on feedback)
+        if (currentPhase === 'observing') {
+            if (hasFaceNow) {
+                collectorRef.current.recordFrame({
+                    blendshapes,
+                    gazeX: signals.gazeX ?? 0.5,
+                    gazeY: signals.gazeY ?? 0.5,
+                    timestamp: perfNow
+                });
+                setLiveSignals(collectorRef.current.getLiveSignals());
+            }
+
+            const evalResult = collectorRef.current.evaluateWindow(perfNow, cognitiveState);
+            if (evalResult.shouldClose) {
+                finishObservationAndAdvance();
+            }
         }
-    }, [identityStore, beginObservationWindow, handleCardSelected]);
+    }, [identityStore, beginObservationWindow, handleCardSelected, finishObservationAndAdvance]);
 
     // Subliminal Vision Hook — used as sensor, NOT mirror mode
     const {
@@ -539,11 +583,14 @@ const OracleSession = ({
                     return;
                 }
 
-                const baseDelay = configRef.current.ux.typingMsPerChar || 28;
+                const baseDelay = scaleDuration(
+                    configRef.current.pacing?.typingMsPerChar || 56,
+                    configRef.current
+                );
                 const ch = text[idx - 1];
                 let delay = baseDelay;
-                if (ch === ',' || ch === '—' || ch === ';') delay = baseDelay * 5;
-                else if (ch === '.' || ch === '?' || ch === '!') delay = baseDelay * 8.5;
+                if (ch === ',' || ch === '—' || ch === ';') delay = Math.round(baseDelay * 4.5);
+                else if (ch === '.' || ch === '?' || ch === '!') delay = Math.round(baseDelay * 7.5);
 
                 typingTimerRef.current = setTimeout(step, delay);
             };
@@ -552,21 +599,22 @@ const OracleSession = ({
         };
     }, [clearAllTimers]);
 
-    // Listen for discrete head gestures (nod / shake / tilt) during observation
+    // Listen for discrete head gestures (nod / shake / tilt) during reading & observation
     useEffect(() => {
-        if (phase !== 'observing') return;
+        if (phase !== 'observing' && phase !== 'reading') return;
         const params = userAnimationState?.parameters;
         if (params?.meaningActive && params?.meaningAction) {
-            const shouldExitEarly = collectorRef.current.recordGesture(
-                { type: params.meaningAction, confidence: 0.85 },
-                performance.now()
-            );
-            setLiveSignals(collectorRef.current.getLiveSignals());
-            if (shouldExitEarly) {
-                finishObservationAndAdvance();
+            const now = performance.now();
+            stateClassifierRef.current?.recordGesture(params.meaningAction, now);
+            if (phase === 'observing') {
+                collectorRef.current.recordGesture(
+                    { type: params.meaningAction, confidence: 0.85 },
+                    now
+                );
+                setLiveSignals(collectorRef.current.getLiveSignals());
             }
         }
-    }, [userAnimationState, phase, finishObservationAndAdvance]);
+    }, [userAnimationState, phase]);
 
     const handleTogglePause = () => {
         if (!isPaused) {
