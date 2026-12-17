@@ -5,6 +5,7 @@ import {
     LocalLLMEngine
 } from '../../services/oracle/LocalLLMEngine.js';
 import { getBuildVersionInfo, isDevEnvironment } from '../../services/oracle/oracleConfig.js';
+import { appRouteUrl } from '../../App.jsx';
 
 /**
  * ModelLoaderOverlay
@@ -100,7 +101,7 @@ export const ModelLoaderOverlay = ({
                         </p>
                     </div>
                     <a
-                        href="#/"
+                        href={appRouteUrl('')}
                         className="shrink-0 px-3 py-1.5 rounded-full bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-xs text-white/70 transition-colors"
                     >
                         ← Overview
@@ -412,16 +413,11 @@ export const ModelLoaderOverlay = ({
                 <div className="mt-6 pt-4 border-t border-white/8 flex flex-col items-center gap-2 text-[11px] text-white/45">
                     <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5">
                         <span className="text-white/30">Other views:</span>
-                        {isDev && (
-                            <a href="#/episodes" className="text-emerald-300/85 hover:text-emerald-200 font-medium transition-colors">
-                                Episodes Studio (Dev)
-                            </a>
-                        )}
-                        <a href="#/eye" className="text-white/55 hover:text-purple-300 transition-colors">Eye Showcase</a>
-                        <a href="#/studio" className="text-white/55 hover:text-purple-300 transition-colors">Studio</a>
-                        <a href="#/finetuning" className="text-white/55 hover:text-purple-300 transition-colors">Gesture Finetuning</a>
-                        <a href="#/simple-eye" className="text-white/55 hover:text-purple-300 transition-colors">Simple Eye</a>
-                        <a href="#/simple-camera" className="text-white/55 hover:text-purple-300 transition-colors">Simple Camera</a>
+                        <a href={appRouteUrl('mirror/')} className="text-white/55 hover:text-purple-300 transition-colors">The Mirror</a>
+                        <a href={appRouteUrl('episodes/')} className={isDev ? 'text-emerald-300/85 hover:text-emerald-200 font-medium transition-colors' : 'text-white/55 hover:text-purple-300 transition-colors'}>
+                            Episodes Studio{isDev ? ' (Dev)' : ''}
+                        </a>
+                        <a href={appRouteUrl('studio/')} className="text-white/55 hover:text-purple-300 transition-colors">Annotation Studio</a>
                     </div>
                     <div
                         className="text-[10px] font-mono text-white/30 tracking-wide"

@@ -1,8 +1,5 @@
 import React, { Suspense, useEffect, useState } from 'react';
 import Subliminal from './components/Subliminal';
-import { HeadGestureWorkbench } from './components/HeadGestureWorkbench';
-import { SimpleEyeToggle } from './components/SimpleEyeToggle';
-import { SimpleCameraEyeToggle } from './components/SimpleCameraEyeToggle';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { AnnotationStudio } from './components/studio/AnnotationStudio';
 import { LandingPage } from './components/landing/LandingPage';
@@ -15,14 +12,27 @@ const EpisodesStudio = React.lazy(() =>
     import('./components/episodes/EpisodesStudio').then((m) => ({ default: m.EpisodesStudio }))
 );
 
+/**
+ * Resolve an in-app subfolder URL relative to Vite's BASE_URL
+ * (e.g. '/subliminal/mirror/' in production Aruba build, '/mirror/' in local dev).
+ */
+export function appRouteUrl(subpath = '') {
+    const base = (typeof import.meta !== 'undefined' && import.meta.env?.BASE_URL)
+        ? import.meta.env.BASE_URL
+        : '/';
+    const cleanBase = base.endsWith('/') ? base : `${base}/`;
+    const cleanSub = String(subpath || '').replace(/^\/+/, '');
+    return `${cleanBase}${cleanSub}`;
+}
+
 function AppContent() {
-    // Lightweight routing (supports both pathname and hash for hosts like Aruba):
-    // - '/' or '/oracle' or '#/oracle'  → Subliminal Oracle (Main Showcase View)
-    // - '/eye' or '#/eye'               → Classic / Multi-Person Subliminal Eye
-    // - '/finetuning' or '#/finetuning' → Finetuning Workbench
-    // - '/studio' or '#/studio'         → Annotation Studio
-    // - '/simple-eye' or '#/simple-eye' → Minimal DynamicEye
-    // - '/simple-camera' or '#/simple-camera' → Minimal SubliminalEye
+    // Subfolder routing (works both under /subliminal/<demo>/ on Aruba Apache and /<demo>/ locally,
+    // plus #/<demo> hash fallback):
+    // - '/'           -> Landing Page (Project overview & demos)
+    // - '/mirror/'    -> The Mirror (Original core interface mimicking user non-verbal responses; /eye/ alias)
+    // - '/oracle/'    -> Subliminal Oracle (Adaptive local-AI showcase)
+    // - '/episodes/'  -> Episodes Finetuning Studio
+    // - '/studio/'    -> Annotation Studio & Recorder
     const [locationState, setLocationState] = useState(() => ({
         pathname: typeof window !== 'undefined' ? (window.location.pathname || '/') : '/',
         hash: typeof window !== 'undefined' ? (window.location.hash || '') : ''
@@ -84,24 +94,12 @@ function AppContent() {
         );
     }
 
-    if (matchRoute('/eye')) {
+    if (matchRoute('/mirror') || matchRoute('/eye')) {
         return <Subliminal />;
-    }
-
-    if (matchRoute('/finetuning')) {
-        return <HeadGestureWorkbench />;
     }
 
     if (matchRoute('/studio')) {
         return <AnnotationStudio />;
-    }
-
-    if (matchRoute('/simple-eye')) {
-        return <SimpleEyeToggle />;
-    }
-
-    if (matchRoute('/simple-camera')) {
-        return <SimpleCameraEyeToggle />;
     }
 
     return <LandingPage />;

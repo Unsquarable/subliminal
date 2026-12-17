@@ -45,8 +45,11 @@ const copyMediaPipePlugin = () => {
 }
 
 // https://vite.dev/config/
-export default defineConfig({
-    base: './',
+export default defineConfig(({ command }) => ({
+    // Production app build targets https://www.eyejoy.com/subliminal/ so subfolder routes
+    // (/subliminal/mirror/, /subliminal/oracle/, /subliminal/episodes/, /subliminal/studio/)
+    // always resolve /subliminal/assets/ and /subliminal/mediapipe/ cleanly on Apache/Aruba.
+    base: command === 'build' ? (process.env.VITE_APP_BASE || '/subliminal/') : '/',
     plugins: [react(), copyMediaPipePlugin(), oracleParamsDevPlugin(__dirname)],
     define: getBuildVersionDefines(__dirname),
     build: {
@@ -64,4 +67,4 @@ export default defineConfig({
         environment: 'jsdom',
         setupFiles: './src/test/setup.js',
     },
-})
+}))

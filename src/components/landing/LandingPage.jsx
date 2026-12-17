@@ -1,21 +1,22 @@
 import React, { useEffect, useState } from 'react';
 import {
     HeroEyeStage,
+    MirrorStage,
     OracleStage,
     SignalsStage,
     CardGamesStage,
-    MultiPersonStage,
     AdaptivePacingStage
 } from './LandingStages.jsx';
+import { appRouteUrl } from '../../App.jsx';
 import { getBuildVersionInfo } from '../../services/oracle/oracleConfig.js';
 import './landing.css';
 
 const SECTIONS = [
     { id: 'intro', label: 'Intro' },
-    { id: 'oracle', label: 'Oracle' },
+    { id: 'mirror', label: 'The Mirror' },
     { id: 'signals', label: 'Signals' },
+    { id: 'oracle', label: 'Oracle' },
     { id: 'cards', label: 'Card Games' },
-    { id: 'multiperson', label: 'Multi-Person' },
     { id: 'pacing', label: 'Pacing' },
     { id: 'demos', label: 'Demos' },
     { id: 'privacy', label: 'Privacy' }
@@ -23,41 +24,28 @@ const SECTIONS = [
 
 const DEMO_CARDS = [
     {
-        title: 'Subliminal Oracle',
-        badge: 'Flagship',
-        href: '#/oracle',
-        desc: 'Adaptive local-AI dialogue & gaze-selected Tarot / Story cards with private memory.'
+        title: 'The Mirror',
+        badge: 'Core · Basics',
+        path: 'mirror/',
+        desc: 'The original interface: mirrors your gaze, blinks, expressions, and head cues in real time — supporting up to 4 people with 60s ghost memory.'
     },
     {
-        title: 'Multi-Person Spatial Eye',
-        badge: 'Multi-User',
-        href: '#/eye',
-        desc: 'Up to 4 simultaneous eyes, depth scaling, 18D re-identification & 60s ghost memory.'
+        title: 'Subliminal Oracle',
+        badge: 'Showcase',
+        path: 'oracle/',
+        desc: 'Adaptive local-AI showcase built on the module: zero-input dialogue, gaze-selected Tarot & Story cards, and private on-device memory.'
     },
     {
         title: 'Episodes Finetuning Studio',
         badge: 'Studio',
-        href: '#/episodes',
-        desc: '6 isolated episodes to tune reading gates, card dwell, cognitive state & hand cues.'
+        path: 'episodes/',
+        desc: '6 isolated, replayable episodes to tune reading gates, card dwell, cognitive-state thresholds, and experimental hand cues.'
     },
     {
         title: 'Annotation Studio',
-        badge: 'Data',
-        href: '#/studio',
-        desc: 'Record, scrub & export 478-landmark sessions and live biometric pose graphs.'
-    },
-    {
-        title: 'Gesture Workbench',
-        badge: 'Calibration',
-        href: '#/finetuning',
-        desc: 'Live head nod, shake & tilt signal calibration with real-time threshold tuning.'
-    },
-    {
-        title: 'Minimal Eye & Camera',
-        badge: 'Embed',
-        href: '#/simple-eye',
-        secondaryHref: '#/simple-camera',
-        desc: 'Lightweight React component demos for dropping the eye directly into any app.'
+        badge: 'Dataset',
+        path: 'studio/',
+        desc: 'Record, scrub, visualize, and export 478-landmark biometric sessions and live pose timelines.'
     }
 ];
 
@@ -68,9 +56,9 @@ export const LandingPage = () => {
         if (typeof window === 'undefined' || !window.matchMedia) return false;
         return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     });
-    const [time, setTime] = useState(2.2); // Start at a visually rich frame if paused
+    const [time, setTime] = useState(2.2);
 
-    // Single shared animation clock for all 6 live SVG stages
+    // Single shared animation clock for all 6 live stages
     useEffect(() => {
         if (isPaused) return undefined;
         let rafId = 0;
@@ -149,7 +137,7 @@ export const LandingPage = () => {
                 {/* 1. Hero */}
                 <section id="intro" className="sl-hero">
                     <div>
-                        <a href="#/" className="sl-brand">
+                        <a href={appRouteUrl('')} className="sl-brand">
                             <span className="sl-brand-icon" aria-hidden="true">
                                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
                                     <path d="M2 12C5 7.5 8.5 6 12 6C15.5 6 19 7.5 22 12C19 16.5 15.5 18 12 18C8.5 18 5 16.5 2 12Z" stroke="#e9d5ff" strokeWidth="1.6" />
@@ -161,7 +149,7 @@ export const LandingPage = () => {
                         </a>
 
                         <div>
-                            <span className="sl-kicker">Non-Verbal AI · On-Device</span>
+                            <span className="sl-kicker">Webapp Module · Experimental</span>
                         </div>
 
                         <h1 className="sl-h1">
@@ -169,26 +157,22 @@ export const LandingPage = () => {
                         </h1>
 
                         <p className="sl-hero-lead">
-                            Zero-input human–AI communication driven by gaze, eye contact,
-                            micro-expressions, and reactive motion — running locally in your browser.
+                            A lightweight React module that gives webapps foundational non-verbal
+                            understanding — gaze, eye contact, micro-expressions, and reactive motion —
+                            100% on-device. Experimental and loosely tested, yet good enough to play with.
                         </p>
 
                         <div className="sl-actions">
-                            <a href="#/oracle" className="sl-btn-primary">
-                                Launch Oracle →
+                            <a href={appRouteUrl('mirror/')} className="sl-btn-primary">
+                                Try The Mirror →
                             </a>
-                            <button
-                                type="button"
-                                onClick={() => scrollToSection('demos')}
-                                className="sl-btn-secondary"
-                                style={{ cursor: 'pointer' }}
-                            >
-                                Explore Demos
-                            </button>
+                            <a href={appRouteUrl('oracle/')} className="sl-btn-secondary">
+                                Launch Oracle Showcase
+                            </a>
                         </div>
 
                         <div className="sl-meta">
-                            100% On-Device · WebGPU &amp; Ollama · React Library · MIT
+                            React Library · On-Device MediaPipe · WebGPU &amp; Ollama · MIT · Experimental
                         </div>
                     </div>
 
@@ -199,34 +183,36 @@ export const LandingPage = () => {
 
                 {/* Manifesto Divider */}
                 <section className="sl-manifesto">
-                    <h2>No typing. No speaking.<br />Just natural presence.</h2>
+                    <h2>A non-verbal layer for webapps.<br />Built to play and experiment with.</h2>
                     <p>
-                        An expressive eye on the surface. Real-time non-verbal perception underneath.
+                        Drop the module into your own app, or explore the live demos below — starting
+                        from The Mirror (the core basics) up to the Oracle AI showcase.
                     </p>
                 </section>
 
-                {/* Row 1: Subliminal Oracle */}
-                <section id="oracle" className="sl-feature-row">
+                {/* Row 1: The Mirror (Core Basics) */}
+                <section id="mirror" className="sl-feature-row">
                     <div className="sl-feature-visual">
-                        <OracleStage time={time} />
+                        <MirrorStage time={time} />
                     </div>
                     <div className="sl-feature-copy">
-                        <span className="sl-kicker">Zero-Input · Local AI</span>
-                        <h3>The Subliminal Oracle</h3>
+                        <span className="sl-kicker">Original Interface · Core Basics</span>
+                        <h3>The Mirror</h3>
                         <p className="sl-feature-lead">
-                            An attentive AI eye that speaks in brief lines, reads your natural
-                            reaction, and remembers you locally across visits.
+                            The foundational demo of the module: an organic eye that mirrors your
+                            gaze, blinks, expressions, and head cues live — scaling up to four
+                            people with persistent palettes.
                         </p>
                         <div className="sl-signal-box">
-                            <div className="sl-signal-label">Runs Locally Via</div>
+                            <div className="sl-signal-label">Core Capabilities</div>
                             <div className="sl-signal-pills">
-                                <span className="sl-signal-pill">Gemma / Qwen WebGPU</span>
-                                <span className="sl-signal-pill">Ollama &amp; LM Studio</span>
-                                <span className="sl-signal-pill">Instant Heuristic Mode</span>
+                                <span className="sl-signal-pill">Live Response Mirroring</span>
+                                <span className="sl-signal-pill">18D Re-Identification</span>
+                                <span className="sl-signal-pill">60s Ghost Memory</span>
                             </div>
                         </div>
-                        <a href="#/oracle" className="sl-demo-link">
-                            Launch Oracle Demo →
+                        <a href={appRouteUrl('mirror/')} className="sl-demo-link">
+                            Open The Mirror →
                         </a>
                     </div>
                 </section>
@@ -244,7 +230,7 @@ export const LandingPage = () => {
                             from eye contact and nods to pupil dilation, breathing, and chin rests.
                         </p>
                         <div className="sl-signal-box">
-                            <div className="sl-signal-label">Captured in Real Time</div>
+                            <div className="sl-signal-label">Exposed by the Module</div>
                             <div className="sl-signal-pills">
                                 <span className="sl-signal-pill">Eye Contact</span>
                                 <span className="sl-signal-pill">Nod · Shake · Tilt</span>
@@ -253,14 +239,40 @@ export const LandingPage = () => {
                                 <span className="sl-signal-pill">Reactive Hand Cues</span>
                             </div>
                         </div>
-                        <a href="#/eye" className="sl-demo-link">
-                            Open Live Eye Sensor →
+                        <a href={appRouteUrl('mirror/')} className="sl-demo-link">
+                            Test Live Signals in The Mirror →
                         </a>
                     </div>
                 </section>
 
-                {/* Row 3: Visual Card Games */}
-                <section id="cards" className="sl-feature-row">
+                {/* Row 3: Subliminal Oracle (Showcase) */}
+                <section id="oracle" className="sl-feature-row">
+                    <div className="sl-feature-visual">
+                        <OracleStage time={time} />
+                    </div>
+                    <div className="sl-feature-copy">
+                        <span className="sl-kicker">Showcase · Zero-Input Local AI</span>
+                        <h3>The Subliminal Oracle</h3>
+                        <p className="sl-feature-lead">
+                            An interactive showcase built on top of the module: a curious local-AI
+                            eye that reads your natural reactions and remembers you on-device.
+                        </p>
+                        <div className="sl-signal-box">
+                            <div className="sl-signal-label">Runs Locally Via</div>
+                            <div className="sl-signal-pills">
+                                <span className="sl-signal-pill">Gemma / Qwen WebGPU</span>
+                                <span className="sl-signal-pill">Ollama &amp; LM Studio</span>
+                                <span className="sl-signal-pill">Instant Heuristic Mode</span>
+                            </div>
+                        </div>
+                        <a href={appRouteUrl('oracle/')} className="sl-demo-link">
+                            Launch Oracle Showcase →
+                        </a>
+                    </div>
+                </section>
+
+                {/* Row 4: Visual Card Games */}
+                <section id="cards" className="sl-feature-row is-reverse">
                     <div className="sl-feature-visual">
                         <CardGamesStage time={time} />
                     </div>
@@ -272,41 +284,15 @@ export const LandingPage = () => {
                             dwell pauses while you scan and locks only when you settle.
                         </p>
                         <div className="sl-signal-box">
-                            <div className="sl-signal-label">Autonomous Adaptation</div>
+                            <div className="sl-signal-label">Hands-Free Selection</div>
                             <div className="sl-signal-pills">
                                 <span className="sl-signal-pill">3-Card Symbolic Tarot</span>
                                 <span className="sl-signal-pill">2-Card Story Scenes</span>
                                 <span className="sl-signal-pill">Scan-Pause Guard</span>
                             </div>
                         </div>
-                        <a href="#/oracle" className="sl-demo-link">
+                        <a href={appRouteUrl('oracle/')} className="sl-demo-link">
                             Play in Oracle →
-                        </a>
-                    </div>
-                </section>
-
-                {/* Row 4: Multi-Person Spatial Tracking */}
-                <section id="multiperson" className="sl-feature-row is-reverse">
-                    <div className="sl-feature-visual">
-                        <MultiPersonStage time={time} />
-                    </div>
-                    <div className="sl-feature-copy">
-                        <span className="sl-kicker">Spatial Re-Identification</span>
-                        <h3>Up to four people, zero overlap.</h3>
-                        <p className="sl-feature-lead">
-                            Distinct chromatic eyes glide into balanced spatial slots with depth
-                            scaling and 60-second ghost memory when someone steps away.
-                        </p>
-                        <div className="sl-signal-box">
-                            <div className="sl-signal-label">Spatial Engine</div>
-                            <div className="sl-signal-pills">
-                                <span className="sl-signal-pill">18D Geometric Re-ID</span>
-                                <span className="sl-signal-pill">Palette Lease Pool</span>
-                                <span className="sl-signal-pill">Passerby Hysteresis</span>
-                            </div>
-                        </div>
-                        <a href="#/eye" className="sl-demo-link">
-                            Try Multi-Person Eye →
                         </a>
                     </div>
                 </section>
@@ -331,23 +317,23 @@ export const LandingPage = () => {
                                 <span className="sl-signal-pill">Static oracleParams.json</span>
                             </div>
                         </div>
-                        <a href="#/episodes" className="sl-demo-link">
+                        <a href={appRouteUrl('episodes/')} className="sl-demo-link">
                             Open Episodes Studio →
                         </a>
                     </div>
                 </section>
 
-                {/* All Included Demos Grid */}
+                {/* 4 Working Demos Grid */}
                 <section id="demos" className="sl-demos-section">
                     <div className="sl-demos-header">
                         <span className="sl-kicker">Interactive Demos</span>
-                        <h2>Try every module live.</h2>
-                        <p>Each view runs directly in your browser with your webcam.</p>
+                        <h2>Try the demos live.</h2>
+                        <p>Experimental &amp; loosely tested — good enough to play with directly in your browser.</p>
                     </div>
 
                     <div className="sl-demos-grid">
                         {DEMO_CARDS.map((demo) => (
-                            <div key={demo.title} className="sl-demo-card">
+                            <a key={demo.title} href={appRouteUrl(demo.path)} className="sl-demo-card">
                                 <div>
                                     <div className="sl-demo-card-top">
                                         <span className="sl-demo-badge">{demo.badge}</span>
@@ -355,17 +341,8 @@ export const LandingPage = () => {
                                     <h3>{demo.title}</h3>
                                     <p>{demo.desc}</p>
                                 </div>
-                                <div style={{ display: 'flex', gap: '1rem', alignItems: 'center' }}>
-                                    <a href={demo.href} className="sl-demo-card-cta" style={{ textDecoration: 'none' }}>
-                                        Open →
-                                    </a>
-                                    {demo.secondaryHref && (
-                                        <a href={demo.secondaryHref} className="sl-demo-card-cta" style={{ textDecoration: 'none', opacity: 0.75 }}>
-                                            Camera →
-                                        </a>
-                                    )}
-                                </div>
-                            </div>
+                                <span className="sl-demo-card-cta">Open →</span>
+                            </a>
                         ))}
                     </div>
                 </section>
@@ -387,15 +364,15 @@ export const LandingPage = () => {
                         </li>
                         <li>
                             <span className="sl-check-icon" aria-hidden="true">✓</span>
+                            <span>Reusable React module for your own webapps</span>
+                        </li>
+                        <li>
+                            <span className="sl-check-icon" aria-hidden="true">✓</span>
                             <span>On-device WebGPU or local Ollama server</span>
                         </li>
                         <li>
                             <span className="sl-check-icon" aria-hidden="true">✓</span>
-                            <span>One-click &ldquo;Forget About Me&rdquo; memory wipe</span>
-                        </li>
-                        <li>
-                            <span className="sl-check-icon" aria-hidden="true">✓</span>
-                            <span>Open-source React library (MIT)</span>
+                            <span>Open-source MIT · experimental &amp; ready to tinker</span>
                         </li>
                     </ul>
                 </section>
@@ -403,13 +380,14 @@ export const LandingPage = () => {
                 {/* Footer */}
                 <footer className="sl-footer">
                     <div>
-                        © 2026 Subliminal Eye · v{buildInfo.appVersion} · params {buildInfo.paramVersion}
+                        © 2026 Subliminal Eye · v{buildInfo.appVersion} · params {buildInfo.paramVersion} · Experimental
                     </div>
                     <div className="sl-footer-links">
-                        <a href="#/oracle">Oracle</a>
-                        <a href="#/eye">Multi-Eye</a>
-                        <a href="#/episodes">Episodes Studio</a>
-                        <a href="https://github.com/modellingDH/subliminal" target="_blank" rel="noreferrer">
+                        <a href={appRouteUrl('mirror/')}>The Mirror</a>
+                        <a href={appRouteUrl('oracle/')}>Oracle</a>
+                        <a href={appRouteUrl('episodes/')}>Episodes Studio</a>
+                        <a href={appRouteUrl('studio/')}>Annotation Studio</a>
+                        <a href="https://github.com/Unsquarable/subliminal" target="_blank" rel="noreferrer">
                             GitHub
                         </a>
                     </div>

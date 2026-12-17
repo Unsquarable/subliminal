@@ -2,16 +2,17 @@
 # Subliminal Eye - Aruba Linux Web Hosting (.htaccess)
 # ----------------------------------------------------------------------
 
-# 1. Enable Rewrite Engine
+# 1. Enable Rewrite Engine (Aruba Apache — deployed under /subliminal/)
 <IfModule mod_rewrite.c>
     RewriteEngine On
+    RewriteBase /subliminal/
 
     # Force HTTPS (Required for Webcam / MediaDevices access)
     RewriteCond %{HTTPS} off
     RewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 
-    # SPA Routing: Redirect all non-file / non-directory requests to local index.html
-    # (Works both at domain root / and in subfolders like /subliminal/)
+    # SPA Subfolder Routing (/subliminal/mirror/, /subliminal/oracle/, /subliminal/episodes/, /subliminal/studio/)
+    # Serve existing files/assets directly (assets/, mediapipe/, llms.txt, favicon.svg)
     RewriteCond %{REQUEST_FILENAME} !-f
     RewriteCond %{REQUEST_FILENAME} !-d
     RewriteRule . index.html [L]

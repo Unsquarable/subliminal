@@ -10,14 +10,14 @@ let mediaPipeBasePath = null;
 
 function resolveHandMediaPipeBasePath() {
     if (mediaPipeBasePath) return mediaPipeBasePath.replace(/\/+$/, '');
-    if (typeof window !== 'undefined' && typeof document !== 'undefined') {
-        try {
-            return new URL('./mediapipe', document.baseURI).href.replace(/\/+$/, '');
-        } catch {
-            // fallback below
-        }
+    const viteBase = (typeof import.meta !== 'undefined' && import.meta.env?.BASE_URL)
+        ? import.meta.env.BASE_URL
+        : '/';
+    if (viteBase && viteBase !== './') {
+        const cleanBase = viteBase.endsWith('/') ? viteBase : `${viteBase}/`;
+        return `${cleanBase}mediapipe`;
     }
-    return './mediapipe';
+    return '/mediapipe';
 }
 
 export const setHandMediaPipeBasePath = (basePath) => {

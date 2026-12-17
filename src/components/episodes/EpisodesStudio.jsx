@@ -25,6 +25,7 @@ import {
     getBuildVersionInfo
 } from '../../services/oracle/oracleConfig.js';
 import { GAME_DECKS } from '../../services/oracle/gameDecks.js';
+import { appRouteUrl } from '../../App.jsx';
 
 const EPISODES = [
     { id: 'reading', label: '1. Reading & Eye Contact', desc: 'Typewriter pace, reading gate & eye-contact return cue' },
@@ -677,7 +678,7 @@ export const EpisodesStudio = () => {
             <header className="shrink-0 z-40 border-b border-white/10 bg-[#0a0a12]/90 backdrop-blur-xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-3">
                     <a
-                        href="#/"
+                        href={appRouteUrl('')}
                         className="px-3 py-1.5 rounded-full bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-xs text-white/80 transition-colors"
                     >
                         ← Overview

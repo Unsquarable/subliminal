@@ -53,7 +53,7 @@ npm install subliminal-eye
 Or install directly from GitHub:
 
 ```bash
-npm install github:modellingDH/subliminal#v1.3.0
+npm install github:Unsquarable/subliminal#v1.3.1
 ```
 
 ---
@@ -283,4 +283,4 @@ setMediaPipeBasePath('/mediapipe');
 
 ## 📄 License
 
-MIT License © [modellingDH](https://github.com/modellingDH)
+MIT License © [Unsquarable](https://github.com/Unsquarable)

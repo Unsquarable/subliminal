@@ -30,6 +30,7 @@ import { ModelLoaderOverlay } from './ModelLoaderOverlay.jsx';
 import { BeliefRecapPanel } from './BeliefRecapPanel.jsx';
 import { OracleFinetunePanel } from './OracleFinetunePanel.jsx';
 import { CardTableStage } from './CardTableStage.jsx';
+import { appRouteUrl } from '../../App.jsx';
 
 const ENROLLMENT_SAMPLES_NEEDED = 10;
 const MODEL_STORAGE_KEY = 'subliminal_oracle_model_id';
@@ -888,10 +889,10 @@ const OracleSession = ({
                 aria-label="Other views"
                 className="fixed bottom-5 right-4 z-40 hidden lg:flex items-center gap-2.5 px-3 py-1.5 rounded-full bg-white/[0.04] border border-white/8 text-[11px] text-white/45 backdrop-blur-md"
             >
-                <a href="#/eye" className="text-white/55 hover:text-purple-300 transition-colors">Eye</a>
-                <a href="#/studio" className="text-white/55 hover:text-purple-300 transition-colors">Studio</a>
-                <a href="#/finetuning" className="text-white/55 hover:text-purple-300 transition-colors">Finetune</a>
-                <a href="#/simple-eye" className="text-white/55 hover:text-purple-300 transition-colors">Simple</a>
+                <a href={appRouteUrl('')} className="text-white/55 hover:text-purple-300 transition-colors">Overview</a>
+                <a href={appRouteUrl('mirror/')} className="text-white/55 hover:text-purple-300 transition-colors">The Mirror</a>
+                <a href={appRouteUrl('episodes/')} className="text-white/55 hover:text-purple-300 transition-colors">Episodes</a>
+                <a href={appRouteUrl('studio/')} className="text-white/55 hover:text-purple-300 transition-colors">Studio</a>
             </nav>
         </div>
     );

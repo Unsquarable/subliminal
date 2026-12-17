@@ -26,7 +26,7 @@ Instead of forcing testers to sit through full AI conversations to tune one time
 
 1. **Clone the repository**:
    ```bash
-   git clone https://github.com/modellingDH/subliminal.git
+   git clone https://github.com/Unsquarable/subliminal.git
    cd subliminal
    ```
 
