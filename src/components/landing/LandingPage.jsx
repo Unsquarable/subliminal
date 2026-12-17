@@ -377,18 +377,40 @@ export const LandingPage = () => {
                     </ul>
                 </section>
 
-                {/* Footer */}
+                {/* Footer & Author Credit */}
                 <footer className="sl-footer">
-                    <div>
-                        © 2026 Subliminal Eye · v{buildInfo.appVersion} · params {buildInfo.paramVersion} · Experimental
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '0.25rem' }}>
+                        <div>
+                            Created by{' '}
+                            <a
+                                href="https://www.eyejoy.com/"
+                                target="_blank"
+                                rel="noreferrer"
+                                style={{ color: 'var(--fg)', fontWeight: 600, textDecoration: 'none' }}
+                            >
+                                Alessio Antonini
+                            </a>{' '}
+                            · <a href="https://www.eyejoy.com/" target="_blank" rel="noreferrer" style={{ color: 'var(--muted)', textDecoration: 'none' }}>eyejoy!</a>
+                        </div>
+                        <div style={{ fontSize: '0.75rem', opacity: 0.8 }}>
+                            Research Fellow at KMi, The Open University · Subliminal v{buildInfo.appVersion} · params {buildInfo.paramVersion}
+                        </div>
                     </div>
                     <div className="sl-footer-links">
-                        <a href={appRouteUrl('mirror/')}>The Mirror</a>
-                        <a href={appRouteUrl('oracle/')}>Oracle</a>
-                        <a href={appRouteUrl('episodes/')}>Episodes Studio</a>
-                        <a href={appRouteUrl('studio/')}>Annotation Studio</a>
+                        <a href="https://www.linkedin.com/in/alessio-antonini-2270142a/" target="_blank" rel="noreferrer">
+                            LinkedIn ↗
+                        </a>
+                        <a href="https://kmi.open.ac.uk/people/member/alessio-antonini" target="_blank" rel="noreferrer">
+                            KMi · OU ↗
+                        </a>
+                        <a href="https://orcid.org/0000-0002-3639-3622" target="_blank" rel="noreferrer">
+                            ORCID ↗
+                        </a>
+                        <a href="https://scholar.google.com/citations?hl=it&user=71wc8aQAAAAJ" target="_blank" rel="noreferrer">
+                            Scholar ↗
+                        </a>
                         <a href="https://github.com/Unsquarable/subliminal" target="_blank" rel="noreferrer">
-                            GitHub
+                            GitHub ↗
                         </a>
                     </div>
                 </footer>

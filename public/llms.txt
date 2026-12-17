@@ -37,6 +37,15 @@ Subliminal splits non-verbal cues into two channels:
 - **Local Memory Control**: Returning-person profiles are stored only in browser IndexedDB with a one-click "Forget About Me" wipe.
 - **Tech Stack**: React 19, Vite, MediaPipe Tasks Vision (`FaceLandmarker`, `GestureRecognizer`), RxJS event orchestration, WebLLM (optional), Tailwind CSS.
 
+## Author & Credits
+
+- **Author**: Dr. Alessio Antonini — Research Fellow at KMi, The Open University · Lead, Knowledge Design
+- **Personal Blog of Inventions**: https://www.eyejoy.com/
+- **LinkedIn**: https://www.linkedin.com/in/alessio-antonini-2270142a/
+- **KMi · Open University**: https://kmi.open.ac.uk/people/member/alessio-antonini
+- **ORCID**: https://orcid.org/0000-0002-3639-3622
+- **Google Scholar**: https://scholar.google.com/citations?hl=it&user=71wc8aQAAAAJ
+
 ## Links
 
 - Live Site: https://www.eyejoy.com/subliminal/
