@@ -1,0 +1,44 @@
+# Subliminal Eye
+
+> Open-source React library and zero-input on-device AI showcase for non-verbal human–computer communication. Hosted at https://www.eyejoy.com/subliminal/ and developed at https://github.com/modellingDH/subliminal (MIT License).
+
+## What This Project Does
+
+Subliminal Eye enables zero-input interaction—no typing, no speaking—by interpreting live webcam signals entirely in the browser via MediaPipe Vision WASM and driving expressive SVG biometric eye avatars and adaptive local AI conversations.
+
+## Non-Verbal Communication Model (Aware vs. Unaware)
+
+Subliminal splits non-verbal human communication into two complementary channels:
+
+- **Aware (Intentional) Signals**:
+  - Returning eye contact to the Oracle eye after reading text (natural turn-taking / end-of-reading signifier)
+  - Deliberate head nods, shakes, and tilts
+  - Intentional gaze + head-yaw dwell selection on visual cards
+  - Sustained hand gestures (thumbs up/down, open palm pause)
+- **Unaware (Autonomic & Subconscious) Signals**:
+  - Physiological reactions: pupil dilation, breathing rhythm, blink rate & bursts
+  - Micro-expressions: fleeting recognition smiles, brow furrows, eye widening, lip tension
+  - Reactive movements: interface scanning vs. settling, pensive hand-to-chin rest, self-soothing face touch (with face-occlusion guard), instinctive open-palm hold, expressive hand motion bursts
+
+## Interactive Demos (Hosted under https://www.eyejoy.com/subliminal/)
+
+- **Overview Landing Page**: `https://www.eyejoy.com/subliminal/`
+- **Subliminal Oracle (`#/oracle`)**: Adaptive zero-input local-AI experience (Gemma/Qwen via in-browser WebGPU WebLLM, local Ollama/LM Studio OpenAI-compatible server, or zero-download Heuristic Mode). Blends conversational decks with 3-card Symbolic Tarot and 2-card Storytelling visual spreads, persistent 18D local person recognition (IndexedDB), and cognitive-state adaptive pacing.
+- **Multi-Person Spatial Eye (`#/eye`)**: Simultaneous tracking for up to 4 people with zero-overlap discrete spatial staging, foreground depth scaling, 18D geometric re-identification, palette leasing, and 60-second ghost memory.
+- **Episodes Finetuning Studio (`#/episodes`)**: 6 isolated, replayable episodes (`Reading & Eye Contact`, `Reaction & Feedback`, `Card Scan & Decision`, `Eye Choreography`, `Full Turn Dry-Run`, `Hand Cues`) with live cognitive-state telemetry and versioned static parameter persistence (`src/config/oracleParams.json`).
+- **Annotation Studio (`#/studio`)**: Record, scrub, visualize, and export 478-landmark biometric sessions.
+- **Gesture Workbench (`#/finetuning`)**: Real-time head nod/shake/tilt threshold calibration.
+- **Minimal Component Demos (`#/simple-eye`, `#/simple-camera`)**: Lightweight React embedding examples.
+
+## Privacy & Architecture
+
+- **100% On-Device**: Webcam video frames are processed locally in memory via MediaPipe WASM and never uploaded to any server.
+- **Local AI**: Runs locally via WebGPU (`@mlc-ai/web-llm`) or a user-controlled local inference server (`http://localhost:11434/v1` for Ollama, `http://localhost:1234/v1` for LM Studio).
+- **Local Memory Control**: Returning-person profiles are stored only in browser IndexedDB with a one-click "Forget About Me" wipe.
+- **Tech Stack**: React 19, Vite, MediaPipe Tasks Vision (`FaceLandmarker`, `GestureRecognizer`), RxJS event orchestration, WebLLM (optional), Tailwind CSS.
+
+## Links
+
+- Live Site: https://www.eyejoy.com/subliminal/
+- GitHub Repository: https://github.com/modellingDH/subliminal
+- Finetuning & Tester Guide: https://github.com/modellingDH/subliminal/blob/main/docs/FINETUNING_TESTER_GUIDE.md

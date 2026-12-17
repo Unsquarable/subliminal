@@ -5,16 +5,16 @@
 # 1. Enable Rewrite Engine
 <IfModule mod_rewrite.c>
     RewriteEngine On
-    RewriteBase /
 
     # Force HTTPS (Required for Webcam / MediaDevices access)
     RewriteCond %{HTTPS} off
     RewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 
-    # SPA Routing: Redirect all non-file / non-directory requests to index.html
+    # SPA Routing: Redirect all non-file / non-directory requests to local index.html
+    # (Works both at domain root / and in subfolders like /subliminal/)
     RewriteCond %{REQUEST_FILENAME} !-f
     RewriteCond %{REQUEST_FILENAME} !-d
-    RewriteRule . /index.html [L]
+    RewriteRule . index.html [L]
 </IfModule>
 
 # 2. Proper MIME Types for WebAssembly & MediaPipe Models

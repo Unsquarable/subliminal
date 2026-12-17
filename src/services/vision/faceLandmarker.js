@@ -2,14 +2,26 @@ import { FilesetResolver, FaceLandmarker } from '@mediapipe/tasks-vision';
 import { debugLog, debugWarn, debugError } from '../../utils/debug';
 
 let faceLandmarker = null;
-let mediaPipeBasePath = '/mediapipe';
+let mediaPipeBasePath = null;
+
+function resolveMediaPipeBasePath() {
+    if (mediaPipeBasePath) return mediaPipeBasePath.replace(/\/+$/, '');
+    if (typeof window !== 'undefined' && typeof document !== 'undefined') {
+        try {
+            return new URL('./mediapipe', document.baseURI).href.replace(/\/+$/, '');
+        } catch {
+            // fallback below
+        }
+    }
+    return './mediapipe';
+}
 
 /**
  * Configure the base path for MediaPipe WASM and model files.
  * This should be called before creating the face landmarker.
  * 
  * @param {string} basePath - Base path where MediaPipe files are served from.
- *                            Default: '/mediapipe'
+ *                            Default: relative './mediapipe' (works at / and in subfolders like /subliminal/)
  *                            For npm packages, you might use: '/node_modules/subliminal-eye/dist/mediapipe'
  *                            Or copy files to your public folder and use: '/mediapipe'
  */
@@ -20,8 +32,9 @@ export const setMediaPipeBasePath = (basePath) => {
 export const createFaceLandmarker = async ({ maxNumFaces = 4 } = {}) => {
     if (faceLandmarker) return faceLandmarker;
 
-    const wasmPath = `${mediaPipeBasePath}/wasm`;
-    const modelPath = `${mediaPipeBasePath}/models/face_landmarker.task`;
+    const base = resolveMediaPipeBasePath();
+    const wasmPath = `${base}/wasm`;
+    const modelPath = `${base}/models/face_landmarker.task`;
 
     try {
         debugLog('FaceLandmarker', ` Initializing with WASM path: ${wasmPath}`);

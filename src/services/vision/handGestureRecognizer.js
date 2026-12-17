@@ -6,7 +6,19 @@ const DEFAULT_CDN_MODEL_URL =
 
 let gestureRecognizer = null;
 let initPromise = null;
-let mediaPipeBasePath = '/mediapipe';
+let mediaPipeBasePath = null;
+
+function resolveHandMediaPipeBasePath() {
+    if (mediaPipeBasePath) return mediaPipeBasePath.replace(/\/+$/, '');
+    if (typeof window !== 'undefined' && typeof document !== 'undefined') {
+        try {
+            return new URL('./mediapipe', document.baseURI).href.replace(/\/+$/, '');
+        } catch {
+            // fallback below
+        }
+    }
+    return './mediapipe';
+}
 
 export const setHandMediaPipeBasePath = (basePath) => {
     mediaPipeBasePath = basePath;
@@ -89,7 +101,7 @@ async function fetchModelBufferWithProgress(url, onProgress, timeoutMs = 25000) 
 }
 
 async function downloadGestureModelBytes(onProgress) {
-    const localUrl = `${mediaPipeBasePath}/models/gesture_recognizer.task`;
+    const localUrl = `${resolveHandMediaPipeBasePath()}/models/gesture_recognizer.task`;
     try {
         onProgress?.({ stage: 'downloading', progress: 0.05, text: 'Checking local hand gesture model...' });
         return await fetchModelBufferWithProgress(localUrl, onProgress, 6000);
@@ -110,7 +122,7 @@ export const createHandGestureRecognizer = async ({ numHands = 1, onProgress = (
     if (initPromise) return initPromise;
 
     initPromise = (async () => {
-        const wasmPath = `${mediaPipeBasePath}/wasm`;
+        const wasmPath = `${resolveHandMediaPipeBasePath()}/wasm`;
         const modelBytes = await downloadGestureModelBytes(onProgress);
 
         onProgress({ stage: 'initializing', progress: 0.92, text: 'Initializing MediaPipe Vision WASM...' });

@@ -888,10 +888,10 @@ const OracleSession = ({
                 aria-label="Other views"
                 className="fixed bottom-5 right-4 z-40 hidden lg:flex items-center gap-2.5 px-3 py-1.5 rounded-full bg-white/[0.04] border border-white/8 text-[11px] text-white/45 backdrop-blur-md"
             >
-                <a href="/eye" className="text-white/55 hover:text-purple-300 transition-colors">Eye</a>
-                <a href="/studio" className="text-white/55 hover:text-purple-300 transition-colors">Studio</a>
-                <a href="/finetuning" className="text-white/55 hover:text-purple-300 transition-colors">Finetune</a>
-                <a href="/simple-eye" className="text-white/55 hover:text-purple-300 transition-colors">Simple</a>
+                <a href="#/eye" className="text-white/55 hover:text-purple-300 transition-colors">Eye</a>
+                <a href="#/studio" className="text-white/55 hover:text-purple-300 transition-colors">Studio</a>
+                <a href="#/finetuning" className="text-white/55 hover:text-purple-300 transition-colors">Finetune</a>
+                <a href="#/simple-eye" className="text-white/55 hover:text-purple-300 transition-colors">Simple</a>
             </nav>
         </div>
     );

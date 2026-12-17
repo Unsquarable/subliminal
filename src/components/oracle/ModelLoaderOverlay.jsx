@@ -100,10 +100,10 @@ export const ModelLoaderOverlay = ({
                         </p>
                     </div>
                     <a
-                        href="/eye"
+                        href="#/"
                         className="shrink-0 px-3 py-1.5 rounded-full bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-xs text-white/70 transition-colors"
                     >
-                        Classic Eye →
+                        ← Overview
                     </a>
                 </div>
 
@@ -413,15 +413,15 @@ export const ModelLoaderOverlay = ({
                     <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5">
                         <span className="text-white/30">Other views:</span>
                         {isDev && (
-                            <a href="/episodes" className="text-emerald-300/85 hover:text-emerald-200 font-medium transition-colors">
+                            <a href="#/episodes" className="text-emerald-300/85 hover:text-emerald-200 font-medium transition-colors">
                                 Episodes Studio (Dev)
                             </a>
                         )}
-                        <a href="/eye" className="text-white/55 hover:text-purple-300 transition-colors">Eye Showcase</a>
-                        <a href="/studio" className="text-white/55 hover:text-purple-300 transition-colors">Studio</a>
-                        <a href="/finetuning" className="text-white/55 hover:text-purple-300 transition-colors">Gesture Finetuning</a>
-                        <a href="/simple-eye" className="text-white/55 hover:text-purple-300 transition-colors">Simple Eye</a>
-                        <a href="/simple-camera" className="text-white/55 hover:text-purple-300 transition-colors">Simple Camera</a>
+                        <a href="#/eye" className="text-white/55 hover:text-purple-300 transition-colors">Eye Showcase</a>
+                        <a href="#/studio" className="text-white/55 hover:text-purple-300 transition-colors">Studio</a>
+                        <a href="#/finetuning" className="text-white/55 hover:text-purple-300 transition-colors">Gesture Finetuning</a>
+                        <a href="#/simple-eye" className="text-white/55 hover:text-purple-300 transition-colors">Simple Eye</a>
+                        <a href="#/simple-camera" className="text-white/55 hover:text-purple-300 transition-colors">Simple Camera</a>
                     </div>
                     <div
                         className="text-[10px] font-mono text-white/30 tracking-wide"

@@ -46,6 +46,7 @@ const copyMediaPipePlugin = () => {
 
 // https://vite.dev/config/
 export default defineConfig({
+    base: './',
     plugins: [react(), copyMediaPipePlugin(), oracleParamsDevPlugin(__dirname)],
     define: getBuildVersionDefines(__dirname),
     build: {

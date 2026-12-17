@@ -2,14 +2,103 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#0a0a0f" />
-    <meta name="description" content="Subliminal Eye - Real-time non-verbal biometric communication, multi-person spatial eye tracking, and emotion recognition." />
-    <title>Subliminal Eye</title>
+    <meta name="theme-color" content="#09090b" />
+
+    <title>Subliminal Eye — Non-Verbal Human–AI Communication On-Device</title>
+    <meta
+      name="description"
+      content="Subliminal Eye is an open-source React library and zero-input local-AI showcase for non-verbal human–computer communication. Captures aware gestures (eye contact, nods, gaze dwell) and unaware cues (pupil dilation, breathing, micro-expressions, reactive hand motion) 100% on-device via MediaPipe WASM and WebGPU/Ollama."
+    />
+    <meta
+      name="keywords"
+      content="Subliminal Eye, non-verbal AI, eye tracking, gaze interaction, MediaPipe, WebGPU, WebLLM, Ollama, micro-expressions, pupil dilation, React library, on-device AI, zero-input interface"
+    />
+    <meta name="author" content="modellingDH / EyeJoy" />
+    <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large" />
+    <link rel="canonical" href="https://www.eyejoy.com/subliminal/" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <link rel="alternate" type="text/markdown" href="./llms.txt" title="Subliminal Eye — AI Agent & LLM Summary" />
+
+    <!-- Open Graph / Social Unfurl -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Subliminal Eye" />
+    <meta property="og:title" content="Subliminal Eye — Read Between the Glances" />
+    <meta
+      property="og:description"
+      content="Zero-input human–AI communication powered by gaze, eye contact, micro-expressions, and reactive motion — running 100% locally in your browser."
+    />
+    <meta property="og:url" content="https://www.eyejoy.com/subliminal/" />
+    <meta property="og:image" content="https://www.eyejoy.com/subliminal/favicon.svg" />
+
+    <!-- Twitter / X Card -->
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="Subliminal Eye — Non-Verbal Human–AI Communication" />
+    <meta
+      name="twitter:description"
+      content="Zero-input local AI eye & React library sensing aware and unaware non-verbal signals on-device."
+    />
+
+    <!-- Structured Data for Search Bots & AI Agents (JSON-LD) -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "SoftwareApplication",
+        "name": "Subliminal Eye",
+        "alternateName": "subliminal-eye",
+        "url": "https://www.eyejoy.com/subliminal/",
+        "codeRepository": "https://github.com/modellingDH/subliminal",
+        "applicationCategory": "DeveloperApplication",
+        "operatingSystem": "Web Browser (Desktop & Mobile with Webcam)",
+        "license": "https://opensource.org/licenses/MIT",
+        "softwareVersion": "1.4.0",
+        "description": "Open-source React library and adaptive on-device AI showcase for non-verbal human-computer communication. Separates aware signals (eye contact, nods, head shakes, gaze dwell) from unaware autonomic and subconscious cues (pupil dilation, breathing, micro-expressions, reactive hand movements) using MediaPipe WASM and local WebGPU/Ollama inference with zero cloud telemetry.",
+        "featureList": [
+          "Subliminal Oracle: Zero-input local AI dialogue with Gemma/Qwen WebGPU or local Ollama/LM Studio server",
+          "Dual-Channel Non-Verbal Perception: Aware gestures and unaware autonomic/reactive cues",
+          "Gaze + Head-Yaw Visual Card Games (Symbolic Tarot & Storytelling Scenes)",
+          "Multi-Person Spatial Eye Tracking (up to 4 simultaneous users, 18D geometric re-ID, 60s ghost memory)",
+          "Adaptive Cognitive-State Pacing (reading hold, eye-contact return signifier, feedback settle tail)",
+          "Episodes Finetuning Studio with versioned static oracleParams.json configuration",
+          "100% On-Device Privacy: video frames never leave the browser"
+        ],
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        }
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>
+    <noscript>
+      <main style="max-width:720px;margin:3rem auto;padding:1.5rem;font-family:-apple-system,BlinkMacSystemFont,sans-serif;line-height:1.6;">
+        <h1>Subliminal Eye — Non-Verbal Human–AI Communication</h1>
+        <p>
+          Subliminal Eye is an open-source React library and zero-input local-AI showcase that reads
+          non-verbal communication 100% on-device via webcam (MediaPipe WASM) and local LLMs (WebGPU or Ollama).
+        </p>
+        <h2>Core Model: Aware vs. Unaware Non-Verbal Signals</h2>
+        <ul>
+          <li><strong>Aware (Intentional):</strong> Eye-contact return after reading, nods, head shakes, intentional gaze dwell on visual cards, sustained hand gestures.</li>
+          <li><strong>Unaware (Autonomic &amp; Reactive):</strong> Pupil dilation, breathing rhythm, blink bursts, micro-expressions, scanning vs. settling, hand-to-chin pensive touch, reactive palm raise.</li>
+        </ul>
+        <h2>Interactive Demos</h2>
+        <ul>
+          <li><strong>Subliminal Oracle (<code>#/oracle</code>):</strong> Adaptive zero-input local-AI dialogue and gaze-driven Tarot / Story card spreads.</li>
+          <li><strong>Multi-Person Spatial Eye (<code>#/eye</code>):</strong> Tracks up to 4 people with distinct palettes, depth scaling, and 60s ghost memory.</li>
+          <li><strong>Episodes Finetuning Studio (<code>#/episodes</code>):</strong> 6 isolated episodes for tuning pacing, reading gates, card selection, and hand cues.</li>
+          <li><strong>Annotation Studio (<code>#/studio</code>):</strong> Record, scrub, and export 478-landmark biometric sessions.</li>
+          <li><strong>Gesture Workbench (<code>#/finetuning</code>):</strong> Calibrate head nod, shake, and tilt thresholds.</li>
+        </ul>
+        <p>
+          Full AI-agent summary: <a href="./llms.txt">llms.txt</a> ·
+          Source code: <a href="https://github.com/modellingDH/subliminal">github.com/modellingDH/subliminal</a>.
+          Please enable JavaScript to run the interactive demos.
+        </p>
+      </main>
+    </noscript>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

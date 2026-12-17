@@ -1,10 +1,11 @@
-import React, { Suspense } from 'react';
+import React, { Suspense, useEffect, useState } from 'react';
 import Subliminal from './components/Subliminal';
 import { HeadGestureWorkbench } from './components/HeadGestureWorkbench';
 import { SimpleEyeToggle } from './components/SimpleEyeToggle';
 import { SimpleCameraEyeToggle } from './components/SimpleCameraEyeToggle';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { AnnotationStudio } from './components/studio/AnnotationStudio';
+import { LandingPage } from './components/landing/LandingPage';
 
 const OracleShowcase = React.lazy(() =>
     import('./components/oracle/OracleShowcase').then((m) => ({ default: m.OracleShowcase }))
@@ -22,14 +23,52 @@ function AppContent() {
     // - '/studio' or '#/studio'         → Annotation Studio
     // - '/simple-eye' or '#/simple-eye' → Minimal DynamicEye
     // - '/simple-camera' or '#/simple-camera' → Minimal SubliminalEye
-    let pathname = '/';
-    let hash = '';
-    if (typeof window !== 'undefined') {
-        pathname = window.location.pathname || '/';
-        hash = window.location.hash || '';
-    }
+    const [locationState, setLocationState] = useState(() => ({
+        pathname: typeof window !== 'undefined' ? (window.location.pathname || '/') : '/',
+        hash: typeof window !== 'undefined' ? (window.location.hash || '') : ''
+    }));
 
-    const matchRoute = (route) => pathname.startsWith(route) || hash.startsWith(`#${route}`);
+    useEffect(() => {
+        if (typeof window === 'undefined') return undefined;
+        const sync = () => {
+            setLocationState({
+                pathname: window.location.pathname || '/',
+                hash: window.location.hash || ''
+            });
+        };
+        window.addEventListener('hashchange', sync);
+        window.addEventListener('popstate', sync);
+        return () => {
+            window.removeEventListener('hashchange', sync);
+            window.removeEventListener('popstate', sync);
+        };
+    }, []);
+
+    const { pathname, hash } = locationState;
+
+    const matchRoute = (route) => {
+        const cleanPath = pathname.replace(/\/+$/, '') || '/';
+        return (
+            cleanPath === route
+            || cleanPath.endsWith(route)
+            || cleanPath.includes(`${route}/`)
+            || hash.startsWith(`#${route}`)
+        );
+    };
+
+    if (matchRoute('/oracle')) {
+        return (
+            <Suspense
+                fallback={
+                    <div className="w-screen h-screen bg-[#07070c] text-white/70 flex items-center justify-center text-sm">
+                        Loading Subliminal Oracle...
+                    </div>
+                }
+            >
+                <OracleShowcase />
+            </Suspense>
+        );
+    }
 
     if (matchRoute('/episodes')) {
         return (
@@ -65,17 +104,7 @@ function AppContent() {
         return <SimpleCameraEyeToggle />;
     }
 
-    return (
-        <Suspense
-            fallback={
-                <div className="w-screen h-screen bg-[#07070c] text-white/70 flex items-center justify-center text-sm">
-                    Loading Subliminal Oracle...
-                </div>
-            }
-        >
-            <OracleShowcase />
-        </Suspense>
-    );
+    return <LandingPage />;
 }
 
 function App() {
