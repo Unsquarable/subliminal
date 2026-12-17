@@ -3,7 +3,7 @@
 A high-performance React library and adaptive local-AI showcase for **non-verbal human-computer communication** — capturing both **aware** (intentional) and **unaware** (autonomic & subconscious) human signals to drive expressive biometric eye avatars, adaptive pacing, and zero-input interaction.
 
 [![npm version](https://img.shields.io/badge/version-1.4.0-purple.svg)](https://www.npmjs.com/package/subliminal-eye)
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![License: CC BY-NC 4.0](https://img.shields.io/badge/License-CC_BY--NC_4.0-lightgrey.svg)](https://creativecommons.org/licenses/by-nc/4.0/)
 
 ---
 
@@ -283,4 +283,4 @@ setMediaPipeBasePath('/mediapipe');
 
 ## 📄 License
 
-MIT License © [Unsquarable](https://github.com/Unsquarable)
+CC BY-NC 4.0 © [Alessio Antonini](https://www.eyejoy.com/) ([Unsquarable](https://github.com/Unsquarable)) — Attribution-NonCommercial 4.0 International. See [LICENSE](LICENSE).

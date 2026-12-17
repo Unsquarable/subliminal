@@ -1,6 +1,6 @@
 # Subliminal Eye
 
-> Experimental, open-source React module for webapps providing foundational non-verbal cue understanding 100% on-device. Loosely tested, good enough to play and experiment with. Hosted at https://www.eyejoy.com/subliminal/ and developed at https://github.com/Unsquarable/subliminal (MIT License).
+> Experimental, open-source React module for webapps providing foundational non-verbal cue understanding 100% on-device. Loosely tested, good enough to play and experiment with. Hosted at https://www.eyejoy.com/subliminal/ and developed at https://github.com/Unsquarable/subliminal (CC BY-NC 4.0 License).
 
 ## What This Project Is
 

@@ -2,6 +2,7 @@
   "name": "subliminal-eye",
   "private": false,
   "version": "1.3.1",
+  "license": "CC-BY-NC-4.0",
   "type": "module",
   "main": "./dist/subliminal.umd.cjs",
   "module": "./dist/subliminal.js",

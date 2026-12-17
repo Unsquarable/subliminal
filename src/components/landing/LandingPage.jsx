@@ -172,7 +172,7 @@ export const LandingPage = () => {
                         </div>
 
                         <div className="sl-meta">
-                            React Library · On-Device MediaPipe · WebGPU &amp; Ollama · MIT · Experimental
+                            React Library · On-Device MediaPipe · WebGPU &amp; Ollama · CC BY-NC 4.0 · Experimental
                         </div>
                     </div>
 
@@ -372,7 +372,7 @@ export const LandingPage = () => {
                         </li>
                         <li>
                             <span className="sl-check-icon" aria-hidden="true">✓</span>
-                            <span>Open-source MIT · experimental &amp; ready to tinker</span>
+                            <span>CC BY-NC 4.0 · experimental &amp; ready to tinker</span>
                         </li>
                     </ul>
                 </section>
